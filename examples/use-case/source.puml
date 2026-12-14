@@ -1,0 +1,11 @@
+@startuml
+left to right direction
+skinparam ranksep 75
+actor Customer
+rectangle Store {
+  usecase "Place order" as Order
+  usecase "Verify payment" as Pay
+}
+Customer -- Order
+Order ..> Pay : <<include>>
+@enduml

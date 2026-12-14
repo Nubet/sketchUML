@@ -1,0 +1,8 @@
+sequenceDiagram
+participant Customer
+participant Store
+participant Bank
+Customer->>+Store: Place order
+Store->>Bank: Verify payment
+Bank-->>Store: Approved
+Store-->>-Customer: Confirm order

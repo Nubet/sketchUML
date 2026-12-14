@@ -1,0 +1,15 @@
+@startuml
+hide circle
+skinparam nodesep 65
+skinparam ranksep 70
+class Account {
+  + email : String
+  + signIn()
+}
+class Admin
+class Order
+class Item
+Admin --|> Account
+Account "1" --> "0..*" Order : places
+Order "1" *-- "1..*" Item
+@enduml

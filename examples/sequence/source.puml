@@ -1,0 +1,12 @@
+@startuml
+skinparam ParticipantPadding 35
+participant Customer
+participant Store
+participant Bank
+Customer -> Store : Place order
+activate Store
+Store -> Bank : Verify payment
+Bank --> Store : Approved
+Store --> Customer : Confirm order
+deactivate Store
+@enduml
