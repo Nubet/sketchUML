@@ -1,0 +1,22 @@
+{
+  "use-case": {
+    "reason": "Explicit geometry-fidelity policy: preserve PlantUML actor gaps and routes instead of attaching links to actor silhouettes. Original v0.1 PNG remains immutable; manually reviewed against PlantUML and the prior SketchUML render.",
+    "result": {
+      "changed": 1533,
+      "width": 1904,
+      "height": 440,
+      "resized": false,
+      "sha256": "8a783b3956648a4139bb21d39ebf581844963be01f07b5f80d418035e6e27f1a"
+    }
+  },
+  "portal": {
+    "reason": "Explicit geometry-fidelity policy: preserve PlantUML actor gaps and routes instead of attaching links to actor silhouettes. Original v0.1 PNG remains immutable; manually reviewed against PlantUML and the prior SketchUML render.",
+    "result": {
+      "changed": 21226,
+      "width": 3617,
+      "height": 1250,
+      "resized": false,
+      "sha256": "b84b189ca323dcc49245222286cd8db2ad5741bdaf7bf61cbaf40092c485a522"
+    }
+  }
+}

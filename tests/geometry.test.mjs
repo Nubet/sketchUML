@@ -22,44 +22,44 @@ const near = (actual, expected) =>
 const absolute = (line) =>
   line.points.map(([x, y]) => [line.x + x, line.y + y]);
 
-test("customer routes leave different torso positions and reach distinct use cases", async () => {
-  const elements = await renderer.prepareScene({ svg: fixture("portal") });
-  const head = elements.find(
-    (e) => e.type === "ellipse" && e.width < 40 && e.y < 100,
-  );
-  const x = head.x + head.width / 2;
-  const torso = elements.find(
-    (e) => e.x === x && e.points?.length === 2 && e.points[1][0] === 0,
-  );
-  const routes = elements
-    .filter((e) => e.x === x && e.points?.length > 2)
-    .map(absolute);
-  assert.equal(routes.length, 2);
-  const targets = new Set();
-  for (const route of routes) {
-    const [[ax, ay], [bx, by]] = route;
-    near(ax, torso.x);
-    assert.ok(ay > torso.y && ay < absolute(torso)[1][1]);
-    assert.ok(bx > ax);
-    near(ay, by);
-    const [tx, ty] = route.at(-1);
-    const target = elements.find(
-      (e) =>
-        e.type === "ellipse" &&
-        Math.abs(
-          Math.hypot(
-            ((tx - e.x) * 2) / e.width - 1,
-            ((ty - e.y) * 2) / e.height - 1,
-          ) - 1,
-        ) < 0.002,
-    );
-    assert.ok(target);
-    targets.add(target);
+test("actor geometry does not reroute the original source paths", async () => {
+  for (const name of ["portal", "use-case"]) {
+    const svg = fixture(name);
+    const actual = await renderer.prepareScene({ svg });
+    const actors = [
+      ...svg.matchAll(
+        /<g class="entity"[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/g>/g,
+      ),
+    ]
+      .filter(
+        ([, , body]) =>
+          body.includes("<ellipse") && (body.match(/ M/g) || []).length === 3,
+      )
+      .map(([, id]) => id);
+    let checked = 0;
+    for (const [, attributes, body] of svg.matchAll(
+      /<g class="link"([^>]*)>([\s\S]*?)<\/g>/g,
+    )) {
+      if (
+        !actors.some((id) => attributes.includes('"' + id + '"')) ||
+        body.includes("<polygon")
+      )
+        continue;
+      const d = body.match(/<path d="([^"]+)"/)[1];
+      const numbers = d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+      const start = numbers.slice(0, 2).map((n) => n * preset.layout.scale);
+      const end = numbers.slice(-2).map((n) => n * preset.layout.scale);
+      const route = actual.find(
+        (e) => e.points && Math.hypot(e.x - start[0], e.y - start[1]) < 0.01,
+      );
+      assert.ok(route);
+      absolute(route)
+        .at(-1)
+        .forEach((n, i) => near(n, end[i]));
+      checked++;
+    }
+    assert.ok(checked > 0);
   }
-  assert.equal(targets.size, 2);
-  assert.ok(
-    Math.abs(routes[0][0][1] - routes[1][0][1]) > preset.appearance.stroke * 3,
-  );
 });
 
 test("sequence shaft, direction and filled/open heads follow PlantUML independently", async () => {
@@ -157,16 +157,31 @@ test("nested transforms, arcs, relative Béziers, separate closed subpaths and r
   near(caption.angle, Math.PI / 4);
 });
 
-test("actor association touches the torso and ellipse", async () => {
-  const elements = await renderer.prepareScene({ svg: fixture("use-case") });
-  const head = elements.find((e) => e.type === "ellipse" && e.width < 40);
-  const target = elements.find((e) => e.type === "ellipse" && e.width > 100);
-  const link = elements.find(
-    (e) => e.points?.length === 3 && e.x < target.x && e.points.at(-1)[0] > 100,
-  );
-  near(link.x, head.x + head.width / 2);
-  near(link.x + link.points.at(-1)[0], target.x);
-  assert.ok(elements.some((e) => e.strokeStyle === "dashed"));
+test("vertical, lateral and curved actor relations preserve source gaps and segments", async () => {
+  for (const d of [
+    "M50 90 L50 140",
+    "M50 5 L50 -35",
+    "M75 50 L140 50",
+    "M75 60 C100 60 100 110 140 110",
+  ]) {
+    const elements = await scene(
+      '<g class="entity" id="actor"><ellipse cx="50" cy="20" rx="8" ry="8"/><path d="M50 28 L50 55 M37 36 L63 36 M50 55 L37 70 M50 55 L63 70" fill="none"/></g><g class="link" data-entity-1="actor"><path d="' +
+        d +
+        '" fill="none"/></g>',
+    );
+    const route = absolute(elements.filter((e) => e.points).at(-1));
+    const numbers = d.match(/-?\d+/g).map(Number);
+    assert.deepEqual(route[0], numbers.slice(0, 2));
+    assert.deepEqual(route.at(-1), numbers.slice(-2));
+    if (d.includes("C")) {
+      // Independent cubic evaluation at t=1/2.
+      assert.ok(
+        route.some(
+          ([x, y]) => Math.abs(x - 101.875) < 0.01 && Math.abs(y - 85) < 0.01,
+        ),
+      );
+    } else assert.equal(route.length, 2);
+  }
 });
 
 test("marker dimensions and font size stay fixed across layout scales", async () => {

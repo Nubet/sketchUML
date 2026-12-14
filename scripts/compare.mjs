@@ -8,6 +8,7 @@ import { comparePixels } from "../tests/visual/pixels.mjs";
 
 const baseline = "tests/visual/baseline";
 const manifest = JSON.parse(readFileSync(baseline + "/manifest.json", "utf8"));
+const reviewed = JSON.parse(readFileSync("tests/visual/reviewed.json", "utf8"));
 const output = "tests/visual/results";
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 function verified(path, expected) {
@@ -53,14 +54,17 @@ try {
     output + "/report.json",
     JSON.stringify(report, null, 2) + "\n",
   );
-  if (
-    process.argv.includes("--strict") &&
-    Object.values(report).some((r) => r.changed || r.resized)
-  ) {
-    console.error(
-      "Visual differences require review. Baselines were not updated.",
-    );
-    process.exitCode = 1;
+  if (process.argv.includes("--strict")) {
+    for (const name of Object.keys(reviewed)) assert.ok(report[name], name);
+    for (const [name, result] of Object.entries(report)) {
+      if (reviewed[name]) {
+        assert.ok(reviewed[name].reason.trim(), name + " requires a reason");
+        assert.deepEqual(result, reviewed[name].result, name + " review drift");
+      } else {
+        assert.equal(result.changed, 0, name + " requires visual review");
+        assert.equal(result.resized, false, name + " dimensions changed");
+      }
+    }
   }
 } finally {
   await renderer?.close();
