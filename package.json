@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@excalidraw/common": "0.18.0-0d9da45",
     "@excalidraw/excalidraw": "0.18.0-0d9da45",
     "@excalidraw/mermaid-to-excalidraw": "3.6.0",
     "esbuild": "0.28.2",
+    "path-data-parser": "0.1.0",
     "playwright-core": "1.66.0",
     "prettier": "3.10.3",
     "react": "19.3.1",
@@ -14,9 +16,13 @@
   "scripts": {
     "render": "node src/render.mjs",
     "probe": "java -DPLANTUML_SECURITY_PROFILE=SANDBOX -cp .cache/plantuml.jar experiments/GeometryProbe.java class sequence use-case",
-    "test": "node --test tests/exports.test.mjs"
+    "test": "node --test tests/exports.test.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "overrides": {
     "nanoid": "5.1.16"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
   }
 }

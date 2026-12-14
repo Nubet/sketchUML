@@ -6,8 +6,9 @@ import {
 } from "@excalidraw/excalidraw";
 import { parseMermaidToExcalidraw } from "@excalidraw/mermaid-to-excalidraw";
 import { adapt } from "../geometry/svg.js";
+import { excalidrawPreset } from "../config.ts";
 
-export async function render({ svg, mermaid }) {
+export async function render({ svg, mermaid, preset = excalidrawPreset }) {
   await Fonts.loadElementsFonts([
     {
       type: "text",
@@ -23,18 +24,19 @@ export async function render({ svg, mermaid }) {
     throw Error("Missing Excalifont");
   const skeletons = mermaid
     ? (await parseMermaidToExcalidraw(mermaid)).elements
-    : adapt(svg);
+    : adapt(svg, preset);
   const elements = convertToExcalidrawElements(skeletons).map((element, i) => ({
     ...element,
     seed: 12345 + i * 7919,
   }));
   const data = { elements, files: {} };
-  const config = { padding: 18, canvasBackgroundColor: "#ffffff" };
+  const { padding, background, pngScale } = preset.export;
+  const config = { padding, canvasBackgroundColor: background };
   const vector = await exportScene({ type: "svg", data, config });
   const blob = await exportScene({
     type: "png",
     data,
-    config: { ...config, scale: 2 },
+    config: { ...config, scale: pngScale },
   });
   const png = await new Promise((resolve) => {
     const reader = new FileReader();
