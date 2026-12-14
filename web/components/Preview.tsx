@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Minus, Plus, Scan, Maximize, Minimize, RotateCcw } from "lucide-react";
+import { Minus, Plus, Scan, Maximize, Minimize } from "lucide-react";
+import { useViewport } from "../lib/useViewport";
 export default function Preview({
   svg,
   transparent,
@@ -12,66 +13,77 @@ export default function Preview({
   const area = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   const [url, setUrl] = useState("");
-  const [fit, setFit] = useState(1);
-  const [scale, setScale] = useState<number>();
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [size, setSize] = useState({ w: 1, h: 1 });
-  const drag = useRef<{ x: number; y: number } | null>(null);
-  const zoom = scale ?? fit;
-  function adjust(factor: number) {
-    setScale(Math.min(8, Math.max(0.05, zoom * factor)));
+
+  const { surface, handlers, size, setSize, zoom, view, adjust, reset } =
+    useViewport();
+  const [expanded, setExpanded] = useState(false);
+  const maximized = full || expanded;
+  async function toggle() {
+    if (expanded) return setExpanded(false);
+    if (document.fullscreenElement) return document.exitFullscreen();
+    try {
+      await area.current!.requestFullscreen();
+    } catch {
+      setExpanded(true);
+    }
   }
-  function reset(value?: number) {
-    setScale(value);
-    setPan({ x: 0, y: 0 });
-  }
+  useEffect(() => {
+    const sync = () => setFull(document.fullscreenElement === area.current);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
   useEffect(() => {
     if (!svg) return;
     const u = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     setUrl(u);
-    reset();
+
     return () => URL.revokeObjectURL(u);
   }, [svg]);
-  useEffect(() => {
-    const el = area.current!;
-    const resize = () =>
-      setFit(
-        Math.min(
-          (el.clientWidth - 64) / size.w,
-          (el.clientHeight - 112) / size.h,
-          2,
-        ),
-      );
-    const obs = new ResizeObserver(resize);
-    obs.observe(el);
-    const fullscreen = () => setFull(!!document.fullscreenElement);
-    document.addEventListener("fullscreenchange", fullscreen);
-    return () => {
-      obs.disconnect();
-      document.removeEventListener("fullscreenchange", fullscreen);
-    };
-  }, [size]);
+
   return (
     <div
       ref={area}
       data-theme={diagramTheme}
-      className={"canvas" + (transparent ? " checker" : "")}
+      className={[
+        "canvas",
+        transparent ? "checker" : "",
+        expanded ? "expanded" : "",
+      ].join(" ")}
+      onKeyDown={(e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        switch (e.key.toLowerCase()) {
+          case "+":
+          case "=":
+            adjust(1.2);
+            break;
+          case "-":
+            adjust(1 / 1.2);
+            break;
+          case "0":
+            reset();
+            break;
+          case "1":
+            reset(1);
+            break;
+          case "f":
+            toggle();
+            break;
+          case "escape":
+            setExpanded(false);
+            break;
+          default:
+            return;
+        }
+        e.preventDefault();
+      }}
     >
       <div
         className="drag"
-        onWheel={(e) => adjust(e.deltaY < 0 ? 1.12 : 1 / 1.12)}
-        onPointerDown={(e) => {
-          drag.current = { x: e.clientX - pan.x, y: e.clientY - pan.y };
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }}
-        onPointerMove={(e) => {
-          if (drag.current)
-            setPan({
-              x: e.clientX - drag.current.x,
-              y: e.clientY - drag.current.y,
-            });
-        }}
-        onLostPointerCapture={() => (drag.current = null)}
+        ref={surface}
+        tabIndex={0}
+        role="region"
+        aria-label="Diagram preview. Plus and minus to zoom, 0 to fit, 1 for actual size, F for fullscreen."
+        {...handlers}
       >
         {url ? (
           <img
@@ -87,7 +99,7 @@ export default function Preview({
             style={{
               width: size.w * zoom,
               height: size.h * zoom,
-              transform: "translate(" + pan.x + "px," + pan.y + "px)",
+              transform: "translate(" + view.x + "px," + view.y + "px)",
             }}
           />
         ) : (
@@ -95,30 +107,29 @@ export default function Preview({
         )}
       </div>
       <div className="zoom">
-        <button title="Zoom out" onClick={() => adjust(1 / 1.2)}>
+        <button title="Zoom out (-)" onClick={() => adjust(1 / 1.2)}>
           <Minus />
         </button>
-        <button title="Reset zoom" onClick={() => reset(1)}>
+        <button title="Actual size (1)" onClick={() => reset(1)}>
           {Math.round(zoom * 100)}%
         </button>
-        <button title="Zoom in" onClick={() => adjust(1.2)}>
+        <button title="Zoom in (+)" onClick={() => adjust(1.2)}>
           <Plus />
         </button>
         <i />
-        <button title="Fit to viewport" onClick={() => reset()}>
+        <button
+          title="Fit to viewport (0)"
+          aria-pressed={view.scale === undefined}
+          onClick={() => reset()}
+        >
           <Scan />
         </button>
-        <button title="Reset view to 100%" onClick={() => reset(1)}>
-          <RotateCcw />
-        </button>
-        <i />
+
         <button
-          title="Fullscreen preview"
-          onClick={() =>
-            full ? document.exitFullscreen() : area.current?.requestFullscreen()
-          }
+          title={maximized ? "Exit fullscreen (F)" : "Fullscreen preview (F)"}
+          onClick={toggle}
         >
-          {full ? <Minimize /> : <Maximize />}
+          {maximized ? <Minimize /> : <Maximize />}
         </button>
       </div>
     </div>

@@ -276,7 +276,7 @@ em {
 }
 .drag {
   position: absolute;
-  inset: 0 0 40px;
+  inset: 0 0 64px;
   display: grid;
   place-items: center;
   grid-template-columns: 100%;
@@ -300,7 +300,7 @@ em {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath fill='%238891a4' opacity='.13' d='M0 0h12v12H0zM12 12h12v12H12z'/%3E%3C/svg%3E");
 }
 .zoom {
-  bottom: 22px;
+  bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
   padding: 4px;
@@ -396,5 +396,22 @@ output {
   }
   .zoom button {
     height: 27px;
+  }
+}
+.canvas.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+}
+.drag:focus-visible {
+  outline-offset: -3px;
+}
+.zoom button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--accent);
+}
+@media (max-width: 800px) {
+  .drag {
+    bottom: 52px;
   }
 }
