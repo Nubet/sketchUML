@@ -1,0 +1,156 @@
+DPI: 96
+dimension: [ 860.0000 ; 123.0000 ]
+scaleFactor: 1.0000
+seed: -4702271073812084164
+svgLinkTarget: _top
+hoverPathColorRGB: null
+preserveAspectRatio: none
+
+COMMENT: cluster Store
+RECTANGLE:
+  pt1: [ 175.0000 ; 7.0000 ]
+  pt2: [ 847.0000 ; 110.0000 ]
+  xCorner: 5
+  yCorner: 5
+  stroke: 0.0-0.0-1.0
+  shadow: 0
+  color: ff181818
+  backcolor: NULL_COLOR
+
+TEXT:
+  text: Store
+  position: [ 480.7877 ; 19.8889 ]
+  orientation: 0
+  font: SansSerif.bold/14 [BOLD]
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+COMMENT: entity Order
+ELLIPSE:
+  pt1: [ 191.0000 ; 40.5000 ]
+  pt2: [ 394.2274 ; 85.9455 ]
+  start: 0.0
+  extend: 0.0
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+  backcolor: fff1f1f1
+
+TEXT:
+  text: Place order
+  position: [ 200.4201 ; 66.7227 ]
+  orientation: 0
+  font: SansSerif.plain/14 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+COMMENT: entity Pay
+ELLIPSE:
+  pt1: [ 583.0000 ; 40.0000 ]
+  pt2: [ 831.2958 ; 94.4592 ]
+  start: 0.0
+  extend: 0.0
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+  backcolor: fff1f1f1
+
+TEXT:
+  text: Verify payment
+  position: [ 591.1659 ; 70.7296 ]
+  orientation: 0
+  font: SansSerif.plain/14 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+COMMENT: entity Customer
+ELLIPSE:
+  pt1: [ 51.8158 ; 26.5000 ]
+  pt2: [ 67.8158 ; 42.5000 ]
+  start: 0.0
+  extend: 0.0
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+  backcolor: fff1f1f1
+
+PATH:
+   - type: SEG_MOVETO
+     pt1: [ 0.0000 ; 0.0000 ]
+   - type: SEG_LINETO
+     pt1: [ 0.0000 ; 27.0000 ]
+   - type: SEG_MOVETO
+     pt1: [ -13.0000 ; 8.0000 ]
+   - type: SEG_LINETO
+     pt1: [ 13.0000 ; 8.0000 ]
+   - type: SEG_MOVETO
+     pt1: [ 0.0000 ; 27.0000 ]
+   - type: SEG_LINETO
+     pt1: [ -13.0000 ; 42.0000 ]
+   - type: SEG_MOVETO
+     pt1: [ 0.0000 ; 27.0000 ]
+   - type: SEG_LINETO
+     pt1: [ 13.0000 ; 42.0000 ]
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+  backcolor: NULL_COLOR
+
+TEXT:
+  text: Customer
+  position: [ 6.0000 ; 96.8889 ]
+  orientation: 0
+  font: SansSerif.plain/14 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+COMMENT: link Customer to Order
+PATH:
+   - type: SEG_MOVETO
+     pt1: [ 108.1700 ; 80.0000 ]
+   - type: SEG_CUBICTO
+     pt1: [ 130.9100 ; 80.0000 ]
+     pt2: [ 158.2300 ; 80.0000 ]
+     pt3: [ 184.5500 ; 80.0000 ]
+  stroke: 0.0-0.0-1.0
+  shadow: 0
+  color: ff181818
+  backcolor: NULL_COLOR
+
+COMMENT: link Order to Pay
+PATH:
+   - type: SEG_MOVETO
+     pt1: [ 388.1500 ; 80.9800 ]
+   - type: SEG_CUBICTO
+     pt1: [ 445.0300 ; 81.5300 ]
+     pt2: [ 511.5802 ; 82.1710 ]
+     pt3: [ 571.8002 ; 82.7610 ]
+  stroke: 7.0-7.0-1.0
+  shadow: 0
+  color: ff181818
+  backcolor: NULL_COLOR
+
+POLYGON:
+  points:
+   - [ 582.8000 ; 65.8100 ]
+   - [ 573.8396 ; 61.7220 ]
+   - [ 577.8002 ; 65.7610 ]
+   - [ 573.7612 ; 69.7216 ]
+   - [ 582.8000 ; 65.8100 ]
+  stroke: 0.0-0.0-1.0
+  shadow: 0
+  color: ff181818
+  backcolor: ff181818
+
+EMPTY:
+  pt1: [ 432.0000 ; 50.0000 ]
+  pt2: [ 545.4082 ; 65.0000 ]
+
+TEXT:
+  text: «include»
+  position: [ 433.0000 ; 61.1111 ]
+  orientation: 0
+  font: SansSerif.plain/13 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+

@@ -1,0 +1,322 @@
+DPI: 96
+dimension: [ 812.3997 ; 89.0000 ]
+scaleFactor: 1.0000
+seed: 3908381124321523999
+svgLinkTarget: _top
+hoverPathColorRGB: null
+preserveAspectRatio: none
+
+COMMENT: class Account
+RECTANGLE:
+  pt1: [ 173.0000 ; 7.0000 ]
+  pt2: [ 440.6813 ; 75.0000 ]
+  xCorner: 5
+  yCorner: 5
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+  backcolor: fff1f1f1
+
+EMPTY:
+  pt1: [ 252.0289 ; 12.0000 ]
+  pt2: [ 361.6524 ; 26.0000 ]
+
+TEXT:
+  text: Account
+  position: [ 255.0289 ; 22.8889 ]
+  orientation: 0
+  font: SansSerif.plain/14 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+LINE:
+  pt1: [ 174.0000 ; 31.0000 ]
+  pt2: [ 439.6813 ; 31.0000 ]
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+
+EMPTY:
+  pt1: [ 173.0000 ; 31.0000 ]
+  pt2: [ 440.6813 ; 53.0000 ]
+
+TEXT:
+  text: +email : String
+  position: [ 179.0000 ; 45.8889 ]
+  orientation: 0
+  font: SansSerif.plain/14 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+LINE:
+  pt1: [ 174.0000 ; 53.0000 ]
+  pt2: [ 439.6813 ; 53.0000 ]
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+
+EMPTY:
+  pt1: [ 173.0000 ; 53.0000 ]
+  pt2: [ 308.0208 ; 75.0000 ]
+
+TEXT:
+  text: +signIn()
+  position: [ 179.0000 ; 67.8889 ]
+  orientation: 0
+  font: SansSerif.plain/14 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+COMMENT: class Admin
+RECTANGLE:
+  pt1: [ 7.0000 ; 21.0000 ]
+  pt2: [ 101.8425 ; 61.0000 ]
+  xCorner: 5
+  yCorner: 5
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+  backcolor: fff1f1f1
+
+EMPTY:
+  pt1: [ 7.0000 ; 26.0000 ]
+  pt2: [ 101.8425 ; 40.0000 ]
+
+TEXT:
+  text: Admin
+  position: [ 10.0000 ; 36.8889 ]
+  orientation: 0
+  font: SansSerif.plain/14 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+LINE:
+  pt1: [ 8.0000 ; 45.0000 ]
+  pt2: [ 100.8425 ; 45.0000 ]
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+
+EMPTY:
+  pt1: [ 7.0000 ; 45.0000 ]
+  pt2: [ 19.0000 ; 53.0000 ]
+
+LINE:
+  pt1: [ 8.0000 ; 53.0000 ]
+  pt2: [ 100.8425 ; 53.0000 ]
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+
+EMPTY:
+  pt1: [ 7.0000 ; 53.0000 ]
+  pt2: [ 19.0000 ; 61.0000 ]
+
+COMMENT: class Order
+RECTANGLE:
+  pt1: [ 596.0000 ; 21.0000 ]
+  pt2: [ 675.9242 ; 61.0000 ]
+  xCorner: 5
+  yCorner: 5
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+  backcolor: fff1f1f1
+
+EMPTY:
+  pt1: [ 596.0000 ; 26.0000 ]
+  pt2: [ 675.9242 ; 40.0000 ]
+
+TEXT:
+  text: Order
+  position: [ 599.0000 ; 36.8889 ]
+  orientation: 0
+  font: SansSerif.plain/14 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+LINE:
+  pt1: [ 597.0000 ; 45.0000 ]
+  pt2: [ 674.9242 ; 45.0000 ]
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+
+EMPTY:
+  pt1: [ 596.0000 ; 45.0000 ]
+  pt2: [ 608.0000 ; 53.0000 ]
+
+LINE:
+  pt1: [ 597.0000 ; 53.0000 ]
+  pt2: [ 674.9242 ; 53.0000 ]
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+
+EMPTY:
+  pt1: [ 596.0000 ; 53.0000 ]
+  pt2: [ 608.0000 ; 61.0000 ]
+
+COMMENT: class Item
+RECTANGLE:
+  pt1: [ 747.0000 ; 21.0000 ]
+  pt2: [ 798.3997 ; 61.0000 ]
+  xCorner: 5
+  yCorner: 5
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+  backcolor: fff1f1f1
+
+EMPTY:
+  pt1: [ 747.0000 ; 26.0000 ]
+  pt2: [ 798.3997 ; 40.0000 ]
+
+TEXT:
+  text: Item
+  position: [ 750.0000 ; 36.8889 ]
+  orientation: 0
+  font: SansSerif.plain/14 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+LINE:
+  pt1: [ 748.0000 ; 45.0000 ]
+  pt2: [ 797.3997 ; 45.0000 ]
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+
+EMPTY:
+  pt1: [ 747.0000 ; 45.0000 ]
+  pt2: [ 759.0000 ; 53.0000 ]
+
+LINE:
+  pt1: [ 748.0000 ; 53.0000 ]
+  pt2: [ 797.3997 ; 53.0000 ]
+  stroke: 0.0-0.0-0.5
+  shadow: 0
+  color: ff181818
+
+EMPTY:
+  pt1: [ 747.0000 ; 53.0000 ]
+  pt2: [ 759.0000 ; 61.0000 ]
+
+COMMENT: link Admin to Account
+PATH:
+   - type: SEG_MOVETO
+     pt1: [ 95.0300 ; 42.0000 ]
+   - type: SEG_CUBICTO
+     pt1: [ 115.4000 ; 42.0000 ]
+     pt2: [ 122.4500 ; 42.0000 ]
+     pt3: [ 147.9300 ; 42.0000 ]
+  stroke: 0.0-0.0-1.0
+  shadow: 0
+  color: ff181818
+  backcolor: NULL_COLOR
+
+POLYGON:
+  points:
+   - [ 172.9300 ; 41.0000 ]
+   - [ 154.9300 ; 35.0000 ]
+   - [ 154.9300 ; 47.0000 ]
+   - [ 172.9300 ; 41.0000 ]
+  stroke: 0.0-0.0-1.0
+  shadow: 0
+  color: ff181818
+  backcolor: NULL_COLOR
+
+COMMENT: link Account to Order
+PATH:
+   - type: SEG_MOVETO
+     pt1: [ 434.0000 ; 42.0000 ]
+   - type: SEG_CUBICTO
+     pt1: [ 489.7000 ; 42.0000 ]
+     pt2: [ 545.3000 ; 42.0000 ]
+     pt3: [ 583.6800 ; 42.0000 ]
+  stroke: 0.0-0.0-1.0
+  shadow: 0
+  color: ff181818
+  backcolor: NULL_COLOR
+
+POLYGON:
+  points:
+   - [ 595.6800 ; 41.0000 ]
+   - [ 586.6800 ; 37.0000 ]
+   - [ 590.6800 ; 41.0000 ]
+   - [ 586.6800 ; 45.0000 ]
+   - [ 595.6800 ; 41.0000 ]
+  stroke: 0.0-0.0-1.0
+  shadow: 0
+  color: ff181818
+  backcolor: ff181818
+
+EMPTY:
+  pt1: [ 476.0000 ; 26.0000 ]
+  pt2: [ 561.6254 ; 41.0000 ]
+
+TEXT:
+  text: places
+  position: [ 477.0000 ; 37.1111 ]
+  orientation: 0
+  font: SansSerif.plain/13 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+TEXT:
+  text: 1
+  position: [ 448.6728 ; 51.4666 ]
+  orientation: 0
+  font: SansSerif.plain/13 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+TEXT:
+  text: 0..*
+  position: [ 534.1748 ; 51.9439 ]
+  orientation: 0
+  font: SansSerif.plain/13 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+COMMENT: reverse link Order to Item
+PATH:
+   - type: SEG_MOVETO
+     pt1: [ 681.2600 ; 42.0000 ]
+   - type: SEG_CUBICTO
+     pt1: [ 704.0600 ; 42.0000 ]
+     pt2: [ 720.0800 ; 42.0000 ]
+     pt3: [ 739.8000 ; 42.0000 ]
+  stroke: 0.0-0.0-1.0
+  shadow: 0
+  color: ff181818
+  backcolor: NULL_COLOR
+
+POLYGON:
+  points:
+   - [ 676.2600 ; 41.0000 ]
+   - [ 682.2600 ; 45.0000 ]
+   - [ 688.2600 ; 41.0000 ]
+   - [ 682.2600 ; 37.0000 ]
+   - [ 676.2600 ; 41.0000 ]
+  stroke: 0.0-0.0-1.0
+  shadow: 0
+  color: ff181818
+  backcolor: ff181818
+
+TEXT:
+  text: 1
+  position: [ 683.9519 ; 52.1877 ]
+  orientation: 0
+  font: SansSerif.plain/13 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+
+TEXT:
+  text: 1..*
+  position: [ 683.6609 ; 52.1064 ]
+  orientation: 0
+  font: SansSerif.plain/13 []
+  color: ff000000
+  extendedColor: NULL_COLOR
+

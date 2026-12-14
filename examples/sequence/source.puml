@@ -1,5 +1,4 @@
 @startuml
-skinparam ParticipantPadding 35
 participant Customer
 participant Store
 participant Bank
