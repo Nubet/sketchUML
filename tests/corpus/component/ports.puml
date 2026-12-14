@@ -1,0 +1,5 @@
+@startuml
+interface "Payment API" as Pay
+[Checkout] ..> Pay
+Pay - [Bank]
+@enduml

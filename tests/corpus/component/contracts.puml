@@ -1,0 +1,4 @@
+@startuml
+component "Authentication service" as Auth <<service>>
+Auth ..> [Identity provider] : OAuth
+@enduml

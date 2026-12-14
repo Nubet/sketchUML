@@ -1,0 +1,7 @@
+@startuml
+object invoice
+object product
+object line
+invoice "1" *-- "1..*" line
+line --> product
+@enduml

@@ -1,0 +1,5 @@
+@startuml
+left to right direction
+actor Kurier
+Kurier -- (Potwierdź odbiór\nprzesyłki)
+@enduml

@@ -1,0 +1,8 @@
+@startuml
+left to right direction
+actor Reader
+Reader -- (Find)
+Reader -- (Borrow)
+Reader -- (Return)
+Reader -- (Renew)
+@enduml

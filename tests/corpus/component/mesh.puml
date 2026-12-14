@@ -1,0 +1,7 @@
+@startuml
+[Gateway] --> [Billing]
+[Gateway] --> [Cart]
+[Cart] --> [Inventory]
+[Billing] ..> [Inventory]
+[Cart] --> [Billing]
+@enduml

@@ -1,0 +1,5 @@
+@startuml
+node App
+database PostgreSQL
+App --> PostgreSQL : TCP 5432
+@enduml

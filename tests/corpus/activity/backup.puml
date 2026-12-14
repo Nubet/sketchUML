@@ -1,0 +1,10 @@
+@startuml
+start
+fork
+:Copy database;
+fork again
+:Copy objects;
+end fork
+:Verify;
+stop
+@enduml

@@ -1,0 +1,4 @@
+@startuml
+Producer ->> Bus : publish
+Bus -->> Consumer : deliver
+@enduml

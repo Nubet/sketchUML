@@ -1,0 +1,10 @@
+@startuml
+node LB
+node Primary
+node Replica
+database DB
+LB --> Primary
+LB --> Replica
+Primary --> DB
+Replica --> DB
+@enduml

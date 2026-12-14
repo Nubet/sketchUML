@@ -1,0 +1,5 @@
+@startuml
+class Invoice
+class InvoiceLine
+Invoice "1" *-- "1..*" InvoiceLine : items
+@enduml

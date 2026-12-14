@@ -1,0 +1,9 @@
+@startuml
+node Region {
+node Cluster {
+node Worker {
+artifact "app.jar"
+}
+}
+}
+@enduml

@@ -1,0 +1,7 @@
+@startuml
+actor Customer
+rectangle Billing {
+(Pay invoice) ..> (Authenticate) : <<include>>
+}
+Customer -- (Pay invoice)
+@enduml

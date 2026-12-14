@@ -1,0 +1,5 @@
+@startuml
+actor Auditor
+Auditor --> (Download reconciliation report)
+note right of Auditor : Read only
+@enduml

@@ -1,0 +1,4 @@
+@startuml
+skinparam componentStyle uml1
+[Adapter] ..> [Legacy ERP]
+@enduml

@@ -1,0 +1,4 @@
+@startuml
+API -> API : normalize key
+API -> Cache : get
+@enduml

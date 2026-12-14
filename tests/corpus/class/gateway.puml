@@ -1,0 +1,5 @@
+@startuml
+interface PaymentPort
+class BankGateway
+PaymentPort <|.. BankGateway
+@enduml

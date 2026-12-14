@@ -1,0 +1,5 @@
+@startuml
+node "Mobile device" as Phone <<device>>
+node "Application server" as Server
+Phone --> Server : REST
+@enduml

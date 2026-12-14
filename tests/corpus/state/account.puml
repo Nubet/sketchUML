@@ -1,0 +1,6 @@
+@startuml
+state Active
+Active : entry / enable access
+Active --> Suspended : lock
+Suspended --> Active : unlock
+@enduml

@@ -1,0 +1,8 @@
+@startuml
+|Developer|
+start
+:Submit patch;
+|Reviewer|
+:Review changes;
+stop
+@enduml

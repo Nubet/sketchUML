@@ -1,0 +1,7 @@
+@startuml
+frame DMZ {
+node Proxy
+}
+node Backend
+Proxy ..> Backend : mTLS
+@enduml

@@ -1,0 +1,6 @@
+@startuml
+actor Admin
+actor User
+User <|-- Admin
+Admin -- (Manage permissions)
+@enduml

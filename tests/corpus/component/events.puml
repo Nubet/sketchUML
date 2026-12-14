@@ -1,0 +1,6 @@
+@startuml
+left to right direction
+component queue <<broker>>
+[Worker] --> queue
+queue --> [Notifier]
+@enduml

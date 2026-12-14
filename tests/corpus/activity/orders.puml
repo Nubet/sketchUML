@@ -1,0 +1,10 @@
+@startuml
+start
+:Validate cart;
+if (Available?) then (yes)
+:Reserve stock;
+else (no)
+:Notify buyer;
+endif
+stop
+@enduml

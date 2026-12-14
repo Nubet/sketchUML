@@ -1,0 +1,7 @@
+@startuml
+Worker <- Scheduler : start
+Worker -->> Scheduler : done
+opt report
+Scheduler -> Ops : notify
+end
+@enduml

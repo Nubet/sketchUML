@@ -1,0 +1,7 @@
+@startuml
+object root
+object leftChild
+object rightChild
+root --> leftChild
+root --> rightChild
+@enduml

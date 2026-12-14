@@ -1,0 +1,11 @@
+@startuml
+actor Agent
+package Helpdesk {
+rectangle Tickets {
+(Assign)
+(Close)
+}
+}
+Agent -- (Assign)
+Agent -- (Close)
+@enduml

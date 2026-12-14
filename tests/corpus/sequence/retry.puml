@@ -1,0 +1,10 @@
+@startuml
+loop 3 attempts
+Client -> Service : reserve
+alt unavailable
+Service --> Client : retry
+else accepted
+Service --> Client : id
+end
+end
+@enduml

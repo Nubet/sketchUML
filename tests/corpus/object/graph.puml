@@ -1,0 +1,8 @@
+@startuml
+object alice
+object bob
+object charlie
+alice --> bob
+bob --> charlie
+charlie --> alice
+@enduml

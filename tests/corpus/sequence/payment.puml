@@ -1,0 +1,6 @@
+@startuml
+Client -> Bank ++ : authorize
+Bank -> Ledger ++ : debit
+Ledger --> Bank -- : posted
+Bank --> Client -- : approved
+@enduml

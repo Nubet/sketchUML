@@ -1,0 +1,8 @@
+@startuml
+class Cart
+Cart --> Coupon
+Cart --> Product
+Cart --> Price
+Product --> Price
+Coupon ..> Price
+@enduml

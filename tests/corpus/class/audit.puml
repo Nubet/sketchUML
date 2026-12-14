@@ -1,0 +1,4 @@
+@startuml
+class Event <<immutable>>
+note right of Event : Retain for 90 days\nGDPR audit
+@enduml

@@ -1,0 +1,4 @@
+@startuml
+object event <<snapshot>>
+note right of event : Immutable\nUTC timestamp
+@enduml

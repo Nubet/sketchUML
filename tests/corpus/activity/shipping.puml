@@ -1,0 +1,8 @@
+@startuml
+start
+partition Warehouse {
+:Pack goods;
+:Print label;
+}
+stop
+@enduml

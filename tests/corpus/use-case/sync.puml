@@ -1,0 +1,6 @@
+@startuml
+actor CRM
+actor ERP
+CRM -- (Synchronize stock)
+(Synchronize stock) -- ERP
+@enduml

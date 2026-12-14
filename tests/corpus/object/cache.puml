@@ -1,0 +1,8 @@
+@startuml
+map Cache {
+user42 => Anna
+user43 => Bob
+}
+object API
+API --> Cache
+@enduml

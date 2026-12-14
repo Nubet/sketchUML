@@ -1,0 +1,7 @@
+@startuml
+object "Zamówienie #42" as O {
+miasto = Łódź
+}
+object "Płatność" as P
+O --> P : płatność\nkartą
+@enduml

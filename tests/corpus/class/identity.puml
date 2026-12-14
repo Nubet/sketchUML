@@ -1,0 +1,5 @@
+@startuml
+abstract class Account
+class Employee
+Account <|-- Employee
+@enduml

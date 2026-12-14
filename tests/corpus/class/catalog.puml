@@ -1,0 +1,12 @@
+@startuml
+package Shop {
+package Catalog {
+class Product
+enum Availability {
+IN_STOCK
+SOLD_OUT
+}
+Product --> Availability
+}
+}
+@enduml

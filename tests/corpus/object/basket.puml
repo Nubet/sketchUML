@@ -1,0 +1,5 @@
+@startuml
+object cart
+object item
+cart *-- item
+@enduml

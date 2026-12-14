@@ -1,0 +1,7 @@
+@startuml
+actor User
+User -> Portal : login
+Portal -> Auth : verify
+Auth --> Portal : token
+Portal --> User : OK
+@enduml

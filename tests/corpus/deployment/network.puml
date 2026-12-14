@@ -1,0 +1,6 @@
+@startuml
+left to right direction
+cloud Internet
+node Gateway
+Internet --> Gateway : TLS
+@enduml

@@ -1,0 +1,10 @@
+@startuml
+start
+switch (Format?)
+case (JSON)
+:Parse JSON;
+case (CSV)
+:Read rows;
+endswitch
+stop
+@enduml

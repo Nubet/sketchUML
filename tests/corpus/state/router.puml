@@ -1,0 +1,6 @@
+@startuml
+state Route <<choice>>
+[*] --> Route
+Route --> Local : [cached]
+Route --> Remote : [miss]
+@enduml

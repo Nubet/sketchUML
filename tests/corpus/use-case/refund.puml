@@ -1,0 +1,5 @@
+@startuml
+actor Operator
+(Partial refund) ..> (Refund) : <<extend>>
+Operator -- (Refund)
+@enduml

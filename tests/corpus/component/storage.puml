@@ -1,0 +1,4 @@
+@startuml
+database "Product store" as databaseStore
+[Catalog] --> databaseStore
+@enduml

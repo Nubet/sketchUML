@@ -1,0 +1,7 @@
+@startuml
+node Edge {
+artifact "proxy.jar"
+}
+node Origin
+Edge --> Origin
+@enduml

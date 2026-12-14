@@ -1,0 +1,5 @@
+@startuml
+state "Wysłano\nprzesyłkę" as S
+[*] --> S
+S --> Delivered : odbiór
+@enduml

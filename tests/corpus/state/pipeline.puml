@@ -1,0 +1,10 @@
+@startuml
+state F <<fork>>
+state J <<join>>
+Ready --> F
+F --> Build
+F --> Lint
+Build --> J
+Lint --> J
+J --> Done
+@enduml

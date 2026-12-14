@@ -1,0 +1,4 @@
+@startuml
+[Metrics] <-- [App]
+note right of [Metrics] : 30 days retention
+@enduml

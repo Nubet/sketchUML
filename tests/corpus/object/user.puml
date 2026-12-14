@@ -1,0 +1,8 @@
+@startuml
+object "anna : User" as A {
+id = 42
+name = Anna
+}
+object team
+team o-- A
+@enduml

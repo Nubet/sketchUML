@@ -1,0 +1,7 @@
+@startuml
+Client -> Server : open
+create Session
+Server -> Session : initialize
+Server -> Session : expire
+destroy Session
+@enduml

@@ -1,0 +1,6 @@
+@startuml
+[*] --> Online
+Online --> Offline : timeout
+Offline --> Online : reconnect
+Offline --> Offline : retry
+@enduml

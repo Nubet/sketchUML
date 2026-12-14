@@ -1,0 +1,11 @@
+@startuml
+start
+if (High risk?) then (yes)
+if (Verified?) then (no)
+:Block;
+stop
+endif
+endif
+:Accept;
+stop
+@enduml

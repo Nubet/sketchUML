@@ -1,0 +1,3 @@
+@startuml
+[Panel] --> [Płatności] : Złóż zamówienie\nw walucie klienta
+@enduml

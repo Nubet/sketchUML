@@ -1,0 +1,5 @@
+@startuml
+node "Łódź" as A
+node "Gdańsk" as B
+A --> B : Kopia zapasowa\nco godzinę
+@enduml

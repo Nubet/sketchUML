@@ -1,0 +1,4 @@
+@startuml
+participant "Powiadomienia" as N
+N ->> Email : Wyślij wiadomość\nZażółć gęślą jaźń
+@enduml

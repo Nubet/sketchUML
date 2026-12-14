@@ -1,0 +1,6 @@
+@startuml
+state Idle
+left to right direction
+Idle --> Busy : accept
+Busy --> Idle : finish
+@enduml

@@ -1,0 +1,6 @@
+@startuml
+folder Releases {
+file "manifest.json"
+artifact "server.zip"
+}
+@enduml

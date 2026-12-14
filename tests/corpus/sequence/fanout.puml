@@ -1,0 +1,7 @@
+@startuml
+par Index
+Queue ->> Search : index
+else Archive
+Queue ->> Storage : save
+end
+@enduml

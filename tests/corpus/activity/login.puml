@@ -1,0 +1,7 @@
+@startuml
+start
+repeat
+:Request password;
+repeat while (Invalid?) is (yes)
+stop
+@enduml

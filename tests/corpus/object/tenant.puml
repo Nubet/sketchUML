@@ -1,0 +1,9 @@
+@startuml
+package Tenant {
+package Billing {
+object invoice
+object customer
+invoice --> customer
+}
+}
+@enduml

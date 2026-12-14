@@ -1,0 +1,8 @@
+@startuml
+class Zamówienie {
++kwota: Decimal
++złóż(): Boolean
+}
+class Płatność
+Zamówienie --> Płatność : zapłać\nw PLN
+@enduml

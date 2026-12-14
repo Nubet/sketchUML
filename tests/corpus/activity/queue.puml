@@ -1,0 +1,7 @@
+@startuml
+start
+while (Pending?) is (yes)
+:Process message;
+endwhile (no)
+stop
+@enduml

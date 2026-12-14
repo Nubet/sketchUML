@@ -1,0 +1,8 @@
+@startuml
+state Connected {
+[*] --> Listening
+--
+[*] --> Sending
+}
+Connected --> Closed
+@enduml

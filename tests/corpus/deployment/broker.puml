@@ -1,0 +1,7 @@
+@startuml
+node Producer
+queue Kafka
+node Consumer
+Producer --> Kafka
+Kafka --> Consumer
+@enduml

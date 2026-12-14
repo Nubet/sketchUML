@@ -1,0 +1,8 @@
+@startuml
+state Checkout {
+[*] --> Address
+Address --> Confirm
+Confirm --> [*]
+}
+Checkout --> Complete
+@enduml

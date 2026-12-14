@@ -1,0 +1,6 @@
+@startuml
+autonumber
+Browser -> Edge : GET /api/customer/preferences
+note over Edge : correlation ID
+Edge -> Backend : fetch preferences
+@enduml

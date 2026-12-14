@@ -1,0 +1,8 @@
+@startuml
+state Editor {
+[*] --> View
+View --> Edit
+}
+Editor --> Paused
+Paused --> Editor[H]
+@enduml

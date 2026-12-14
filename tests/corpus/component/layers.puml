@@ -1,0 +1,10 @@
+@startuml
+package Platform {
+package Core {
+[Users]
+[Orders]
+}
+[Gateway] --> [Users]
+[Gateway] --> [Orders]
+}
+@enduml

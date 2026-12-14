@@ -1,0 +1,6 @@
+@startuml
+actor Member
+usecase "Transfer funds" as T
+Member --> T
+T ..> (Validate IBAN) : <<include>>
+@enduml

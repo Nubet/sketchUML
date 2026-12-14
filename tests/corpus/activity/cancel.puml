@@ -1,0 +1,9 @@
+@startuml
+start
+if (Expired?) then (yes)
+:Cancel;
+kill
+endif
+:Dispatch;
+stop
+@enduml
