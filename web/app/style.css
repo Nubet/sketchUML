@@ -9,6 +9,7 @@ body {
 }
 main {
   --bg: #fff;
+  --error: #ac273d;
   --text: #20232d;
   --sub: #626977;
   --border: #e1e3ea;
@@ -27,6 +28,7 @@ main {
 .dark {
   color-scheme: dark;
   --bg: #191a21;
+  --error: #ff9aab;
   --text: #efeff5;
   --sub: #b1b5c3;
   --border: #343540;
@@ -56,7 +58,7 @@ header,
   flex: none;
 }
 header {
-  height: 62px;
+  height: 56px;
   padding: 0 20px;
   gap: 8px;
   position: relative;
@@ -177,7 +179,7 @@ hr {
   border: none;
   border-top: 1px solid var(--border);
 }
-section {
+main > section {
   flex: 1;
   min-height: 0;
   display: grid;
@@ -190,7 +192,7 @@ article {
   min-height: 0;
 }
 .bar {
-  height: 49px;
+  height: 45px;
   padding: 0 13px 0 19px;
   color: var(--sub);
   gap: 7px;
@@ -245,6 +247,9 @@ button.run:hover {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 4px;
+}
+.editor {
+  isolation: isolate;
 }
 .editor,
 .canvas {
@@ -321,8 +326,13 @@ em {
 }
 [role="alert"] {
   padding: 12px;
-  background: #ffeded;
-  color: #a42033;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  line-height: 1.55;
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--error) 8%, var(--bg));
+  color: var(--error);
 }
 output {
   bottom: 80px;
@@ -346,20 +356,52 @@ output {
     height: 52px;
   }
   header i,
-  summary span,
+  .examples summary span,
   footer,
   [role="separator"] {
     display: none;
   }
-  section {
+  main > section {
     display: flex;
     flex-direction: column;
   }
-  article {
+  main > section > article {
     flex: 1;
   }
-  article:first-child {
+  section[data-pane="Code"] article:last-child,
+  section[data-pane="Preview"] article:first-child {
+    display: none;
+  }
+  main nav {
+    display: flex;
     border-bottom: 1px solid var(--border);
+  }
+  nav button {
+    flex: 1;
+    height: 38px;
+    border-radius: 0;
+    color: var(--sub);
+  }
+  nav button[aria-pressed="true"] {
+    box-shadow: inset 0 -2px var(--accent);
+    color: var(--accent);
+    background: var(--soft);
+  }
+  .shortcuts {
+    display: none;
+  }
+  .examples summary svg:last-child {
+    display: none;
+  }
+  header strong {
+    font-size: 15px;
+  }
+  header .menu {
+    max-height: calc(100dvh - 60px);
+  }
+  header details summary,
+  header > button {
+    min-width: 36px;
   }
   .bar {
     height: 40px;
@@ -413,5 +455,84 @@ output {
 @media (max-width: 800px) {
   .drag {
     bottom: 52px;
+  }
+}
+nav {
+  display: none;
+}
+.binding {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 9px;
+  gap: 16px;
+}
+kbd {
+  font:
+    11px "JetBrains Mono",
+    monospace;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: var(--hover);
+}
+.error {
+  color: var(--error);
+}
+[role="alert"] svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+[role="alert"] button {
+  margin-left: auto;
+  text-decoration: underline;
+  font-size: 12px;
+}
+[role="alert"] small {
+  color: var(--sub);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.menu {
+  max-height: calc(100dvh - 68px);
+  overscroll-behavior: contain;
+}
+@media (max-width: 900px) {
+  header {
+    gap: 2px;
+    padding: 0 8px;
+  }
+  header > i:first-of-type {
+    margin: 0 4px;
+  }
+}
+@media (max-width: 480px) {
+  header summary.primary svg:last-child {
+    display: none;
+  }
+  header strong {
+    font-size: 14px;
+  }
+  header strong svg {
+    width: 18px;
+  }
+}
+@media (max-width: 370px) {
+  header strong {
+    font-size: 0;
+    gap: 0;
+  }
+  header strong svg {
+    width: 24px;
+  }
+  header .menu.right {
+    min-width: 0;
+    width: calc(100vw - 16px);
+  }
+  .bar {
+    gap: 4px;
   }
 }

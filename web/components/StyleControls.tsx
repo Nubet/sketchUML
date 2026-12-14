@@ -96,35 +96,49 @@ export default function StyleControls({
   }
   return (
     <>
-      <details className="presets">
-        <summary title="Diagram preset">
+      <details name="tools" className="presets">
+        <summary
+          title="Diagram preset"
+          aria-label={
+            "Diagram preset, " + active.name + (custom ? ", modified" : "")
+          }
+        >
           <Palette />
           <span>
             {active.name}
-            {custom ? " *" : ""}
+            {custom && <em title="Modified" />}
           </span>
           <ChevronDown />
         </summary>
         <div className="menu right preset-grid">
-          {presets.map((p) => (
-            <button
-              key={p.id}
-              aria-pressed={p.id === active.id}
-              onClick={() => {
-                apply(p);
-                close();
-              }}
-            >
-              <img src={"/presets/" + p.id + ".png"} alt="" />
-              <span>
-                {p.name}
-                {p.id === active.id && <Check />}
-              </span>
-            </button>
+          {(["light", "dark"] as const).map((theme) => (
+            <div className="preset-row" key={theme}>
+              <h3>{theme}</h3>
+              {presets
+                .filter((p) => p.style.theme === theme)
+                .map((p) => (
+                  <button
+                    key={p.id}
+                    aria-label={p.name}
+                    aria-pressed={p.id === active.id}
+                    onClick={() => {
+                      apply(p);
+                      close();
+                    }}
+                  >
+                    <img src={"/presets/" + p.id + ".png"} alt="" />
+                    <span>
+                      {p.name.split(" ")[0]}
+                      {p.id === active.id && <Check />}
+                    </span>
+                  </button>
+                ))}
+            </div>
           ))}
         </div>
       </details>
       <details
+        name="tools"
         onToggle={(e) => {
           if (!e.currentTarget.open) setExpanded(undefined);
         }}
@@ -135,11 +149,12 @@ export default function StyleControls({
         <div className="menu right advanced">
           <div className="panel-title">
             <b>Advanced Settings</b>
-            <button onClick={() => apply(active)}>
+            <button disabled={!custom} onClick={() => apply(active)}>
               <RotateCcw />
               Reset to preset
             </button>
           </div>
+          <h3>Diagram</h3>
           <Choice
             label="Drawing style"
             options={drawings}
@@ -152,6 +167,7 @@ export default function StyleControls({
             value={style.theme}
             select={(theme) => update({ theme })}
           />
+          <h3>Lines & shapes</h3>
           <Choice
             label="Fill style"
             options={choices(fills)}
@@ -176,7 +192,7 @@ export default function StyleControls({
             value={style.edges}
             select={(edges) => update({ edges })}
           />
-          <hr />
+          <h3>Colors</h3>
           {(Object.keys(colors) as Color[]).map((key) => (
             <div key={key}>
               <button
@@ -216,7 +232,7 @@ export default function StyleControls({
               )}
             </div>
           ))}
-          <hr />
+          <h3>Typography</h3>
           <Choice
             label="Font family"
             options={fonts}
@@ -229,6 +245,7 @@ export default function StyleControls({
             value={style.fontSize}
             select={(fontSize) => update({ fontSize })}
           />
+          <hr />
           <label>
             Opacity
             <input

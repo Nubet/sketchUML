@@ -56,7 +56,9 @@ export default function Source({
   change,
   failure,
   cursor,
+  jump,
 }: {
+  jump: React.RefObject<(() => void) | null>;
   source: string;
   dark: boolean;
   change: (s: string) => void;
@@ -69,7 +71,17 @@ export default function Source({
     const [editor, m] = mounted;
     const model = editor.getModel();
     if (!model) return;
-    const line = failure?.line;
+    const line =
+      failure?.line && failure.line <= model.getLineCount()
+        ? failure.line
+        : undefined;
+    jump.current = line
+      ? () => {
+          editor.focus();
+          editor.setPosition({ lineNumber: line, column: 1 });
+          editor.revealLineInCenter(line);
+        }
+      : null;
     m.editor.setModelMarkers(
       model,
       "plantuml",
@@ -80,14 +92,14 @@ export default function Source({
               endLineNumber: line,
               startColumn: 1,
               endColumn: model.getLineMaxColumn(line),
-              message: failure.error,
+              message: failure!.error,
               severity: m.MarkerSeverity.Error,
             },
           ]
         : [],
     );
     if (line) editor.revealLineInCenterIfOutsideViewport(line);
-  }, [failure, mounted]);
+  }, [failure, mounted, jump]);
   return (
     <Editor
       beforeMount={setup}

@@ -9,6 +9,7 @@ import {
   Play,
   Check,
   GripVertical,
+  CircleAlert,
 } from "lucide-react";
 import {
   maxBytes,
@@ -20,6 +21,7 @@ import { isStyle, presets } from "../../src/styles";
 import Toolbar, { closeMenus } from "./Toolbar";
 import { pngBlob } from "../lib/files";
 import { useRender } from "../lib/useRender";
+import { useLayout } from "../lib/useLayout";
 import Source from "./Source";
 import Preview from "./Preview";
 
@@ -54,7 +56,9 @@ export default function Workspace({
   const [input, setInput] = useState<RenderInput | null>(null);
   const [dark, setDark] = useState(false);
   const [cursor, setCursor] = useState("Ln 1, Col 1");
-  const [split, setSplit] = useState(37);
+  const { split, minSplit, maxSplit, resize, pane, show } = useLayout();
+  const [documentKey, newDocument] = useState(0);
+  const jump = useRef<(() => void) | null>(null);
   const [notice, setNotice] = useState("");
   const file = useRef<HTMLInputElement>(null);
   const { last, failure, pending, render } = useRender(input);
@@ -102,7 +106,13 @@ export default function Workspace({
   }, [notice]);
   useEffect(() => {
     function keys(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      if ((!e.ctrlKey && !e.metaKey) || e.isComposing) return;
+      if (e.key.toLowerCase() === "o") {
+        e.preventDefault();
+        file.current?.click();
+      }
+      if (e.key === "Enter") {
+        e.stopPropagation();
         e.preventDefault();
         render();
       }
@@ -119,6 +129,10 @@ export default function Workspace({
     }
   }
   function change(patch: Partial<RenderInput>) {
+    if (patch.source !== undefined) {
+      newDocument((n) => n + 1);
+      show("Code");
+    }
     setInput((value) => value && { ...value, ...patch });
   }
   const ready = !!last && !pending && !failure && last.input === input;
@@ -153,7 +167,23 @@ export default function Workspace({
         result={ready ? last.result : undefined}
         copy={copy}
       />
-      <section style={{ "--split": split + "%" } as React.CSSProperties}>
+      <nav aria-label="Workspace">
+        {(["Code", "Preview"] as const).map((name) => (
+          <button
+            key={name}
+            aria-pressed={pane === name}
+            onClick={() => show(name)}
+          >
+            {name === "Code" ? <CodeXml /> : <ImageIcon />}
+            {name}
+            {name === "Code" && failure && <CircleAlert className="error" />}
+          </button>
+        ))}
+      </nav>
+      <section
+        data-pane={pane}
+        style={{ "--split": split + "%" } as React.CSSProperties}
+      >
         <article>
           <div className="bar">
             <CodeXml />
@@ -177,7 +207,7 @@ export default function Workspace({
               }}
             />
             <button
-              title="Open .puml file"
+              title="Open .puml file (Ctrl+O)"
               onClick={() => file.current?.click()}
             >
               <FileUp />
@@ -196,7 +226,12 @@ export default function Workspace({
             {input && (
               <Source
                 source={input.source}
-                change={(source) => change({ source })}
+                jump={jump}
+                change={(source) =>
+                  setInput((prev) =>
+                    prev && prev.source !== source ? { ...prev, source } : prev,
+                  )
+                }
                 dark={dark}
                 failure={failure}
                 cursor={setCursor}
@@ -205,8 +240,19 @@ export default function Workspace({
           </div>
           {failure && (
             <div role="alert">
-              {failure.error}
-              {last && " Showing last valid preview."}
+              <CircleAlert />
+              <div>
+                <b>{failure.line ? "Syntax error" : "Render failed"}</b>
+                <div>{failure.error}</div>
+                {last && (
+                  <small>Showing the last valid diagram. Export paused.</small>
+                )}
+              </div>
+              {failure.line && (
+                <button onClick={() => jump.current?.()}>
+                  Go to line {failure.line}
+                </button>
+              )}
             </div>
           )}
           <footer>
@@ -220,21 +266,21 @@ export default function Workspace({
           aria-label="Resize panes"
           aria-valuenow={Math.round(split)}
           tabIndex={0}
+          aria-valuemin={minSplit}
+          aria-valuemax={maxSplit}
+          aria-orientation="vertical"
+          title="Drag or use arrow keys to resize. Double-click to reset."
+          onDoubleClick={() => resize()}
           onKeyDown={(e) => {
-            if (["ArrowLeft", "ArrowRight"].includes(e.key))
-              setSplit(
-                Math.max(
-                  24,
-                  Math.min(70, split + (e.key === "ArrowLeft" ? -2 : 2)),
-                ),
-              );
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+              e.preventDefault();
+              resize(split + (e.key === "ArrowLeft" ? -2 : 2));
+            } else if (e.key === "Home") resize();
           }}
           onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)}
           onPointerMove={(e) => {
             if (e.currentTarget.hasPointerCapture(e.pointerId))
-              setSplit(
-                Math.min(70, Math.max(24, (e.clientX / innerWidth) * 100)),
-              );
+              resize((e.clientX / innerWidth) * 100);
           }}
         >
           <GripVertical />
@@ -251,7 +297,9 @@ export default function Workspace({
                   Rendering…
                 </>
               ) : failure ? (
-                "Render failed"
+                <span className="error">
+                  {last ? "Last valid preview" : "Render failed"}
+                </span>
               ) : (
                 <>
                   <em />
@@ -265,6 +313,7 @@ export default function Workspace({
             </button>
           </div>
           <Preview
+            key={documentKey}
             svg={last?.result.svg}
             transparent={last?.input.transparent}
             diagramTheme={last?.input.style.theme}

@@ -1,3 +1,4 @@
+import Shortcuts from "./Shortcuts";
 import {
   BookOpen,
   ChevronDown,
@@ -55,10 +56,10 @@ export default function Toolbar({
         SketchUML
       </strong>
       <i />
-      <details>
-        <summary>
+      <details name="tools" className="examples">
+        <summary title="Examples" aria-label="Examples">
           <BookOpen />
-          Examples
+          <span>Examples</span>
           <ChevronDown />
         </summary>
         <div className="menu">
@@ -76,13 +77,14 @@ export default function Toolbar({
         </div>
       </details>
       <div className="space" />
+      <Shortcuts />
       <button title="Toggle theme" onClick={toggleTheme}>
         {dark ? <Sun /> : <Moon />}
       </button>
       <StyleControls settings={settings} change={change} close={closeMenus} />
       <i />
-      <details>
-        <summary className="primary">
+      <details name="tools">
+        <summary className="primary" aria-label="Export">
           <Download />
           Export
           <ChevronDown />
