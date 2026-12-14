@@ -1,0 +1,8 @@
+@startuml
+participant Caller
+participant Service
+Caller -> Service : Call
+Caller ->> Service : Notify
+Service --> Caller : Reply
+Service -->> Caller : Open reply
+@enduml

@@ -92,6 +92,39 @@ function attachActor([top, bottom]: Point[], ends: ActorEndpoint[]) {
   });
 }
 
+// PlantUML encodes ->> and -->> as two wings sharing a tip, followed
+// by the horizontal shaft. Dash style is independent of head geometry.
+function openMessage(parts: Stroke[]) {
+  if (
+    parts.length !== 3 ||
+    !parts.every((s) => s.node.matches("line") && s.points.length === 2)
+  )
+    return;
+  const [a, b, shaft] = parts;
+  const [tip, left] = a.points;
+  const [other, right] = b.points;
+  if (
+    distance(tip, other) > 0.01 ||
+    Math.abs(left.y - right.y) < 0.01 ||
+    Math.abs(shaft.points[0].y - shaft.points[1].y) > 0.01
+  )
+    return;
+  return { tip, shaft, wings: [a, b] };
+}
+
+function snapTip(tip: Point, targets: number[], shapes: Shape[]) {
+  const edges = shapes
+    .filter(
+      (s) =>
+        s.activation && tip.y >= s.y - 0.1 && tip.y <= s.y + s.height + 0.1,
+    )
+    .flatMap((s) => [s.x, s.x + s.width]);
+  const x = [...edges, ...targets].sort(
+    (a, b) => Math.abs(a - tip.x) - Math.abs(b - tip.x),
+  )[0];
+  if (Math.abs(x - tip.x) < 6) tip.x = x;
+}
+
 export function connect(
   strokes: Stroke[],
   boundaries: Map<string, Point[]>,
@@ -100,34 +133,38 @@ export function connect(
 ) {
   const groups = new Map<Element, Stroke[]>();
   const actors = new Map<Point[], ActorEndpoint[]>();
+  const targets = strokes
+    .filter((s) => s.node.closest(".participant-lifeline"))
+    .map((s) => s.points[0].x);
   for (const stroke of strokes) {
     const group = stroke.node.closest(".link,.message");
     if (group) groups.set(group, [...(groups.get(group) ?? []), stroke]);
   }
   for (const [group, parts] of groups) {
+    const open = group.matches(".message") && openMessage(parts);
+    if (open) {
+      const { tip, shaft, wings } = open;
+      snapTip(tip, targets, shapes);
+      const [a, b] = shaft.points;
+      shaft.points[distance(a, tip) < distance(b, tip) ? 0 : 1] = tip;
+      for (const wing of wings) {
+        const { length, width } = style.markers.open;
+        const side = Math.sign(wing.points[1].y - tip.y);
+        const direction = Math.sign(wing.points[1].x - tip.x);
+        wing.points = [
+          tip,
+          { x: tip.x + direction * length, y: tip.y + (side * width) / 2 },
+        ];
+        wing.marker = true;
+      }
+      continue;
+    }
     const shaft = parts.find((s) => s.node.matches("line,path"));
     if (!shaft) continue;
     const vertices = shaft.points;
     const markers = parts.filter((s) => s.node.matches("polygon"));
     if (group.matches(".message")) {
-      const targets = strokes
-        .filter((s) => s.node.closest(".participant-lifeline"))
-        .map((s) => s.points[0].x);
-      for (const marker of markers) {
-        const tip = marker.points[1];
-        const edges = shapes
-          .filter(
-            (s) =>
-              s.activation &&
-              tip.y >= s.y - 0.1 &&
-              tip.y <= s.y + s.height + 0.1,
-          )
-          .flatMap((s) => [s.x, s.x + s.width]);
-        const x = [...edges, ...targets].sort(
-          (a, b) => Math.abs(a - tip.x) - Math.abs(b - tip.x),
-        )[0];
-        if (Math.abs(x - tip.x) < 6) tip.x = x;
-      }
+      for (const marker of markers) snapTip(marker.points[1], targets, shapes);
     }
     for (const marker of markers) resizeMarker(marker, shaft, style);
     const outlines = ["data-entity-1", "data-entity-2"]
