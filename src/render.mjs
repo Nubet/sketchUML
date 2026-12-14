@@ -1,7 +1,6 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { preparePlantUml, plantUml } from "./plantuml/render.mjs";
 import { openRenderer } from "./excalidraw/browser.mjs";
-import { existsSync } from "node:fs";
 await preparePlantUml();
 const renderer = await openRenderer();
 try {

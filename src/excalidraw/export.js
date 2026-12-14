@@ -47,5 +47,12 @@ export async function render({ svg, mermaid }) {
     !vector.outerHTML.includes("base64,")
   )
     throw Error("Expected vector paths and embedded font");
-  return { svg: new XMLSerializer().serializeToString(vector), png };
+  // Bound labels use random mask IDs even when stroke seeds are fixed.
+  const masks = new Map();
+  const xml = new XMLSerializer().serializeToString(vector);
+  const stable = xml.replace(/mask-[\w-]+(?=["\)])/g, (id) => {
+    if (!masks.has(id)) masks.set(id, "mask-" + masks.size);
+    return masks.get(id);
+  });
+  return { svg: stable, png };
 }

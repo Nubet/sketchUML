@@ -91,7 +91,7 @@ export function adapt(svg) {
           backgroundColor:
             node.getAttribute("fill") === "none"
               ? "transparent"
-              : n("width") === 10
+              : node.closest(".participant-lifeline")
                 ? "#e9ecef"
                 : "#ffffff",
           roundness: null,
@@ -127,7 +127,13 @@ export function adapt(svg) {
       case "polygon": {
         const points = Array.from(node.points, (p) => [p.x, p.y]);
         if (points.at(-1).join() === points[0].join()) points.pop();
-        elements.push(line(points, node, true));
+        if (
+          node.closest('[data-link-type="dependency"]') &&
+          points.length === 4
+        ) {
+          // PlantUML encodes the tip, wing, inset and opposite wing.
+          elements.push(line([points[1], points[0], points[3]], node));
+        } else elements.push(line(points, node, true));
         break;
       }
     }
