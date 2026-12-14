@@ -1,3 +1,5 @@
+import PalettePicker from "./PalettePicker";
+import { paletteFor } from "../../src/palettes";
 import {
   Check,
   ChevronDown,
@@ -90,8 +92,11 @@ export default function StyleControls({
       ...(patch.canvasColor ? { transparent: false } : {}),
     });
   }
-  function apply(p: typeof defaultPreset) {
-    change({ presetId: p.id, style: p.style, transparent: false });
+  function apply(p: typeof defaultPreset, reset = false) {
+    change({
+      presetId: p.id,
+      style: reset ? p.style : { ...p.style, ...paletteFor(style)?.colors },
+    });
     setExpanded(undefined);
   }
   return (
@@ -135,6 +140,13 @@ export default function StyleControls({
                 ))}
             </div>
           ))}
+          <PalettePicker
+            style={style}
+            select={(colors) => {
+              change({ style: { ...style, ...colors } });
+              close();
+            }}
+          />
         </div>
       </details>
       <details
@@ -149,7 +161,7 @@ export default function StyleControls({
         <div className="menu right advanced">
           <div className="panel-title">
             <b>Advanced Settings</b>
-            <button disabled={!custom} onClick={() => apply(active)}>
+            <button disabled={!custom} onClick={() => apply(active, true)}>
               <RotateCcw />
               Reset to preset
             </button>
@@ -192,7 +204,13 @@ export default function StyleControls({
             value={style.edges}
             select={(edges) => update({ edges })}
           />
-          <h3>Colors</h3>
+          <PalettePicker
+            style={style}
+            select={(colors) => {
+              change({ style: { ...style, ...colors } });
+              setExpanded(undefined);
+            }}
+          />
           {(Object.keys(colors) as Color[]).map((key) => (
             <div key={key}>
               <button
