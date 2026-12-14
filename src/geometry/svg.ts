@@ -34,7 +34,7 @@ export function adapt(svg: string, preset: RenderConfig) {
     throw Error("Unsupported SVG geometry");
   const { appearance } = preset;
   const { strokes, shapes, boundaries } = readGeometry(doc, preset);
-  connect(strokes, boundaries, appearance);
+  connect(strokes, boundaries, shapes, appearance);
   const ordered = [
     ...shapes.map(({ node, ...shape }) => ({
       node,

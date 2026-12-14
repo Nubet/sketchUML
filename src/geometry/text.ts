@@ -117,30 +117,40 @@ export function labels(
             )
           );
         });
-      let dy = 0;
-      if (!angle) {
-        for (let step = 0; step <= fontSize; step++) {
-          const shift = Math.ceil(step / 2) * (step % 2 ? -1 : 1);
-          const candidate = {
-            ...box,
-            top: box.top + shift,
-            bottom: box.bottom + shift,
-          };
-          if (!collides(candidate)) {
-            dy = shift;
-            break;
-          }
-        }
-      }
-      occupied.push({ ...box, top: box.top + dy, bottom: box.bottom + dy });
+      const position = angle ? box : place(box, collides, fontSize);
+      occupied.push(position);
       return {
         type: "text",
-        x,
-        y: y + dy,
+        x: x + position.left - box.left,
+        y: y + position.top - box.top,
         text,
         fontSize,
         angle,
         strokeColor: appearance.ink,
       };
     });
+}
+
+// Keep captions close to their original anchor. A guard may need to
+// move past an activation bar, while a multiplicity needs only a few px.
+function place(box: Box, collides: (candidate: Box) => boolean, size: number) {
+  if (!collides(box)) return box;
+  for (let step = 1; step <= size * 5; step++) {
+    for (const [dx, dy] of [
+      [0, -step],
+      [0, step],
+      [step, 0],
+      [-step, 0],
+    ]) {
+      if (Math.abs(dy) > size / 2) continue;
+      const candidate = {
+        left: box.left + dx,
+        right: box.right + dx,
+        top: box.top + dy,
+        bottom: box.bottom + dy,
+      };
+      if (!collides(candidate)) return candidate;
+    }
+  }
+  return box;
 }

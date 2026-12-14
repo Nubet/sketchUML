@@ -1,6 +1,6 @@
 import type { RenderConfig } from "../config";
 import { distance, midpoint, projection, along, type Point } from "./points";
-import type { Stroke } from "./shapes";
+import type { Stroke, Shape } from "./shapes";
 
 function nearest(p: Point, outline: Point[]) {
   return outline
@@ -18,7 +18,13 @@ function resizeMarker(
   const relation = marker.node.closest(".link")?.getAttribute("data-link-type");
   const vertices = marker.points.slice(0, -1);
   const triangle = vertices.length === 3;
-  const diamond = relation === "aggregation" || relation === "composition";
+  const diamond =
+    (relation === "aggregation" || relation === "composition") &&
+    vertices.length === 4 &&
+    distance(
+      midpoint(vertices[0], vertices[2]),
+      midpoint(vertices[1], vertices[3]),
+    ) < 0.1;
   if (vertices.length !== 4 && !triangle) return;
   const kind = triangle
     ? "triangle"
@@ -64,6 +70,7 @@ function resizeMarker(
 export function connect(
   strokes: Stroke[],
   boundaries: Map<string, Point[]>,
+  shapes: Shape[],
   style: RenderConfig["appearance"],
 ) {
   const groups = new Map<Element, Stroke[]>();
@@ -76,12 +83,32 @@ export function connect(
     if (!shaft) continue;
     const vertices = shaft.points;
     const markers = parts.filter((s) => s.node.matches("polygon"));
+    if (group.matches(".message")) {
+      const targets = strokes
+        .filter((s) => s.node.closest(".participant-lifeline"))
+        .map((s) => s.points[0].x);
+      for (const marker of markers) {
+        const tip = marker.points[1];
+        const edges = shapes
+          .filter(
+            (s) =>
+              s.node.closest(".participant-lifeline") &&
+              tip.y >= s.y - 0.1 &&
+              tip.y <= s.y + s.height + 0.1,
+          )
+          .flatMap((s) => [s.x, s.x + s.width]);
+        const x = [...edges, ...targets].sort(
+          (a, b) => Math.abs(a - tip.x) - Math.abs(b - tip.x),
+        )[0];
+        if (Math.abs(x - tip.x) < 6) tip.x = x;
+      }
+    }
     for (const marker of markers) resizeMarker(marker, shaft, style);
     const outlines = ["data-entity-1", "data-entity-2"]
       .map((key) => boundaries.get(group.getAttribute(key) ?? ""))
       .filter((o) => o !== undefined);
     if (!outlines.length) continue;
-    for (const i of [0, vertices.length - 1]) {
+    for (const i of [vertices.length - 1, 0]) {
       const p = vertices[i];
       if (markers.some((m) => m.points.includes(p))) continue;
       const outline = outlines
@@ -92,7 +119,11 @@ export function connect(
         const [top, bottom] = outline.o;
         const t = Math.max(
           0.15,
-          Math.min(0.85, (p.y - top.y) / (bottom.y - top.y)),
+          Math.min(
+            0.85,
+            distance(top, projection(p, top, bottom)) /
+              (distance(top, bottom) || 1),
+          ),
         );
         const anchor = along(top, bottom, t);
         if (p.y > bottom.y) vertices[i] = { x: p.x, y: anchor.y };
