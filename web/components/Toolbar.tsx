@@ -6,9 +6,9 @@ import {
   FileCode2,
   Image as ImageIcon,
   Moon,
-  SlidersHorizontal,
   Sun,
 } from "lucide-react";
+import StyleControls from "./StyleControls";
 import { download } from "../lib/files";
 import type { Example, Settings, RenderInput, Result } from "../lib/contract";
 
@@ -20,7 +20,6 @@ export function closeMenus() {
 
 type Props = {
   examples: Example[];
-  defaults: Settings;
   settings: Settings;
   dark: boolean;
   toggleTheme: () => void;
@@ -30,7 +29,6 @@ type Props = {
 };
 export default function Toolbar({
   examples,
-  defaults,
   settings,
   dark,
   toggleTheme,
@@ -81,38 +79,7 @@ export default function Toolbar({
       <button title="Toggle theme" onClick={toggleTheme}>
         {dark ? <Sun /> : <Moon />}
       </button>
-      <details>
-        <summary title="Visual settings">
-          <SlidersHorizontal />
-          <span>Settings</span>
-        </summary>
-        <div className="menu right">
-          <b>Sketch preset</b>
-          <label>
-            Roughness
-            <select
-              value={settings.roughness}
-              onChange={(e) => change({ roughness: +e.target.value })}
-            >
-              {[0, 0.5, 1, 1.5, 2].map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Stroke width
-            <select
-              value={settings.stroke}
-              onChange={(e) => change({ stroke: +e.target.value })}
-            >
-              {[1, 2, 3].map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
-          <button onClick={() => change(defaults)}>Restore defaults</button>
-        </div>
-      </details>
+      <StyleControls settings={settings} change={change} close={closeMenus} />
       <i />
       <details>
         <summary className="primary">
@@ -124,12 +91,12 @@ export default function Toolbar({
           <label>
             Background
             <select
-              value={settings.transparent ? "Transparent" : "White"}
+              value={settings.transparent ? "Transparent" : "Canvas"}
               onChange={(e) =>
                 change({ transparent: e.target.value === "Transparent" })
               }
             >
-              <option>White</option>
+              <option>Canvas</option>
               <option>Transparent</option>
             </select>
           </label>

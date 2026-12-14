@@ -3,9 +3,11 @@ import { Minus, Plus, Scan, Maximize, Minimize, RotateCcw } from "lucide-react";
 export default function Preview({
   svg,
   transparent,
+  diagramTheme,
 }: {
   svg?: string;
   transparent?: boolean;
+  diagramTheme?: string;
 }) {
   const area = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
@@ -50,7 +52,11 @@ export default function Preview({
     };
   }, [size]);
   return (
-    <div ref={area} className={"canvas" + (transparent ? " checker" : "")}>
+    <div
+      ref={area}
+      data-theme={diagramTheme}
+      className={"canvas" + (transparent ? " checker" : "")}
+    >
       <div
         className="drag"
         onWheel={(e) => adjust(e.deltaY < 0 ? 1.12 : 1 / 1.12)}

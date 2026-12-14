@@ -1,3 +1,4 @@
+import { isStyle } from "../../../../src/styles";
 import { render } from "../../../server/render";
 import { maxBytes } from "../../../lib/contract";
 
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
       }
       chunks.push(value);
     }
-    const { source, scale, transparent, roughness, stroke } = JSON.parse(
+    const { source, scale, transparent, style, presetId } = JSON.parse(
       Buffer.concat(chunks).toString(),
     );
     if (typeof source !== "string" || Buffer.byteLength(source) > maxBytes)
@@ -43,8 +44,7 @@ export async function POST(request: Request) {
     if (
       ![1, 2, 3].includes(scale) ||
       typeof transparent !== "boolean" ||
-      ![0, 0.5, 1, 1.5, 2].includes(roughness) ||
-      ![1, 2, 3].includes(stroke)
+      !isStyle(style)
     )
       return fail("Invalid settings");
     if (
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
     )
       return fail("External resources and preprocessing are disabled.");
     const result = await render(
-      { source, scale, transparent, roughness, stroke },
+      { source, scale, transparent, style, presetId },
       request.signal,
     );
     return Response.json(result, {

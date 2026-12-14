@@ -16,6 +16,7 @@ import {
   type RenderInput,
   type Settings,
 } from "../lib/contract";
+import { isStyle, presets } from "../../src/styles";
 import Toolbar, { closeMenus } from "./Toolbar";
 import { pngBlob } from "../lib/files";
 import { useRender } from "../lib/useRender";
@@ -59,8 +60,24 @@ export default function Workspace({
   const { last, failure, pending, render } = useRender(input);
   useEffect(() => {
     try {
+      let settings = defaults;
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("diagramSettings") ?? "null",
+        );
+        if (
+          saved &&
+          isStyle(saved.style) &&
+          presets.some((p) => p.id === saved.presetId) &&
+          [1, 2, 3].includes(saved.scale) &&
+          typeof saved.transparent === "boolean"
+        )
+          settings = saved;
+      } catch {
+        /* Ignore incomplete settings from an older client. */
+      }
       setInput({
-        ...defaults,
+        ...settings,
         source: localStorage.getItem("source") ?? starter,
       });
       setDark(localStorage.getItem("theme") === "dark");
@@ -71,7 +88,9 @@ export default function Workspace({
   useEffect(() => {
     if (input)
       try {
-        localStorage.setItem("source", input.source);
+        const { source, ...settings } = input;
+        localStorage.setItem("source", source);
+        localStorage.setItem("diagramSettings", JSON.stringify(settings));
       } catch {
         setNotice("Unable to save locally");
       }
@@ -127,7 +146,6 @@ export default function Workspace({
     >
       <Toolbar
         examples={examples}
-        defaults={defaults}
         settings={settings}
         dark={dark}
         toggleTheme={toggleTheme}
@@ -249,6 +267,7 @@ export default function Workspace({
           <Preview
             svg={last?.result.svg}
             transparent={last?.input.transparent}
+            diagramTheme={last?.input.style.theme}
           />
         </article>
       </section>

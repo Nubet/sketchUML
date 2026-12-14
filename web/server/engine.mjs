@@ -1,6 +1,7 @@
 import { preparePlantUml, plantUml } from "../../src/plantuml/render.mjs";
 import { openRenderer } from "../../src/excalidraw/browser.mjs";
-import { excalidrawPreset } from "../../src/config.ts";
+import { renderConfig } from "../../src/styles.ts";
+let layout;
 
 let renderer;
 process.on("disconnect", async () => {
@@ -14,22 +15,26 @@ process.on("message", async (input) => {
       await preparePlantUml();
       renderer = await openRenderer();
     }
-    const svg = plantUml(input.source, "svg").toString("utf8");
+    const reused = layout?.source === input.source;
+    const svg = reused
+      ? layout.svg
+      : plantUml(input.source, "svg").toString("utf8");
     if (
       svg.length > 1000000 ||
       (svg.match(/<(?:text|rect|path|polygon|line|ellipse)\b/g) ?? []).length >
         1500
     )
       throw Error();
-    const preset = structuredClone(excalidrawPreset);
-    preset.appearance.roughness = input.roughness;
-    preset.appearance.stroke = input.stroke;
-    preset.export.pngScale = input.scale;
-    if (input.transparent) preset.export.background = false;
+    layout = { source: input.source, svg };
+    const preset = renderConfig(input.style, input.scale, input.transparent);
     const result = await renderer.render({ svg, preset, maxPixels: 16000000 });
     if (Buffer.byteLength(result.svg) + result.png.length > 12000000)
       throw Error();
-    process.send({ ...result, ms: Math.round(performance.now() - start) });
+    process.send({
+      ...result,
+      reused,
+      ms: Math.round(performance.now() - start),
+    });
   } catch (e) {
     const line = Number(
       /Error line (\d+)/i.exec(e.stderr?.toString() ?? "")?.[1],
