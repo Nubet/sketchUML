@@ -54,6 +54,11 @@
     "changed": 1645,
     "resized": false
   },
+  "sequence-session": {
+    "sha": "39a6efd629cc33b7dc9a82a108e217df301b24dcefb5ce6057177bf329a0f0fe",
+    "changed": 105591,
+    "resized": true
+  },
   "state-account": {
     "sha": "41c18738c4727985d9c9bfd3c1ba8315c35c894ee6569cdc5faf527f21772520",
     "changed": 8886,

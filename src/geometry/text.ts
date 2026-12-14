@@ -48,7 +48,7 @@ export function labels(
 ) {
   const occupied: Box[] = [];
   const segments = strokes.flatMap((s) =>
-    s.points.slice(1).map((b, i) => ({ a: s.points[i], b })),
+    s.points.slice(1).map((b, i) => ({ a: s.points[i], b, node: s.node })),
   );
   return Array.from(doc.querySelectorAll("text"))
     .filter(
@@ -97,9 +97,22 @@ export function labels(
         top: y + baseline - metrics.actualBoundingBoxAscent - gap,
         bottom: y + baseline + metrics.actualBoundingBoxDescent + gap,
       };
+      // A created participant is painted over its own lifeline.
+      const owner = node
+        .closest(".participant-head")
+        ?.getAttribute("data-entity-uid");
       const collides = (candidate: Box) =>
         occupied.some((b) => overlaps(b, candidate)) ||
-        segments.some(({ a, b }) => crosses(candidate, a, b)) ||
+        segments.some(
+          ({ a, b, node }) =>
+            crosses(candidate, a, b) &&
+            !(
+              owner &&
+              node
+                .closest(".participant-lifeline")
+                ?.getAttribute("data-entity-uid") === owner
+            ),
+        ) ||
         shapes.some((s) => {
           const bounds = {
             left: s.x,

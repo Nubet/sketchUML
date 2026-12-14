@@ -11,7 +11,7 @@ const types = {
   "use-case": "DESCRIPTION",
 };
 export async function checkGeometry(page, svg, scene, vector, family) {
-  const { type, labels, output, controls, rounded, loops } =
+  const { type, labels, output, controls, rounded, loops, headers } =
     await page.evaluate(
       ([svg, vector]) => {
         const parse = (s) =>
@@ -24,6 +24,18 @@ export async function checkGeometry(page, svg, scene, vector, family) {
             .filter(Boolean)
             .sort();
         return {
+          headers: Array.from(
+            doc.querySelectorAll(".participant-head rect"),
+            (rect) => {
+              const label = rect.parentElement.querySelector("text");
+              return {
+                text: label?.textContent,
+                box: ["x", "y", "width", "height"].map((k) =>
+                  Number(rect.getAttribute(k)),
+                ),
+              };
+            },
+          ),
           controls: Array.from(
             doc.querySelectorAll('ellipse[fill="#222"],rect[fill="#555"]'),
             (node) => {
@@ -63,6 +75,21 @@ export async function checkGeometry(page, svg, scene, vector, family) {
     );
   assert.equal(type, types[family]);
   const scale = excalidrawPreset.layout.scale;
+  for (const { text, box } of headers) {
+    const [x, y, w, h] = box.map((n) => n * scale);
+    assert.ok(
+      scene.some(
+        (e) =>
+          e.type === "text" &&
+          e.text === text &&
+          e.x >= x &&
+          e.x < x + w &&
+          e.y >= y &&
+          e.y < y + h,
+      ),
+      "Misplaced participant " + text,
+    );
+  }
   const close = (a, b) => Math.abs(a - b * scale) < 0.01;
   for (const [kind, x, y, w, h] of controls) {
     assert.ok(
