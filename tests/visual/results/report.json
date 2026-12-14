@@ -7,7 +7,7 @@
     "sha256": "e0ba07a28548b36d45ef539618e988688c9982f004b6ebaeb2fe767da2e65f5f"
   },
   "use-case": {
-    "changed": 5959,
+    "changed": 0,
     "width": 1904,
     "height": 440,
     "resized": false,
@@ -21,14 +21,14 @@
     "sha256": "ad7275d0a71f273d06d20738ac44a444684408a77e91eeff99633b7c3df1a00b"
   },
   "portal": {
-    "changed": 22841,
+    "changed": 0,
     "width": 3617,
     "height": 1250,
     "resized": false,
     "sha256": "529adb3dd2e6f5d6e46178a929ed784a0d5f3d871a881162373abfe678f5388e"
   },
   "fulfillment": {
-    "changed": 28167,
+    "changed": 0,
     "width": 1927,
     "height": 2023,
     "resized": false,

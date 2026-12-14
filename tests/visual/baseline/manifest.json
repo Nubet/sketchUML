@@ -1,5 +1,5 @@
 {
-  "revision": "d493591c5af5adc5227bd6602e3649fb5c547a50",
+  "revision": "1d149a7be278a532240d7b32569418694207a1df",
   "chrome": "158.0.8127.108",
   "node": "v24.16.0",
   "platform": "win32",
@@ -58,7 +58,7 @@
     "use-case": {
       "source": "ae8b01d977cf86a5be29d904dbb2c741dceeb424d7f64ccf51f0ecc63e9cadea",
       "svg": "26f52627c22d1f8e72937c16b89f2b32df0ac3cfec7c6fc171fc9c176f571106",
-      "png": "8cc958061933fa43924d35231e33ea935ab5fa98244cabe7d464798e574a55fb"
+      "png": "1a36a9e14957bf4e9a950eea282627cb9ff816b7a114f9df0d46f34178c694be"
     },
     "sequence": {
       "source": "4c0ac084e3d124f6cd642c8d0d2ae5d22bd5adaa73ac8deb4b3841da2363c50d",
@@ -68,17 +68,18 @@
     "portal": {
       "source": "ee1eadc2381aa86773aaae5d052218c6751c435b81d82c10507c0ab556be1406",
       "svg": "5aba485a949db44e4f800a8dbeb176e791ad6a6a234d9bbf7c241d36daab3ea4",
-      "png": "73fd9c2411ffa6cb6c34b73fe20f67b320134e60fbd0119fed35df6e2e7d4eac"
+      "png": "529adb3dd2e6f5d6e46178a929ed784a0d5f3d871a881162373abfe678f5388e"
     },
     "fulfillment": {
       "source": "0072b4f84c2aecb31d4ac210c85afc01fe54d70533b1f04ac691e7e5a4daa82d",
       "svg": "004fde6aaf5868006bd5b3332ea7d2cdac7261e11bdf6fdf382e9747cf036616",
-      "png": "38717b1b3caf8467c2e46d028b2ccec1a7de31f4f948bcb578842f34b069f28a"
+      "png": "475f4f573381634d8e22c8059e87d4951ecdb2b1d3c930357c1eae919fae98ff"
     },
     "checkout": {
       "source": "2ea45c25c3a4de7f6a6036dc9917ba138a3877fb9f82a9e997f1964edb8f1c79",
       "svg": "f620c52deeab61ff667e4f1bb64aa8663b4d28dc8a3afbe30bae60e37307e96b",
       "png": "879efaec28d4455a0206d24e4c16e4dab0e86db25d37c090abf8aae7db3a022e"
     }
-  }
+  },
+  "version": "0.1"
 }
