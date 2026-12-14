@@ -1,13 +1,28 @@
-import { ROUNDNESS } from "@excalidraw/common";
+import { ROUNDNESS, ROUGHNESS } from "@excalidraw/common";
 import type { RenderConfig } from "../config";
 import { readGeometry, isControlFill, type Shape, type Stroke } from "./shapes";
 import { connect } from "./relations";
 import { labels } from "./text";
+import { curveKnots } from "./curve";
+import { transform } from "./points";
 
 function line(
   { node, points, fill, dashed, marker }: Stroke,
-  style: RenderConfig["appearance"],
+  { appearance: style, layout }: RenderConfig,
 ) {
+  const knots =
+    style.roughness === ROUGHNESS.cartoonist &&
+    !marker &&
+    fill === "transparent" &&
+    node instanceof SVGPathElement &&
+    node.closest(".link")
+      ? curveKnots(
+          node.getAttribute("d") ?? "",
+          transform(node, layout.scale),
+          points,
+          layout.curveTolerance,
+        )
+      : undefined;
   const { x, y } = points[0];
   const detail = node.localName === "line" && !node.closest(".message");
   const packageOutline =
@@ -18,11 +33,11 @@ function line(
     type: "line",
     x,
     y,
-    points: points.map((p) => [p.x - x, p.y - y]),
+    points: (knots ?? points).map((p) => [p.x - x, p.y - y]),
     strokeStyle: dashed ? "dashed" : "solid",
     strokeColor: style.ink,
     strokeWidth: detail ? style.detail : style.stroke,
-    roundness: null,
+    roundness: knots ? { type: ROUNDNESS.PROPORTIONAL_RADIUS } : null,
     ...(packageOutline ? { customData: { packageOutline: true } } : {}),
     roughness: marker
       ? style.markerRoughness
@@ -99,7 +114,7 @@ export function adapt(svg: string, preset: RenderConfig) {
     })),
     ...strokes.map((stroke) => ({
       node: stroke.node,
-      element: line(stroke, appearance),
+      element: line(stroke, preset),
     })),
   ];
   ordered.sort((a, b) =>
