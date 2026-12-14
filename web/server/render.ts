@@ -10,16 +10,25 @@ const state: State = (local.sketchEngine ??= {
 });
 function run(input: RenderInput) {
   return new Promise<Result | Failure>((resolve) => {
-    const child = (state.child ??= fork(path.resolve("server/engine.mjs"), [], {
-      cwd: path.resolve(".."),
-      execArgv: ["--max-old-space-size=384"],
-      silent: true,
-      env: {
-        ...process.env,
-        NODE_OPTIONS: "",
-        PLANTUML_SECURITY_PROFILE: "SANDBOX",
+    if (state.child && !state.child.connected) state.child = undefined;
+    const child = (state.child ??= fork(
+      /* turbopackIgnore: true */ path.join(
+        process.cwd(),
+        "server",
+        "engine.mjs",
+      ),
+      [],
+      {
+        cwd: path.dirname(process.cwd()),
+        execArgv: ["--max-old-space-size=384"],
+        stdio: ["ignore", "ignore", "inherit", "ipc"],
+        env: {
+          ...process.env,
+          NODE_OPTIONS: "",
+          PLANTUML_SECURITY_PROFILE: "SANDBOX",
+        },
       },
-    }));
+    ));
     const failed = () => {
       state.child = undefined;
       child.kill();

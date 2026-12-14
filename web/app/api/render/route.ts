@@ -4,6 +4,12 @@ import { maxBytes } from "../../../lib/contract";
 export async function POST(request: Request) {
   const fail = (error: string, status = 400) =>
     Response.json({ error }, { status });
+  if (
+    !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(
+      request.headers.get("host") ?? "",
+    )
+  )
+    return fail("Use a loopback address", 403);
   const origin = request.headers.get("origin");
   if (
     origin &&
