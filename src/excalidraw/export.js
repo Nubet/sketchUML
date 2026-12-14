@@ -1,0 +1,51 @@
+import {
+  Fonts,
+  FONT_FAMILY,
+  convertToExcalidrawElements,
+  exportScene,
+} from "@excalidraw/excalidraw";
+import { parseMermaidToExcalidraw } from "@excalidraw/mermaid-to-excalidraw";
+import { adapt } from "../geometry/svg.js";
+
+export async function render({ svg, mermaid }) {
+  await Fonts.loadElementsFonts([
+    {
+      type: "text",
+      fontFamily: FONT_FAMILY.Excalifont,
+      originalText: mermaid ?? svg,
+    },
+  ]);
+  if (
+    ![...document.fonts].some(
+      (f) => f.family.includes("Excalifont") && f.status === "loaded",
+    )
+  )
+    throw Error("Missing Excalifont");
+  const skeletons = mermaid
+    ? (await parseMermaidToExcalidraw(mermaid)).elements
+    : adapt(svg);
+  const elements = convertToExcalidrawElements(skeletons).map((element, i) => ({
+    ...element,
+    seed: 12345 + i * 7919,
+  }));
+  const data = { elements, files: {} };
+  const config = { padding: 18, canvasBackgroundColor: "#ffffff" };
+  const vector = await exportScene({ type: "svg", data, config });
+  const blob = await exportScene({
+    type: "png",
+    data,
+    config: { ...config, scale: 2 },
+  });
+  const png = await new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(",")[1]);
+    reader.readAsDataURL(blob);
+  });
+  if (
+    vector.querySelector("image") ||
+    !vector.querySelector("path") ||
+    !vector.outerHTML.includes("base64,")
+  )
+    throw Error("Expected vector paths and embedded font");
+  return { svg: new XMLSerializer().serializeToString(vector), png };
+}

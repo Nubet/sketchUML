@@ -1,9 +1,29 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { preparePlantUml, plantUml } from "./plantuml/render.mjs";
+import { openRenderer } from "./excalidraw/browser.mjs";
+import { existsSync } from "node:fs";
 await preparePlantUml();
-for (const name of ["class", "use-case", "sequence"]) {
-  const dir = "examples/" + name;
-  const source = readFileSync(dir + "/source.puml", "utf8");
-  for (const format of ["svg", "png"])
-    writeFileSync(dir + "/original." + format, plantUml(source, format));
+const renderer = await openRenderer();
+try {
+  for (const name of ["class", "use-case", "sequence"]) {
+    const dir = "examples/" + name;
+    const source = readFileSync(dir + "/source.puml", "utf8");
+    for (const format of ["svg", "png"])
+      writeFileSync(dir + "/original." + format, plantUml(source, format));
+    const inputs = {
+      sketch: { svg: readFileSync(dir + "/original.svg", "utf8") },
+    };
+    if (existsSync(dir + "/reference.mmd"))
+      inputs.reference = {
+        mermaid: readFileSync(dir + "/reference.mmd", "utf8"),
+      };
+    for (const [kind, input] of Object.entries(inputs)) {
+      console.log(name, kind);
+      const { svg, png } = await renderer.render(input);
+      writeFileSync(dir + "/" + kind + ".svg", svg);
+      writeFileSync(dir + "/" + kind + ".png", Buffer.from(png, "base64"));
+    }
+  }
+} finally {
+  await renderer.close();
 }
