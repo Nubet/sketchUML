@@ -14,19 +14,23 @@ export async function prepareScene({
   mermaid,
   preset = excalidrawPreset,
 }) {
+  const fontFamily = preset.style?.fontFamily ?? FONT_FAMILY.Excalifont;
+  const name = Object.keys(FONT_FAMILY).find(
+    (k) => FONT_FAMILY[k] === fontFamily,
+  );
   await Fonts.loadElementsFonts([
     {
       type: "text",
-      fontFamily: FONT_FAMILY.Excalifont,
+      fontFamily,
       originalText: mermaid ?? svg,
     },
   ]);
   if (
     ![...document.fonts].some(
-      (f) => f.family.includes("Excalifont") && f.status === "loaded",
+      (f) => f.family.includes(name) && f.status === "loaded",
     )
   )
-    throw Error("Missing Excalifont");
+    throw Error("Missing font: " + name);
   return mermaid
     ? (await parseMermaidToExcalidraw(mermaid)).elements
     : adapt(svg, preset);
@@ -73,6 +77,7 @@ export async function render(input) {
       throw Error("Image exceeds export limits");
   }
   const config = {
+    theme: preset.style?.theme,
     padding,
     canvasBackgroundColor: background,
     ...packageFrame(elements, preset),

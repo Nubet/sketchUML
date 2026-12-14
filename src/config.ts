@@ -1,6 +1,7 @@
 export const seedSequence = { start: 12345, step: 7919 } as const;
 
 export interface RenderConfig {
+  style?: import("./styles").DiagramStyle;
   layout: { scale: number; curveTolerance: number; clearance: number };
   appearance: {
     ink: string;

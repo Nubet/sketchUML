@@ -1,5 +1,6 @@
 import {
   FONT_FAMILY,
+  getFontFamilyString,
   getLineHeight,
   getVerticalOffset,
 } from "@excalidraw/common";
@@ -44,7 +45,7 @@ export function labels(
   doc: Document,
   strokes: Stroke[],
   shapes: Shape[],
-  { layout, appearance }: RenderConfig,
+  { layout, appearance, style }: RenderConfig,
 ) {
   const occupied: Box[] = [];
   const segments = strokes.flatMap((s) =>
@@ -60,7 +61,8 @@ export function labels(
       const sourceSize = Number(node.getAttribute("font-size")) || 14;
       const fontSize =
         sourceSize >= 14 ? appearance.fontSize : appearance.captionSize;
-      measure.font = fontSize + "px Excalifont";
+      const fontFamily = style?.fontFamily ?? FONT_FAMILY.Excalifont;
+      measure.font = fontSize + "px " + getFontFamilyString({ fontFamily });
       const metrics = measure.measureText(text);
       const width = metrics.width;
       const anchor = node.getAttribute("text-anchor");
@@ -74,12 +76,8 @@ export function labels(
         x: Number(node.getAttribute("x")),
         y: Number(node.getAttribute("y")),
       });
-      const height = getLineHeight(FONT_FAMILY.Excalifont) * fontSize;
-      const baseline = getVerticalOffset(
-        FONT_FAMILY.Excalifont,
-        fontSize,
-        height,
-      );
+      const height = getLineHeight(fontFamily) * fontSize;
+      const baseline = getVerticalOffset(fontFamily, fontSize, height);
       const cx =
         base.x +
         offset * Math.cos(angle) -
@@ -134,6 +132,7 @@ export function labels(
       occupied.push(position);
       return {
         type: "text",
+        fontFamily,
         x: x + position.left - box.left,
         y: y + position.top - box.top,
         text,

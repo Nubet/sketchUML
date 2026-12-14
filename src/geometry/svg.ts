@@ -1,3 +1,4 @@
+import { ROUNDNESS } from "@excalidraw/common";
 import type { RenderConfig } from "../config";
 import { readGeometry, type Stroke } from "./shapes";
 import { connect } from "./relations";
@@ -42,8 +43,36 @@ export function adapt(svg: string, preset: RenderConfig) {
   const { appearance } = preset;
   const { strokes, shapes, boundaries } = readGeometry(doc, preset);
   connect(strokes, boundaries, shapes, appearance);
+  // Style only node surfaces. Relationship paths, badges, activations,
+  // control nodes, dividers and fragment outlines carry UML notation.
+  function surface(shape: import("./shapes").Shape) {
+    const { style } = preset;
+    const { node, activation, type, backgroundColor } = shape;
+    if (
+      !style ||
+      activation ||
+      backgroundColor !== appearance.paper ||
+      node.closest(".message,.link,.participant-lifeline") ||
+      node.style.strokeDasharray ||
+      node.getAttribute("stroke-dasharray") ||
+      (type === "ellipse" &&
+        (!node.closest(".entity") ||
+          node.parentElement?.querySelector("rect,path")))
+    )
+      return {};
+    return {
+      backgroundColor: style.backgroundColor,
+      fillStyle: style.fillStyle,
+      strokeStyle: style.strokeStyle,
+      ...(type === "rectangle" &&
+      Number(node.getAttribute("rx")) < 10 &&
+      style.edges === "round"
+        ? { roundness: { type: ROUNDNESS.ADAPTIVE_RADIUS } }
+        : {}),
+    };
+  }
   const ordered = [
-    ...shapes.map(({ node, activation: _activation, ...shape }) => ({
+    ...shapes.map(({ node, activation, ...shape }) => ({
       node,
       element: {
         ...shape,
@@ -64,6 +93,7 @@ export function adapt(svg: string, preset: RenderConfig) {
             ? 0.52
             : 1),
         strokeColor: appearance.ink,
+        ...surface({ node, activation, ...shape }),
       },
     })),
     ...strokes.map((stroke) => ({
@@ -82,5 +112,7 @@ export function adapt(svg: string, preset: RenderConfig) {
   return [
     ...ordered.map((entry) => entry.element),
     ...labels(doc, strokes, shapes, preset),
-  ];
+  ].map((element) =>
+    preset.style ? { ...element, opacity: preset.style.opacity } : element,
+  );
 }

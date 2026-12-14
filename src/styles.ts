@@ -1,0 +1,118 @@
+import {
+  COLOR_PALETTE,
+  DEFAULT_ELEMENT_PROPS,
+  DEFAULT_FONT_FAMILY,
+  DEFAULT_FONT_SIZE,
+  FONT_FAMILY,
+  FONT_SIZES,
+  ROUGHNESS,
+  STROKE_WIDTH,
+  THEME,
+} from "@excalidraw/common";
+import { excalidrawPreset, type RenderConfig } from "./config.ts";
+
+export const drawings = {
+  Architect: ROUGHNESS.architect,
+  Artist: ROUGHNESS.artist,
+  Cartoonist: ROUGHNESS.cartoonist,
+};
+export const themes = { Light: THEME.LIGHT, Dark: THEME.DARK };
+export const fonts = {
+  Excalifont: FONT_FAMILY.Excalifont,
+  Nunito: FONT_FAMILY.Nunito,
+  "Lilita One": FONT_FAMILY["Lilita One"],
+  "Comic Shanns": FONT_FAMILY["Comic Shanns"],
+};
+export const fills = ["solid", "hachure", "cross-hatch", "zigzag"] as const;
+export const strokes = ["solid", "dashed", "dotted"] as const;
+export const edges = ["sharp", "round"] as const;
+export const sizes: readonly number[] = Object.values(FONT_SIZES);
+export const widths = Object.values(STROKE_WIDTH);
+export const palette: readonly string[] = Object.values(COLOR_PALETTE).flat();
+type Value<T> = T[keyof T];
+export interface DiagramStyle {
+  roughness: Value<typeof drawings>;
+  theme: Value<typeof themes>;
+  fillStyle: (typeof fills)[number];
+  strokeWidth: number;
+  strokeStyle: (typeof strokes)[number];
+  edges: (typeof edges)[number];
+  strokeColor: string;
+  backgroundColor: string;
+  canvasColor: string;
+  fontFamily: Value<typeof fonts>;
+  fontSize: number;
+  opacity: number;
+}
+export const presets = Object.entries(themes).flatMap(([mode, theme]) =>
+  Object.entries(drawings).map(([name, roughness]) => {
+    const style: DiagramStyle = {
+      roughness,
+      theme,
+      fillStyle: DEFAULT_ELEMENT_PROPS.fillStyle,
+      strokeWidth: DEFAULT_ELEMENT_PROPS.strokeWidth,
+      strokeStyle: DEFAULT_ELEMENT_PROPS.strokeStyle,
+      edges: "sharp",
+      strokeColor: DEFAULT_ELEMENT_PROPS.strokeColor,
+      // Preserve PlantUML's opaque compartments and the approved SketchUML paper.
+      backgroundColor: excalidrawPreset.appearance.paper,
+      canvasColor: COLOR_PALETTE.white,
+      fontFamily: DEFAULT_FONT_FAMILY,
+      fontSize: DEFAULT_FONT_SIZE,
+      opacity: DEFAULT_ELEMENT_PROPS.opacity,
+    };
+    return {
+      name: name + " " + mode,
+      id: (name + "-" + mode).toLowerCase(),
+      style,
+    };
+  }),
+);
+export const defaultPreset = presets.find((p) => p.id === "artist-light")!;
+
+export function isStyle(value: unknown): value is DiagramStyle {
+  if (!value || typeof value !== "object") return false;
+  const s = value as DiagramStyle;
+  return (
+    Object.values(drawings).includes(s.roughness) &&
+    Object.values(themes).includes(s.theme) &&
+    fills.includes(s.fillStyle) &&
+    widths.includes(s.strokeWidth) &&
+    strokes.includes(s.strokeStyle) &&
+    edges.includes(s.edges) &&
+    [s.strokeColor, s.backgroundColor, s.canvasColor].every((c) =>
+      palette.includes(c),
+    ) &&
+    s.strokeColor !== "transparent" &&
+    s.canvasColor !== "transparent" &&
+    Object.values(fonts).includes(s.fontFamily) &&
+    sizes.includes(s.fontSize) &&
+    Number.isInteger(s.opacity) &&
+    s.opacity >= 0 &&
+    s.opacity <= 100
+  );
+}
+export function renderConfig(
+  style: DiagramStyle,
+  scale: number,
+  transparent: boolean,
+): RenderConfig {
+  const config: RenderConfig = structuredClone(excalidrawPreset);
+  config.style = style;
+  Object.assign(config.appearance, {
+    roughness: style.roughness,
+    stroke: style.strokeWidth,
+    ink: style.strokeColor,
+    fontSize: style.fontSize,
+    captionSize:
+      (config.appearance.captionSize * style.fontSize) / DEFAULT_FONT_SIZE,
+    markerRoughness:
+      style.roughness === 0 ? 0 : config.appearance.markerRoughness,
+  });
+  config.export = {
+    ...config.export,
+    pngScale: scale,
+    background: transparent ? false : style.canvasColor,
+  };
+  return config;
+}
