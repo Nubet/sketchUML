@@ -34,6 +34,7 @@ export function plantUml(input, format) {
     ],
     {
       input,
+      stdio: ["pipe", "pipe", "pipe"],
       timeout: 20000,
       maxBuffer: 16000000,
       env: { ...process.env, PLANTUML_SECURITY_PROFILE: "SANDBOX" },

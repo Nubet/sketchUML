@@ -59,6 +59,19 @@ export async function render(input) {
   }));
   const data = { elements, files: {} };
   const { padding, background, pngScale } = preset.export;
+  if (input.maxPixels) {
+    const [left, top, right, bottom] = getCommonBounds(elements);
+    const width = (right - left + 2 * padding) * pngScale;
+    const height = (bottom - top + 2 * padding) * pngScale;
+    if (!(
+      width > 0 &&
+      height > 0 &&
+      width <= 12000 &&
+      height <= 12000 &&
+      width * height <= input.maxPixels
+    ))
+      throw Error("Image exceeds export limits");
+  }
   const config = {
     padding,
     canvasBackgroundColor: background,
