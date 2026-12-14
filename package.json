@@ -17,7 +17,8 @@
     "render": "node src/render.mjs",
     "probe": "java -DPLANTUML_SECURITY_PROFILE=SANDBOX -cp .cache/plantuml.jar experiments/GeometryProbe.java class sequence use-case",
     "test": "node --test tests/*.test.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "compare": "node scripts/compare.mjs"
   },
   "overrides": {
     "nanoid": "5.1.16"
