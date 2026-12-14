@@ -92,7 +92,7 @@ export function connect(
         const edges = shapes
           .filter(
             (s) =>
-              s.node.closest(".participant-lifeline") &&
+              s.activation &&
               tip.y >= s.y - 0.1 &&
               tip.y <= s.y + s.height + 0.1,
           )

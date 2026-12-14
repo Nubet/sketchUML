@@ -33,6 +33,8 @@ export async function openRenderer() {
     await page.evaluate(() => (window.EXCALIDRAW_ASSET_PATH = "/"));
     await page.addScriptTag({ content: bundle.outputFiles[0].text });
     return {
+      prepareScene: (input) =>
+        page.evaluate((input) => window.renderer.prepareScene(input), input),
       render: (input) =>
         page.evaluate((input) => window.renderer.render(input), input),
       close: () => browser.close(),

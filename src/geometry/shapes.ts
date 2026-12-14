@@ -11,6 +11,7 @@ export interface Stroke {
 }
 export interface Shape {
   node: SVGElement;
+  activation: boolean;
   type: "ellipse" | "rectangle";
   x: number;
   y: number;
@@ -38,10 +39,19 @@ export function readGeometry(
     const point = (x: number, y: number) => matrix.transformPoint({ x, y });
     const n = (name: string) => Number(node.getAttribute(name));
     const fill = node.getAttribute("fill") ?? node.style.fill;
+    // PlantUML emits an activation in a sibling group after the lifeline.
+    const activation =
+      node instanceof SVGRectElement &&
+      doc.documentElement.getAttribute("data-diagram-type") === "SEQUENCE" &&
+      (node.closest(".participant-lifeline") !== null ||
+        (node.parentElement?.previousElementSibling?.matches(
+          ".participant-lifeline",
+        ) === true &&
+          node.parentElement.querySelector("title")?.textContent === ""));
     const color =
       !fill || fill === "none"
         ? "transparent"
-        : node.closest(".participant-lifeline")
+        : activation
           ? appearance.activation
           : /^#(181818|000|000000)$/i.test(fill)
             ? appearance.ink
@@ -117,6 +127,7 @@ export function readGeometry(
         h = Math.abs(matrix.d * ry);
       shapes.push({
         node,
+        activation,
         type: box ? "rectangle" : "ellipse",
         x: center.x - w,
         y: center.y - h,

@@ -36,7 +36,7 @@ export function adapt(svg: string, preset: RenderConfig) {
   const { strokes, shapes, boundaries } = readGeometry(doc, preset);
   connect(strokes, boundaries, shapes, appearance);
   const ordered = [
-    ...shapes.map(({ node, ...shape }) => ({
+    ...shapes.map(({ node, activation: _activation, ...shape }) => ({
       node,
       element: {
         ...shape,

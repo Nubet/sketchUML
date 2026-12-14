@@ -4,6 +4,20 @@ import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
 const cases = {
+  fulfillment: [
+    "PurchaseOrder",
+    "PaymentGateway",
+    "CardPaymentGateway",
+    "1..*",
+    "0..*",
+  ],
+  portal: [
+    "Registered customer",
+    "Verify account ownership",
+    "Order history",
+    "«extend»",
+  ],
+  checkout: ["[Item unavailable]", "Release reserved inventory", "alt", "opt"],
   class: ["Account", "Admin", "Order", "Item", "places", "0..*", "1..*"],
   "use-case": [
     "Customer",
@@ -27,9 +41,9 @@ test("standalone exports", async (t) => {
   try {
     const page = await browser.newPage({ offline: true });
     for (const [name, labels] of Object.entries(cases)) {
-      for (const variant of name === "use-case"
-        ? ["sketch"]
-        : ["sketch", "reference"]) {
+      for (const variant of ["class", "sequence"].includes(name)
+        ? ["sketch", "reference"]
+        : ["sketch"]) {
         const path = "examples/" + name + "/" + variant;
         await t.test(path, async () => {
           const png = readFileSync(path + ".png");

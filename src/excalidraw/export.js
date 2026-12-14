@@ -8,7 +8,11 @@ import { parseMermaidToExcalidraw } from "@excalidraw/mermaid-to-excalidraw";
 import { adapt } from "../geometry/svg.ts";
 import { excalidrawPreset } from "../config.ts";
 
-export async function render({ svg, mermaid, preset = excalidrawPreset }) {
+export async function prepareScene({
+  svg,
+  mermaid,
+  preset = excalidrawPreset,
+}) {
   await Fonts.loadElementsFonts([
     {
       type: "text",
@@ -22,9 +26,14 @@ export async function render({ svg, mermaid, preset = excalidrawPreset }) {
     )
   )
     throw Error("Missing Excalifont");
-  const skeletons = mermaid
+  return mermaid
     ? (await parseMermaidToExcalidraw(mermaid)).elements
     : adapt(svg, preset);
+}
+
+export async function render(input) {
+  const { preset = excalidrawPreset } = input;
+  const skeletons = await prepareScene(input);
   const elements = convertToExcalidrawElements(skeletons).map((element, i) => ({
     ...element,
     seed: 12345 + i * 7919,
