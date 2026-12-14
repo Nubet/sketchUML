@@ -3,6 +3,7 @@ import {
   FONT_FAMILY,
   convertToExcalidrawElements,
   exportScene,
+  getCommonBounds,
 } from "@excalidraw/excalidraw";
 import { parseMermaidToExcalidraw } from "@excalidraw/mermaid-to-excalidraw";
 import { adapt } from "../geometry/svg.ts";
@@ -31,6 +32,24 @@ export async function prepareScene({
     : adapt(svg, preset);
 }
 
+// Package outlines define the outer frame. Measure it with the base stroke
+// so stronger bowing uses the existing padding without shifting every label.
+function packageFrame(elements, preset) {
+  if (
+    !elements.some((e) => e.customData?.packageOutline) ||
+    preset.export.padding < 4
+  )
+    return {};
+  const [x, y, right, bottom] = getCommonBounds(
+    elements.map((e) =>
+      e.customData?.packageOutline
+        ? { ...e, roughness: preset.appearance.roughness }
+        : e,
+    ),
+  );
+  return { x, y, width: right - x, height: bottom - y, fit: "none" };
+}
+
 export async function render(input) {
   const { preset = excalidrawPreset } = input;
   const skeletons = await prepareScene(input);
@@ -40,7 +59,11 @@ export async function render(input) {
   }));
   const data = { elements, files: {} };
   const { padding, background, pngScale } = preset.export;
-  const config = { padding, canvasBackgroundColor: background };
+  const config = {
+    padding,
+    canvasBackgroundColor: background,
+    ...packageFrame(elements, preset),
+  };
   const vector = await exportScene({ type: "svg", data, config });
   const blob = await exportScene({
     type: "png",

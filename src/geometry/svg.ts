@@ -9,6 +9,10 @@ function line(
 ) {
   const { x, y } = points[0];
   const detail = node.localName === "line" && !node.closest(".message");
+  const packageOutline =
+    node.matches(".cluster path") &&
+    node.ownerDocument.documentElement.getAttribute("data-diagram-type") ===
+      "CLASS";
   return {
     type: "line",
     x,
@@ -18,7 +22,10 @@ function line(
     strokeColor: style.ink,
     strokeWidth: detail ? style.detail : style.stroke,
     roundness: null,
-    roughness: marker ? style.markerRoughness : style.roughness,
+    ...(packageOutline ? { customData: { packageOutline: true } } : {}),
+    roughness: marker
+      ? style.markerRoughness
+      : style.roughness * (packageOutline ? 1.65 : 1),
     backgroundColor: fill,
     fillStyle: "solid",
   };
@@ -42,7 +49,12 @@ export function adapt(svg: string, preset: RenderConfig) {
         ...shape,
         roundness: null,
         strokeWidth: appearance.stroke,
-        roughness: appearance.roughness,
+        // Reduce the separation of Excalidraw's two passes on elongated ovals.
+        roughness:
+          appearance.roughness *
+          (shape.type === "ellipse" && shape.width > shape.height * 1.5
+            ? 0.52
+            : 1),
         strokeColor: appearance.ink,
       },
     })),
