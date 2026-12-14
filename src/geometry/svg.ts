@@ -1,6 +1,6 @@
 import { ROUNDNESS } from "@excalidraw/common";
 import type { RenderConfig } from "../config";
-import { readGeometry, type Stroke } from "./shapes";
+import { readGeometry, isControlFill, type Shape, type Stroke } from "./shapes";
 import { connect } from "./relations";
 import { labels } from "./text";
 
@@ -45,12 +45,13 @@ export function adapt(svg: string, preset: RenderConfig) {
   connect(strokes, boundaries, shapes, appearance);
   // Style only node surfaces. Relationship paths, badges, activations,
   // control nodes, dividers and fragment outlines carry UML notation.
-  function surface(shape: import("./shapes").Shape) {
+  function surface(shape: Shape) {
     const { style } = preset;
     const { node, activation, type, backgroundColor } = shape;
     if (
       !style ||
       activation ||
+      isControlFill(node) ||
       backgroundColor !== appearance.paper ||
       node.closest(".message,.link,.participant-lifeline") ||
       node.style.strokeDasharray ||

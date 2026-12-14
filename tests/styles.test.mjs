@@ -1,5 +1,6 @@
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { openRenderer } from "../src/excalidraw/browser.mjs";
 import {
@@ -16,6 +17,10 @@ before(async () => {
 });
 after(() => renderer.close());
 test("Artist Light preserves the six reviewed PNGs", async () => {
+  const baseline = JSON.parse(
+    readFileSync("tests/visual/baseline/manifest.json"),
+  );
+  const reviewed = JSON.parse(readFileSync("tests/visual/reviewed.json"));
   for (const name of [
     "class",
     "fulfillment",
@@ -29,10 +34,11 @@ test("Artist Light preserves the six reviewed PNGs", async () => {
       svg,
       preset: renderConfig(defaultPreset.style, 2, false),
     });
-    assert.ok(
-      Buffer.from(result.png, "base64").equals(
-        readFileSync("tests/visual/results/" + name + "/after.png"),
-      ),
+    assert.equal(
+      createHash("sha256")
+        .update(Buffer.from(result.png, "base64"))
+        .digest("hex"),
+      reviewed[name]?.result.sha256 ?? baseline.cases[name].png,
       name,
     );
   }

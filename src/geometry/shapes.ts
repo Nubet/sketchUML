@@ -20,6 +20,11 @@ export interface Shape {
   backgroundColor: string;
 }
 
+export function isControlFill(node: SVGElement) {
+  return /^#(181818|000|000000|222|222222|555|555555)$/i.test(
+    node.getAttribute("fill") ?? node.style.fill,
+  );
+}
 export function readGeometry(
   doc: Document,
   { layout, appearance }: RenderConfig,
@@ -53,8 +58,8 @@ export function readGeometry(
         ? "transparent"
         : activation
           ? appearance.activation
-          // PlantUML uses dark greys for pseudostates and fork/join bars.
-          : /^#(181818|000|000000|222|222222|555|555555)$/i.test(fill)
+          : // PlantUML uses dark greys for pseudostates and fork/join bars.
+            isControlFill(node)
             ? appearance.ink
             : appearance.paper;
     const dash =
