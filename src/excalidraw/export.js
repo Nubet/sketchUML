@@ -6,7 +6,7 @@ import {
 } from "@excalidraw/excalidraw";
 import { parseMermaidToExcalidraw } from "@excalidraw/mermaid-to-excalidraw";
 import { adapt } from "../geometry/svg.ts";
-import { excalidrawPreset } from "../config.ts";
+import { excalidrawPreset, seedSequence } from "../config.ts";
 
 export async function prepareScene({
   svg,
@@ -36,7 +36,7 @@ export async function render(input) {
   const skeletons = await prepareScene(input);
   const elements = convertToExcalidrawElements(skeletons).map((element, i) => ({
     ...element,
-    seed: 12345 + i * 7919,
+    seed: seedSequence.start + i * seedSequence.step,
   }));
   const data = { elements, files: {} };
   const { padding, background, pngScale } = preset.export;

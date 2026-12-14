@@ -1,3 +1,5 @@
+export const seedSequence = { start: 12345, step: 7919 } as const;
+
 export interface RenderConfig {
   layout: { scale: number; curveTolerance: number; clearance: number };
   appearance: {
