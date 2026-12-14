@@ -166,7 +166,22 @@ export function connect(
     if (group.matches(".message")) {
       for (const marker of markers) snapTip(marker.points[1], targets, shapes);
     }
-    for (const marker of markers) resizeMarker(marker, shaft, style);
+    for (const marker of markers) {
+      // Self calls have three separate shafts. Attach to the segment
+      // ending at the arrowhead, leaving the outbound leg intact.
+      const tip = marker.points[1];
+      const gap = (s: Stroke) =>
+        Math.min(
+          distance(s.points[0], tip),
+          distance(s.points[s.points.length - 1], tip),
+        );
+      const segment = group.matches(".message")
+        ? parts
+            .filter((s) => s.node.matches("line,path"))
+            .sort((a, b) => gap(a) - gap(b))[0]
+        : shaft;
+      resizeMarker(marker, segment, style);
+    }
     const outlines = ["data-entity-1", "data-entity-2"]
       .map((key) => boundaries.get(group.getAttribute(key) ?? ""))
       .filter((o) => o !== undefined);

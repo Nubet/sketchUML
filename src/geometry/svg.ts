@@ -47,7 +47,15 @@ export function adapt(svg: string, preset: RenderConfig) {
       node,
       element: {
         ...shape,
-        roundness: null,
+        // Preserve pronounced corners on actions and states. Small decorative
+        // radii on compartment boxes remain square in the default style.
+        roundness:
+          shape.type === "rectangle" && Number(node.getAttribute("rx")) >= 10
+            ? {
+                type: 3,
+                value: Number(node.getAttribute("rx")) * preset.layout.scale,
+              }
+            : null,
         strokeWidth: appearance.stroke,
         // Reduce the separation of Excalidraw's two passes on elongated ovals.
         roughness:

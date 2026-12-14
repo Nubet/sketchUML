@@ -53,7 +53,8 @@ export function readGeometry(
         ? "transparent"
         : activation
           ? appearance.activation
-          : /^#(181818|000|000000)$/i.test(fill)
+          // PlantUML uses dark greys for pseudostates and fork/join bars.
+          : /^#(181818|000|000000|222|222222|555|555555)$/i.test(fill)
             ? appearance.ink
             : appearance.paper;
     const dash =
