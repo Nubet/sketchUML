@@ -67,6 +67,31 @@ function resizeMarker(
   points[index] = kind === "open" ? tip : end;
 }
 
+interface ActorEndpoint {
+  path: Point[];
+  start: boolean;
+  exit: Point;
+}
+
+function attachActor([top, bottom]: Point[], ends: ActorEndpoint[]) {
+  // Keep the order in which the routes leave the actor's label box.
+  ends.sort((a, b) => a.exit.y - b.exit.y);
+  ends.forEach(({ path, start, exit }, index) => {
+    const projected =
+      distance(top, projection(exit, top, bottom)) /
+      (distance(top, bottom) || 1);
+    const t =
+      ends.length === 1
+        ? Math.max(0.15, Math.min(0.85, projected))
+        : 0.46 + (0.43 * index) / (ends.length - 1);
+    const anchor = along(top, bottom, t);
+    if (exit.y > bottom.y)
+      path[start ? 0 : path.length - 1] = { x: exit.x, y: anchor.y };
+    if (start) path.unshift(anchor);
+    else path.push(anchor);
+  });
+}
+
 export function connect(
   strokes: Stroke[],
   boundaries: Map<string, Point[]>,
@@ -74,6 +99,7 @@ export function connect(
   style: RenderConfig["appearance"],
 ) {
   const groups = new Map<Element, Stroke[]>();
+  const actors = new Map<Point[], ActorEndpoint[]>();
   for (const stroke of strokes) {
     const group = stroke.node.closest(".link,.message");
     if (group) groups.set(group, [...(groups.get(group) ?? []), stroke]);
@@ -116,20 +142,11 @@ export function connect(
         .sort((a, b) => distance(p, a.target) - distance(p, b.target))[0];
       // A stick figure's label can be much wider than its torso.
       if (outline.o.length === 2) {
-        const [top, bottom] = outline.o;
-        const t = Math.max(
-          0.15,
-          Math.min(
-            0.85,
-            distance(top, projection(p, top, bottom)) /
-              (distance(top, bottom) || 1),
-          ),
-        );
-        const anchor = along(top, bottom, t);
-        if (p.y > bottom.y) vertices[i] = { x: p.x, y: anchor.y };
-        if (i === 0) vertices.unshift(anchor);
-        else vertices.push(anchor);
+        const ends = actors.get(outline.o) ?? [];
+        ends.push({ path: vertices, start: i === 0, exit: p });
+        actors.set(outline.o, ends);
       } else if (distance(p, outline.target) < 6) vertices[i] = outline.target;
     }
   }
+  for (const [torso, ends] of actors) attachActor(torso, ends);
 }
