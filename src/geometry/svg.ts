@@ -1,0 +1,66 @@
+import type { RenderConfig } from "../config";
+import { readGeometry, type Stroke } from "./shapes";
+import { connect } from "./relations";
+import { labels } from "./text";
+
+function line(
+  { node, points, fill, dashed, marker }: Stroke,
+  style: RenderConfig["appearance"],
+) {
+  const { x, y } = points[0];
+  const detail = node.localName === "line" && !node.closest(".message");
+  return {
+    type: "line",
+    x,
+    y,
+    points: points.map((p) => [p.x - x, p.y - y]),
+    strokeStyle: dashed ? "dashed" : "solid",
+    strokeColor: style.ink,
+    strokeWidth: detail ? style.detail : style.stroke,
+    roundness: null,
+    roughness: marker ? style.markerRoughness : style.roughness,
+    backgroundColor: fill,
+    fillStyle: "solid",
+  };
+}
+
+export function adapt(svg: string, preset: RenderConfig) {
+  const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+  if (
+    doc.querySelector(
+      "parsererror,image,use,foreignObject,script,clipPath,mask",
+    )
+  )
+    throw Error("Unsupported SVG geometry");
+  const { appearance } = preset;
+  const { strokes, shapes, boundaries } = readGeometry(doc, preset);
+  connect(strokes, boundaries, appearance);
+  const ordered = [
+    ...shapes.map(({ node, ...shape }) => ({
+      node,
+      element: {
+        ...shape,
+        roundness: null,
+        strokeWidth: appearance.stroke,
+        roughness: appearance.roughness,
+        strokeColor: appearance.ink,
+      },
+    })),
+    ...strokes.map((stroke) => ({
+      node: stroke.node,
+      element: line(stroke, appearance),
+    })),
+  ];
+  ordered.sort((a, b) =>
+    a.node === b.node
+      ? 0
+      : a.node.compareDocumentPosition(b.node) &
+          Node.DOCUMENT_POSITION_FOLLOWING
+        ? -1
+        : 1,
+  );
+  return [
+    ...ordered.map((entry) => entry.element),
+    ...labels(doc, strokes, shapes, preset),
+  ];
+}

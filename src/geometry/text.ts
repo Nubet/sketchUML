@@ -1,0 +1,146 @@
+import {
+  FONT_FAMILY,
+  getLineHeight,
+  getVerticalOffset,
+} from "@excalidraw/common";
+import type { RenderConfig } from "../config";
+import { transform, type Point } from "./points";
+import type { Stroke, Shape } from "./shapes";
+
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+const measure = document.createElement("canvas").getContext("2d")!;
+
+function crosses(box: Box, a: Point, b: Point) {
+  let lo = 0,
+    hi = 1;
+  for (const [start, delta, min, max] of [
+    [a.x, b.x - a.x, box.left, box.right],
+    [a.y, b.y - a.y, box.top, box.bottom],
+  ]) {
+    if (delta === 0) {
+      if (start < min || start > max) return false;
+      continue;
+    }
+    const u = (min - start) / delta,
+      v = (max - start) / delta;
+    lo = Math.max(lo, Math.min(u, v));
+    hi = Math.min(hi, Math.max(u, v));
+  }
+  return lo <= hi;
+}
+
+function overlaps(a: Box, b: Box) {
+  return (
+    a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+  );
+}
+
+export function labels(
+  doc: Document,
+  strokes: Stroke[],
+  shapes: Shape[],
+  { layout, appearance }: RenderConfig,
+) {
+  const occupied: Box[] = [];
+  const segments = strokes.flatMap((s) =>
+    s.points.slice(1).map((b, i) => ({ a: s.points[i], b })),
+  );
+  return Array.from(doc.querySelectorAll("text"))
+    .filter(
+      (node) => !node.closest('defs,[display="none"],[visibility="hidden"]'),
+    )
+    .map((node) => {
+      const matrix = transform(node, layout.scale);
+      const text = (node.textContent ?? "").replaceAll("\u00a0", " ");
+      const sourceSize = Number(node.getAttribute("font-size")) || 14;
+      const fontSize =
+        sourceSize >= 14 ? appearance.fontSize : appearance.captionSize;
+      measure.font = fontSize + "px Excalifont";
+      const metrics = measure.measureText(text);
+      const width = metrics.width;
+      const anchor = node.getAttribute("text-anchor");
+      const span =
+        Number(node.getAttribute("textLength")) *
+          Math.hypot(matrix.a, matrix.b) || width;
+      const offset =
+        anchor === "middle" ? 0 : anchor === "end" ? -span / 2 : span / 2;
+      const angle = Math.atan2(matrix.b, matrix.a);
+      const base = matrix.transformPoint({
+        x: Number(node.getAttribute("x")),
+        y: Number(node.getAttribute("y")),
+      });
+      const height = getLineHeight(FONT_FAMILY.Excalifont) * fontSize;
+      const baseline = getVerticalOffset(
+        FONT_FAMILY.Excalifont,
+        fontSize,
+        height,
+      );
+      const cx =
+        base.x +
+        offset * Math.cos(angle) -
+        (height / 2 - baseline) * Math.sin(angle);
+      const cy =
+        base.y +
+        offset * Math.sin(angle) +
+        (height / 2 - baseline) * Math.cos(angle);
+      const x = cx - width / 2,
+        y = cy - height / 2;
+      const gap = layout.clearance;
+      const box = {
+        left: x - gap,
+        right: x + width + gap,
+        top: y + baseline - metrics.actualBoundingBoxAscent - gap,
+        bottom: y + baseline + metrics.actualBoundingBoxDescent + gap,
+      };
+      const collides = (candidate: Box) =>
+        occupied.some((b) => overlaps(b, candidate)) ||
+        segments.some(({ a, b }) => crosses(candidate, a, b)) ||
+        shapes.some((s) => {
+          const bounds = {
+            left: s.x,
+            right: s.x + s.width,
+            top: s.y,
+            bottom: s.y + s.height,
+          };
+          return (
+            overlaps(candidate, bounds) &&
+            !(
+              candidate.left >= bounds.left &&
+              candidate.right <= bounds.right &&
+              candidate.top >= bounds.top &&
+              candidate.bottom <= bounds.bottom
+            )
+          );
+        });
+      let dy = 0;
+      if (!angle) {
+        for (let step = 0; step <= fontSize; step++) {
+          const shift = Math.ceil(step / 2) * (step % 2 ? -1 : 1);
+          const candidate = {
+            ...box,
+            top: box.top + shift,
+            bottom: box.bottom + shift,
+          };
+          if (!collides(candidate)) {
+            dy = shift;
+            break;
+          }
+        }
+      }
+      occupied.push({ ...box, top: box.top + dy, bottom: box.bottom + dy });
+      return {
+        type: "text",
+        x,
+        y: y + dy,
+        text,
+        fontSize,
+        angle,
+        strokeColor: appearance.ink,
+      };
+    });
+}

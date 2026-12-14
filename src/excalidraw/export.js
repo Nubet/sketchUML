@@ -5,7 +5,7 @@ import {
   exportScene,
 } from "@excalidraw/excalidraw";
 import { parseMermaidToExcalidraw } from "@excalidraw/mermaid-to-excalidraw";
-import { adapt } from "../geometry/svg.js";
+import { adapt } from "../geometry/svg.ts";
 import { excalidrawPreset } from "../config.ts";
 
 export async function render({ svg, mermaid, preset = excalidrawPreset }) {
