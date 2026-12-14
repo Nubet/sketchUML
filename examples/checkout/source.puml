@@ -1,0 +1,22 @@
+@startuml
+actor Customer
+participant "Checkout service" as Checkout
+participant "Inventory manager" as Stock
+participant "Payment gateway" as Bank
+Customer -> Checkout : Submit purchase order
+activate Checkout
+Checkout -> Stock : Reserve requested items
+alt Reservation successful
+  Checkout -> Bank : Authorize payment
+  activate Bank
+  Bank --> Checkout : Authorization result
+  deactivate Bank
+  opt Payment declined
+    Checkout -> Stock : Release reserved inventory
+  end
+else Item unavailable
+  Stock --> Checkout : Insufficient inventory
+end
+Checkout --> Customer : Return order status
+deactivate Checkout
+@enduml

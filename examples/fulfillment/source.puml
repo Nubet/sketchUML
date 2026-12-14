@@ -1,0 +1,28 @@
+@startuml
+hide circle
+skinparam classAttributeIconSize 0
+skinparam nodesep 65
+skinparam ranksep 80
+package "Order management" {
+  abstract class PurchaseOrder {
+    + orderNumber : String
+    + calculateTotal() : Money
+  }
+  class SubscriptionOrder
+  class OrderLine {
+    + quantity : Integer
+  }
+  class ProductCatalog
+  class CatalogEntry
+  SubscriptionOrder --|> PurchaseOrder
+  PurchaseOrder "1" *-- "1..*" OrderLine
+  ProductCatalog "1" o-- "0..*" CatalogEntry
+  OrderLine --> CatalogEntry : references
+}
+package "Payments" {
+  interface PaymentGateway
+  class CardPaymentGateway
+  CardPaymentGateway ..|> PaymentGateway
+}
+PurchaseOrder ..> PaymentGateway : authorizes payment
+@enduml

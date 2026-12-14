@@ -1,0 +1,21 @@
+@startuml
+left to right direction
+skinparam ranksep 90
+skinparam nodesep 55
+actor "Registered customer" as Customer
+actor "Support specialist" as Support
+rectangle "Customer portal" {
+  rectangle "Order history" {
+    usecase "View order details" as View
+    usecase "Download invoice" as Download
+  }
+  usecase "Verify account ownership" as Verify
+  usecase "Request a replacement" as Replace
+}
+Customer -- View
+Customer -- Download
+Support -- Replace
+View ..> Verify : <<include>>
+Download ..> Verify : <<include>>
+Replace ..> View : <<extend>>
+@enduml
