@@ -66,7 +66,7 @@ mkdirSync(out, { recursive: true });
 try {
   assert.equal(browser.version(), accepted.chrome);
   const page = await browser.newPage({ offline: true });
-  for (const { id, family, path } of cases) {
+  for (const { id, family } of cases) {
     try {
       const svg = readFileSync(dir + "/" + id + ".svg", "utf8");
       const scene = await renderer.prepareScene({ svg });

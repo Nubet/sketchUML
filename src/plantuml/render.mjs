@@ -1,13 +1,14 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, existsSync, writeFileSync } from "node:fs";
+import { resolve, dirname } from "node:path";
 
-const jar = ".cache/plantuml.jar";
+const jar = resolve(import.meta.dirname, "../../.cache/plantuml.jar");
 const version = "1.2026.10";
 const digest =
   "71972b58fe9208a78bbed614c806042b8404ca5f24022581d986bd9a1cc9463e";
 export async function preparePlantUml() {
-  mkdirSync(".cache", { recursive: true });
+  mkdirSync(dirname(jar), { recursive: true });
   if (!existsSync(jar)) {
     const response = await fetch(
       `https://repo.maven.apache.org/maven2/net/sourceforge/plantuml/plantuml/${version}/plantuml-${version}.jar`,

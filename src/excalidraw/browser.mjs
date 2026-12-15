@@ -1,9 +1,12 @@
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
+import { resolve } from "node:path";
+
+const root = resolve(import.meta.dirname, "../..");
 
 export async function openRenderer() {
   const bundle = await build({
-    entryPoints: ["src/excalidraw/export.js"],
+    entryPoints: [resolve(import.meta.dirname, "export.js")],
     bundle: true,
     write: false,
     format: "iife",
@@ -25,7 +28,10 @@ export async function openRenderer() {
         });
       if (/^\/fonts\/[\w-]+\/[\w.-]+\.woff2$/.test(pathname))
         return route.fulfill({
-          path: "node_modules/@excalidraw/excalidraw/dist/prod" + pathname,
+          path: resolve(
+            root,
+            "node_modules/@excalidraw/excalidraw/dist/prod" + pathname,
+          ),
         });
       return route.abort();
     });

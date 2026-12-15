@@ -9,4 +9,4 @@ export type RenderInput = Settings & { source: string };
 export type Result = { reused: boolean; svg: string; png: string; ms: number };
 export type Failure = { error: string; line?: number };
 export type Example = { name: string; source: string };
-export const maxBytes = 32768;
+export { maxBytes } from "../../src/plantuml/source";

@@ -102,7 +102,7 @@ export async function render(input) {
   // Bound labels use random mask IDs even when stroke seeds are fixed.
   const masks = new Map();
   const xml = new XMLSerializer().serializeToString(vector);
-  const stable = xml.replace(/mask-[\w-]+(?=["\)])/g, (id) => {
+  const stable = xml.replace(/mask-[\w-]+(?=[")])/g, (id) => {
     if (!masks.has(id)) masks.set(id, "mask-" + masks.size);
     return masks.get(id);
   });

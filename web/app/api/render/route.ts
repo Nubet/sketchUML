@@ -1,6 +1,6 @@
 import { isStyle } from "../../../../src/styles";
 import { render } from "../../../server/render";
-import { maxBytes } from "../../../lib/contract";
+import { maxBytes, sourceError } from "../../../../src/plantuml/source";
 
 export async function POST(request: Request) {
   const fail = (error: string, status = 400) =>
@@ -39,25 +39,14 @@ export async function POST(request: Request) {
     const { source, scale, transparent, style, presetId } = JSON.parse(
       Buffer.concat(chunks).toString(),
     );
-    if (typeof source !== "string" || Buffer.byteLength(source) > maxBytes)
-      return fail("Source must be at most 32 KiB", 413);
+    const issue = sourceError(source);
+    if (issue) return fail(issue.message, issue.tooLarge ? 413 : 400);
     if (
       ![1, 2, 3].includes(scale) ||
       typeof transparent !== "boolean" ||
       !isStyle(style)
     )
       return fail("Invalid settings");
-    if (
-      !/^\s*@startuml\b[\s\S]*@enduml\s*$/i.test(source) ||
-      (source.match(/@(?:start|end)\w+/gi) ?? []).length !== 2
-    )
-      return fail("Enter one diagram between @startuml and @enduml.");
-    if (
-      /^\s*!|%\w+\s*\(|<img[: ]|<image[: ]|(?:https?|file|ftp):|^\s*skinparam\s+(?:path|dotExecutable)/im.test(
-        source,
-      )
-    )
-      return fail("External resources and preprocessing are disabled.");
     const result = await render(
       { source, scale, transparent, style, presetId },
       request.signal,

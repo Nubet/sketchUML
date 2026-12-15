@@ -1,0 +1,42 @@
+import { preparePlantUml, plantUml } from "./plantuml/render.mjs";
+import { sourceError } from "./plantuml/source.ts";
+import { renderConfig } from "./styles.ts";
+
+export async function layoutDiagram(source) {
+  const issue = sourceError(source);
+  if (issue) throw Error(issue.message);
+  await preparePlantUml();
+  let svg;
+  try {
+    svg = plantUml(source, "svg").toString("utf8");
+  } catch (error) {
+    const line = Number(
+      /Error line (\d+)/i.exec(error.stderr?.toString())?.[1],
+    );
+    if (!line) throw error;
+    throw Object.assign(Error(`PlantUML syntax error. Check line ${line}.`), {
+      line,
+    });
+  }
+  if (
+    svg.length > 1000000 ||
+    (svg.match(/<(?:text|rect|path|polygon|line|ellipse)\b/g) ?? []).length >
+      1500
+  )
+    throw Error("Layout exceeds limits. Split the diagram.");
+  return svg;
+}
+
+export async function exportDiagram(
+  renderer,
+  svg,
+  { style, scale, transparent },
+) {
+  const preset = renderConfig(style, scale, transparent);
+  const result = await renderer.render({ svg, preset, maxPixels: 16000000 });
+  if (Buffer.byteLength(result.svg) + result.png.length > 12000000)
+    throw Error(
+      "Export exceeds limits. Reduce the scale or split the diagram.",
+    );
+  return result;
+}
