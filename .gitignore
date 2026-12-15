@@ -1,8 +1,8 @@
 *.md
+!/README.md
 *.iml
 .idea/
 inspo-code/
 node_modules/
 .cache/
 notes/
-

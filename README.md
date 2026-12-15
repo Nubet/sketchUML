@@ -1,0 +1,44 @@
+# SketchUML
+
+Render a PlantUML file as a hand-drawn PNG or standalone SVG. The CLI uses
+headless Google Chrome for Excalidraw export. It needs no web server or `web/` install.
+
+## First render
+
+Install Node.js (tested on 22.22.2), Java (tested on OpenJDK 25), Google Chrome
+and Graphviz (`dot` for graph layouts). From the root of this checkout:
+
+```sh
+npm ci
+npm run render:diagram -- examples/sequence/source.puml --output .cache/sequence.png
+```
+
+The first render downloads PlantUML from Maven Central into `.cache/plantuml.jar`.
+The renderer verifies its SHA-256 digest. For offline use, install dependencies
+and run the first render before disconnecting.
+
+## Render from any project
+
+Set `SKETCHUML_HOME` to the absolute path of this checkout. From your project:
+
+```sh
+node "$SKETCHUML_HOME/scripts/render-diagram.mjs" --list-presets
+node "$SKETCHUML_HOME/scripts/render-diagram.mjs" docs/orders.puml \
+  --output docs/orders.svg --preset architect-dark --transparent
+```
+
+Paths are relative to the calling directory. The CLI creates missing output
+directories, replaces the specified output and prints its absolute path on
+success. On failure it writes to stderr and exits nonzero. Use `--help` for flags.
+
+- `--preset`: `architect-light`, `artist-light` (default), `cartoonist-light`,
+  `architect-dark`, `artist-dark`, `cartoonist-dark`.
+- `--scale`: PNG scale 1, 2 (default) or 3. `--transparent` omits the canvas background.
+- Use one UTF-8 `@startuml` / `@enduml` diagram per `.puml` file, up to 32 KiB.
+  Inline definitions; preprocessing and external resources are disabled.
+- For syntax errors, check the reported line and the preceding statement.
+  For oversized exports, reduce scale or split the diagram. For launch errors,
+  check `java -version`, `dot -V` and the Google Chrome installation.
+
+`npm run render` regenerates repository examples. Use `npm run render:diagram`
+for individual files. Run `npm test` and `npm run typecheck` to verify changes.
