@@ -43,6 +43,23 @@ success. On failure it writes to stderr and exits nonzero. Use `--help` for flag
 `npm run render` regenerates repository examples. Use `npm run render:diagram`
 for individual files. Run `npm test` and `npm run typecheck` to verify changes.
 
+## JSON output
+
+```sh
+node scripts/render-diagram.mjs examples/class/source.puml --output .cache/class.png --json
+```
+
+Parse stdout as one JSON object. With npm, use `npm run --silent render:diagram --`
+before the arguments to suppress npm's script banner.
+
+- Exit 0: `success: true`, `source` and `output` as supplied, `preset`, `width`,
+  `height`, `durationMs` and `warnings` (currently empty). PNG dimensions are
+  pixels after scaling; SVG dimensions are unscaled and may be fractional.
+  `--list-presets` and `--help` return `presets` and `help` respectively instead.
+- Exit 1: `success: false` and an `error` with `code`, `message` and, when
+  available, a one-based `line`. Branch on `INVALID_ARGUMENTS`, `INPUT_ERROR`,
+  `INVALID_SOURCE`, `PLANTUML_SYNTAX_ERROR`, `RENDER_ERROR` or `OUTPUT_ERROR`.
+
 ## Claude Code
 
 In this checkout, try `/sketchuml Draw the CLI render sequence in architect-dark`.

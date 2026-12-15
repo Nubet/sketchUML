@@ -19,13 +19,14 @@ description: Create or update UML diagrams from code, requirements or PlantUML f
    ```sh
    node "$SKETCHUML_HOME/scripts/render-diagram.mjs" --list-presets
    node "$SKETCHUML_HOME/scripts/render-diagram.mjs" docs/diagrams/orders.puml \
-     --output docs/diagrams/orders.png --preset artist-light
+     --output docs/diagrams/orders.png --preset artist-light --json
    ```
 
    Default to PNG at scale 2. Use `.svg` for vector output, `--transparent` for
    no canvas background, and `--scale 1` or `--scale 3` for smaller or larger PNGs.
 
-5. Check the exit status. Fix syntax at the reported line, or split oversized
+5. Parse stdout as JSON. Check `success` and the exit status. Use `error.code`
+   and `error.line` to fix PlantUML syntax errors, or split oversized
    diagrams and retry. A previous export may still exist after failure.
    Inspect the image if possible for clipping, overlapping text and arrow direction.
 6. Report the source and successful exports, preset, assumptions and checks performed.

@@ -39,6 +39,49 @@ test("render from another project and scale the raster export", (t) => {
   assert.ok(Math.abs(png.readUInt32BE(16) - width * 3) <= 3);
 });
 
+test("JSON reports dimensions of the actual export", (t) => {
+  const { cwd, run } = workspace(t);
+  writeFileSync(join(cwd, input), "@startuml\nAlice -> Bob: Hello\n@enduml");
+  for (const output of ["diagram.png", "diagram.svg"]) {
+    const result = run(input, "--output", output, "--scale", "3", "--json");
+    assert.equal(result.status, 0, result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.success, true);
+    assert.equal(report.source, input);
+    assert.equal(report.output, output);
+    assert.equal(report.preset, "artist-light");
+    assert.ok(report.durationMs >= 0);
+    assert.deepEqual(report.warnings, []);
+    const bytes = readFileSync(join(cwd, output));
+    if (output.endsWith(".png")) {
+      assert.equal(report.width, bytes.readUInt32BE(16));
+      assert.equal(report.height, bytes.readUInt32BE(20));
+    } else {
+      assert.equal(report.width, Number(/width="([\d.]+)"/.exec(bytes)[1]));
+      assert.equal(report.height, Number(/height="([\d.]+)"/.exec(bytes)[1]));
+    }
+  }
+});
+
+test("JSON distinguishes argument, file, validation and syntax errors", (t) => {
+  const { cwd, run } = workspace(t);
+  function fails(code, ...args) {
+    const result = run(input, "--output", "test.png", ...args, "--json");
+    assert.equal(result.status, 1);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.success, false);
+    assert.equal(report.error.code, code);
+    assert.ok(report.error.message);
+    return report.error;
+  }
+  fails("INVALID_ARGUMENTS", "--unknown");
+  fails("INPUT_ERROR");
+  writeFileSync(join(cwd, input), "@startuml\n!include other.puml\n@enduml");
+  fails("INVALID_SOURCE");
+  writeFileSync(join(cwd, input), "@startuml\nA -> B\nbad syntax\n@enduml");
+  assert.equal(fails("PLANTUML_SYNTAX_ERROR").line, 3);
+});
+
 test("report input errors without replacing an earlier export", (t) => {
   const { cwd, run } = workspace(t);
   const output = "previous.png";

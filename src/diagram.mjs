@@ -4,7 +4,8 @@ import { renderConfig } from "./styles.ts";
 
 export async function layoutDiagram(source) {
   const issue = sourceError(source);
-  if (issue) throw Error(issue.message);
+  if (issue)
+    throw Object.assign(Error(issue.message), { code: "INVALID_SOURCE" });
   await preparePlantUml();
   let svg;
   try {
@@ -15,6 +16,7 @@ export async function layoutDiagram(source) {
     );
     if (!line) throw error;
     throw Object.assign(Error(`PlantUML syntax error. Check line ${line}.`), {
+      code: "PLANTUML_SYNTAX_ERROR",
       line,
     });
   }

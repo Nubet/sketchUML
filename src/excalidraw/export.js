@@ -106,5 +106,12 @@ export async function render(input) {
     if (!masks.has(id)) masks.set(id, "mask-" + masks.size);
     return masks.get(id);
   });
-  return { svg: stable, png };
+  return {
+    svg: stable,
+    png,
+    svgSize: {
+      width: Number(vector.getAttribute("width")),
+      height: Number(vector.getAttribute("height")),
+    },
+  };
 }
