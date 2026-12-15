@@ -3,7 +3,7 @@
   "chrome": "158.0.8127.108",
   "node": "v24.16.0",
   "platform": "win32",
-  "lock": "2b9ccd67dd372f639f2826b714bd9f4c07db65b531d84a508a62e41108cc478c",
+  "lock": "0ae16d2d385c91483a98edf6b706e5046e4eff04732da6661d3fcb0369973b43",
   "preset": {
     "layout": {
       "scale": 1.75,

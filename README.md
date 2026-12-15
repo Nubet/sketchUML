@@ -42,3 +42,9 @@ success. On failure it writes to stderr and exits nonzero. Use `--help` for flag
 
 `npm run render` regenerates repository examples. Use `npm run render:diagram`
 for individual files. Run `npm test` and `npm run typecheck` to verify changes.
+
+## Code quality
+
+Run `npm run lint` (Oxlint) and `npm run format:check` (Prettier) before committing.
+Use `npm run lint:fix` for automatic lint fixes and `npm run format` to format
+JavaScript and TypeScript across the renderer, tools, tests and web app.
