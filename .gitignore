@@ -1,5 +1,7 @@
 *.md
 !/README.md
+!/AGENTS.md
+!/.claude/skills/sketchuml/**/*.md
 *.iml
 .idea/
 inspo-code/

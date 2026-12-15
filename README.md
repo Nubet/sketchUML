@@ -43,6 +43,13 @@ success. On failure it writes to stderr and exits nonzero. Use `--help` for flag
 `npm run render` regenerates repository examples. Use `npm run render:diagram`
 for individual files. Run `npm test` and `npm run typecheck` to verify changes.
 
+## Claude Code
+
+In this checkout, try `/sketchuml Draw the CLI render sequence in architect-dark`.
+To use it across projects, copy `.claude/skills/sketchuml/` including its references
+to `~/.claude/skills/sketchuml/` and export `SKETCHUML_HOME` with this checkout's
+absolute path before launching Claude Code. Other agents can follow [AGENTS.md](AGENTS.md).
+
 ## Code quality
 
 Run `npm run lint` (Oxlint) and `npm run format:check` (Prettier) before committing.
