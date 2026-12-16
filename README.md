@@ -43,6 +43,44 @@ success. On failure it writes to stderr and exits nonzero. Use `--help` for flag
 `npm run render` regenerates repository examples. Use `npm run render:diagram`
 for individual files. Run `npm test` and `npm run typecheck` to verify changes.
 
+## Semantic styling
+
+The CLI and editor enable role colors and text hierarchy by default. Choose a
+drawing preset independently. In Advanced Settings, edit the fill and outline
+for each role, or choose a uniform palette to turn off role colors.
+
+```sh
+npm run render:diagram -- tests/hashtune/components.puml --output .cache/components.png
+npm run render:diagram -- tests/hashtune/job-states.puml --output .cache/states.svg --spacing wide --padding 24
+```
+
+| Role | Fill | Outline | Other uses |
+| --- | --- | --- | --- |
+| client | #d0ebff | #1971c2 | Interfaces, actors and infrastructure nodes |
+| service | #e5dbff | #6741d9 | Processing states and application logic |
+| storage | #d3f9d8 | #2b8a3e | Entities, completed states and catalog operations |
+| external | #fff3bf | #e67700 | Abstract classes, waiting states and administration |
+| boundary | #f1f3f5 | #868e96 | System frames and sequence fragments |
+| error | #ffe3e3 | #c92a2a | Failure states and rejected messages |
+
+Roles are inferred from the diagram type, declaration and English label.
+Unrecognized components default to service. Use `--palette colors.json` with
+a partial mapping such as `{"client":["#dbeafe","#1d4ed8"]}` to replace color
+pairs. Values are six-digit hex colors in fill, outline order. Dark mode
+transforms the light palette during export.
+
+- `--uniform` disables role colors. `--classic` restores the original preset and layout.
+- `--flat-text` restores the original font sizing. Hierarchy uses 125% for group
+  headings, 100% for names, 90% for members and 85% for arrow labels with a 14 px floor.
+- `--spacing compact|normal|wide` adjusts PlantUML layout hints. `--padding 0` through
+  `--padding 128` sets the outer margin before PNG scaling.
+- `--routing auto` preserves PlantUML endpoints and simplifies gentle bends in
+  clear corridors. `--routing polyline` requests segmented graph edges. Sequence
+  diagrams retain their message order and lifelines. Dense graphs can still have crossings.
+
+The nine original HashTune inputs are in `tests/hashtune/`. Use the same command
+with `--classic` and a second output path for a side-by-side review.
+
 ## JSON output
 
 ```sh
