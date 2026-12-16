@@ -129,6 +129,20 @@ export default async function Docs({
             <Markdown
               remarkPlugins={[remarkGfm]}
               components={{
+                h3: ({ children }) => {
+                  const id = String(children)
+                    .replace(/^--/, "")
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, "-");
+                  return (
+                    <h3 id={id}>
+                      {children}{" "}
+                      <a href={"#" + id} aria-label={"Link to " + children}>
+                        #
+                      </a>
+                    </h3>
+                  );
+                },
                 h2: ({ children }) => (
                   <h2
                     id={String(children)

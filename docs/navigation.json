@@ -160,9 +160,33 @@
       "group": "Command line"
     },
     {
+      "slug": "responses",
+      "file": "responses.md",
+      "title": "JSON results and errors",
+      "group": "Command line"
+    },
+    {
       "slug": "agents",
       "title": "Agent integration",
       "file": "agents.md",
+      "group": "AI agents"
+    },
+    {
+      "slug": "automation",
+      "file": "automation.md",
+      "title": "Node and Python clients",
+      "group": "AI agents"
+    },
+    {
+      "slug": "code-to-diagram",
+      "file": "code-to-diagram.md",
+      "title": "From source code to UML",
+      "group": "AI agents"
+    },
+    {
+      "slug": "agent-setup",
+      "file": "agent-setup.md",
+      "title": "Agent instructions and CI",
       "group": "AI agents"
     },
     {

@@ -1,6 +1,6 @@
 ---
 title: "CLI reference"
-description: "CLI reference for the SketchUML renderer and editor."
+description: "Start with a file, an output path and the smallest set of style flags you need. Run from the checkout or call the script by absolute path."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,242 +8,308 @@ status: published
 
 # CLI reference
 
-Run from the root with npm run render:diagram --, or invoke node scripts/render-diagram.mjs directly. Flags are case-sensitive; unknown arguments fail. Each option below is accepted by the current parser. Boolean flags take no value.
+Start with a file, an output path and the smallest set of style flags you need. Run from the checkout or call the script by absolute path.
 
-## Complete option reference
-
-```text
-Usage: node scripts/render-diagram.mjs input.puml --output file.png [options]
-  --output PATH    Write a .png, .svg or .excalidraw file
-  --source TEXT    Render inline PlantUML instead of a file (use - for stdin)
-  --preset ID      Drawing style (default: artist-light)
-  --visual NAME    classic, soft, outline, hatch, crosshatch, zigzag, mixed, bold
-  --scheme NAME    classic, pastel, ocean, forest, sunset, earth, monochrome
-  --classic        Use the original monochrome layout
-  --uniform        Disable role colors
-  --flat-text      Disable typographic hierarchy
-  --palette FILE   JSON role colors as [fill, stroke] pairs
-  --spacing MODE   compact, normal or wide
-  --routing MODE   auto or polyline
-  --padding PX     Outer margin from 0 to 128
-  --scale 1|2|3    PNG scale (default: 2)
-  --paper-ink      Dark role fills with readable ink on transparent white-page exports
-  --transparent    Omit the canvas background
-  --json           Print a single JSON result or error to stdout
-  --list-presets   Print available preset IDs
-  --config FILE    Load {preset, style, scale, transparent} JSON
-  --print-config   Resolve settings without rendering (no source/output needed)
-  --save-config FILE  Save resolved settings after a successful render
-  --list-options   Discover all supported values (use --json for agents)
-  --theme NAME     light or dark
-  --drawing NAME   Architect, Artist or Cartoonist
-  --font NAME      Excalifont, Nunito, "Lilita One", "Comic Shanns"
-  --font-size N    Supported size from --list-options
-  --fill NAME      solid, hachure, cross-hatch or zigzag
-  --stroke-width N  Supported width from --list-options
-  --stroke-style NAME  solid, dashed or dotted
-  --edges NAME     sharp or round
-  --stroke-color COLOR / --background-color COLOR / --canvas-color COLOR
-                   Excalidraw palette colors from --list-options
-  --opacity N      Integer 0..100
-  --color-mode MODE  roles or uniform
-  --hierarchy MODE  on or off
-  --background MODE  opaque or transparent (also overrides config)
-  --role-fill ROLE=FILL / --role-edges ROLE=EDGES  Repeat per role
-  --help           Show this help
-
-Precedence: preset defaults < config style < visual < explicit style flags.
-Scheme uses the final theme; role overrides apply last. Paths use current directory.
-Example: --preset artist-light --visual mixed --scheme ocean --font Nunito
-         --role-fill storage=cross-hatch --role-edges service=round
-Config style accepts every DiagramStyle field, including both role palettes.
+```sh
+node scripts/render-diagram.mjs docs/orders.puml --output orders.svg --visual crosshatch --scheme classic --font "Comic Shanns"
 ```
 
-## Exact supported values
+Append the fragments below to a render command. Replace existing arguments instead of repeating them, except for role overrides. Boolean switches take no value. Discovery and print-config work without a diagram. Defaults assume Artist Light without a configuration file.
 
-The following catalog is captured from the same resolver used by the CLI. Use --list-options --json to discover values in automation.
+[Input and output](#input-and-output) · [Drawing and color](#drawing-and-color) · [Type and lines](#type-and-lines) · [Layout](#layout) · [Configuration and discovery](#configuration-and-discovery) · [Compatibility switches](#compatibility-switches)
 
-```json
-{
-  "presets": [
-    "architect-light",
-    "artist-light",
-    "cartoonist-light",
-    "architect-dark",
-    "artist-dark",
-    "cartoonist-dark"
-  ],
-  "visual": [
-    "classic",
-    "soft",
-    "outline",
-    "hatch",
-    "crosshatch",
-    "zigzag",
-    "mixed",
-    "bold"
-  ],
-  "scheme": [
-    "classic",
-    "pastel",
-    "ocean",
-    "forest",
-    "sunset",
-    "earth",
-    "monochrome"
-  ],
-  "theme": [
-    "light",
-    "dark"
-  ],
-  "drawing": [
-    "Architect",
-    "Artist",
-    "Cartoonist"
-  ],
-  "font": [
-    "Excalifont",
-    "Nunito",
-    "Lilita One",
-    "Comic Shanns"
-  ],
-  "font-size": [
-    16,
-    20,
-    28,
-    36
-  ],
-  "fill": [
-    "solid",
-    "hachure",
-    "cross-hatch",
-    "zigzag"
-  ],
-  "stroke-width": [
-    1,
-    2,
-    4,
-    8
-  ],
-  "stroke-style": [
-    "solid",
-    "dashed",
-    "dotted"
-  ],
-  "edges": [
-    "sharp",
-    "round"
-  ],
-  "colors": [
-    "transparent",
-    "#1e1e1e",
-    "#ffffff",
-    "#f8f9fa",
-    "#e9ecef",
-    "#ced4da",
-    "#868e96",
-    "#343a40",
-    "#fff5f5",
-    "#ffc9c9",
-    "#ff8787",
-    "#fa5252",
-    "#e03131",
-    "#fff0f6",
-    "#fcc2d7",
-    "#f783ac",
-    "#e64980",
-    "#c2255c",
-    "#f8f0fc",
-    "#eebefa",
-    "#da77f2",
-    "#be4bdb",
-    "#9c36b5",
-    "#f3f0ff",
-    "#d0bfff",
-    "#9775fa",
-    "#7950f2",
-    "#6741d9",
-    "#e7f5ff",
-    "#a5d8ff",
-    "#4dabf7",
-    "#228be6",
-    "#1971c2",
-    "#e3fafc",
-    "#99e9f2",
-    "#3bc9db",
-    "#15aabf",
-    "#0c8599",
-    "#e6fcf5",
-    "#96f2d7",
-    "#38d9a9",
-    "#12b886",
-    "#099268",
-    "#ebfbee",
-    "#b2f2bb",
-    "#69db7c",
-    "#40c057",
-    "#2f9e44",
-    "#fff9db",
-    "#ffec99",
-    "#ffd43b",
-    "#fab005",
-    "#f08c00",
-    "#fff4e6",
-    "#ffd8a8",
-    "#ffa94d",
-    "#fd7e14",
-    "#e8590c",
-    "#f8f1ee",
-    "#eaddd7",
-    "#d2bab0",
-    "#a18072",
-    "#846358"
-  ],
-  "roles": [
-    "client",
-    "service",
-    "storage",
-    "external",
-    "boundary",
-    "error"
-  ],
-  "color-mode": [
-    "roles",
-    "uniform"
-  ],
-  "hierarchy": [
-    "on",
-    "off"
-  ],
-  "background": [
-    "opaque",
-    "transparent"
-  ],
-  "spacing": [
-    "compact",
-    "normal",
-    "wide"
-  ],
-  "routing": [
-    "auto",
-    "polyline"
-  ],
-  "padding": {
-    "min": 0,
-    "max": 128
-  },
-  "opacity": {
-    "min": 0,
-    "max": 100
-  },
-  "scale": [
-    1,
-    2,
-    3
-  ]
-}
+## Input and output
+
+### --output
+
+Required for rendering. The extension selects .png, .svg or .excalidraw. Missing directories are created. Existing files are replaced.
+
+`--output orders.svg`
+
+### --source
+
+Inline source instead of a positional path. Supply real newlines as one argument. Use positional - for stdin. See the Node example below.
+
+`--source "@startuml..."`
+
+### --scale
+
+Default 2. PNG only. Doubling scale quadruples the pixel area.
+
+Allowed values: `1`, `2`, `3`.
+
+`--scale 3`
+
+### --transparent
+
+Off by default. Omits the canvas while preserving shape backgrounds.
+
+`--transparent`
+
+### --background
+
+Default opaque. Overrides both config transparency and the transparent switch.
+
+Allowed values: `opaque`, `transparent`.
+
+`--background opaque`
+
+### --paper-ink
+
+Off by default. Requires a dark theme, role colors and transparent output. For white pages use --preset artist-dark --transparent --paper-ink.
+
+`--paper-ink`
+
+## Drawing and color
+
+### --preset
+
+Default artist-light. Seeds drawing and theme before configuration fields are merged.
+
+Allowed values: `architect-light`, `artist-light`, `cartoonist-light`, `architect-dark`, `artist-dark`, `cartoonist-dark`.
+
+`--preset artist-light`
+
+### --drawing
+
+Default Artist. Overrides roughness without switching theme.
+
+Allowed values: `Architect`, `Artist`, `Cartoonist`.
+
+`--drawing Architect`
+
+### --theme
+
+Default light. Determines which role map the scheme and palette update.
+
+Allowed values: `light`, `dark`.
+
+`--theme dark`
+
+### --visual
+
+Unset by default. Sets base texture and corners and resets earlier role shape maps.
+
+Allowed values: `classic`, `soft`, `outline`, `hatch`, `crosshatch`, `zigzag`, `mixed`, `bold`.
+
+`--visual crosshatch`
+
+### --scheme
+
+Default role colors are Classic. Requires roles. Replaces the active theme's map before custom pairs merge.
+
+Allowed values: `classic`, `pastel`, `ocean`, `forest`, `sunset`, `earth`, `monochrome`.
+
+`--scheme classic`
+
+### --color-mode
+
+Default roles. Use uniform for a shared ink and surface across entities.
+
+Allowed values: `roles`, `uniform`.
+
+`--color-mode uniform`
+
+### --palette
+
+Optional JSON file. Supply any subset of client, service, storage, external, boundary and error as fill and stroke pairs.
+
+`--palette docs/palette.json`
+
+### --role-fill
+
+Optional ROLE=FILL. Repeat for different roles. Last assignment to one role wins. Uses the values of --fill.
+
+`--role-fill storage=cross-hatch`
+
+### --role-edges
+
+Optional ROLE=EDGES. Repeat for different roles. Only eligible shapes change. Uses the values of --edges.
+
+`--role-edges service=round`
+
+### --fill
+
+Default solid. Overrides the visual base. Role overrides and mixed textures can still take priority.
+
+Allowed values: `solid`, `hachure`, `cross-hatch`, `zigzag`.
+
+`--fill hachure`
+
+### --edges
+
+Default sharp. Sets the base corner preference without changing arbitrary paths.
+
+Allowed values: `sharp`, `round`.
+
+`--edges round`
+
+### --stroke-color
+
+Default #1e1e1e. Global ink from the color catalog. Role strokes can override it. Quote hex values in shells.
+
+`--stroke-color "#1971c2"`
+
+### --background-color
+
+Default #ffffff. Global shape fill in uniform mode. Accepts transparent or catalog hex colors.
+
+`--background-color "#e7f5ff"`
+
+### --canvas-color
+
+Default #ffffff. Opaque page color from the catalog. Use --transparent to omit the canvas.
+
+`--canvas-color "#f8f9fa"`
+
+### --opacity
+
+Default 100. Integer percentage from 0 to 100. Frame opacity can be reduced further.
+
+`--opacity 80`
+
+## Type and lines
+
+### --font
+
+Default Excalifont. Quote multiword family names.
+
+Allowed values: `Excalifont`, `Nunito`, `Lilita One`, `Comic Shanns`.
+
+`--font "Comic Shanns"`
+
+### --font-size
+
+Default 20. Base size before typographic hierarchy.
+
+Allowed values: `16`, `20`, `28`, `36`.
+
+`--font-size 16`
+
+### --hierarchy
+
+Default on. Adjusts relative size of titles, members and labels.
+
+Allowed values: `on`, `off`.
+
+`--hierarchy off`
+
+### --stroke-width
+
+Default 2. Detail strokes may be thinner.
+
+Allowed values: `1`, `2`, `4`, `8`.
+
+`--stroke-width 1`
+
+### --stroke-style
+
+Default solid. Check dashed UML relations after changing line appearance.
+
+Allowed values: `solid`, `dashed`, `dotted`.
+
+`--stroke-style dotted`
+
+## Layout
+
+### --spacing
+
+Default normal. Changes internal layout distances. Use padding for the outer margin.
+
+Allowed values: `compact`, `normal`, `wide`.
+
+`--spacing wide`
+
+### --routing
+
+Default auto. Requests a different edge route where supported by the layout engine.
+
+Allowed values: `auto`, `polyline`.
+
+`--routing polyline`
+
+### --padding
+
+Default 18. Integer margin from 0 to 128 before PNG scaling.
+
+`--padding 24`
+
+## Configuration and discovery
+
+### --config
+
+Optional settings file. Relative paths start at the calling directory. Create it with --save-config.
+
+`--config orders.json`
+
+### --save-config
+
+Off by default. Writes resolved settings after the diagram file. Keep the two paths distinct.
+
+`--save-config orders.json`
+
+### --print-config
+
+Resolve without input or output. Plain stdout can be saved as JSON. With --json use the config property.
+
+`--print-config`
+
+### --list-options
+
+Print supported values including the global color catalog. With --json read options.
+
+`--list-options`
+
+### --list-presets
+
+Print the six IDs, one per line. With --json read presets.
+
+`--list-presets`
+
+### --json
+
+Off by default. Emit a single result object on stdout, even for handled failures. Check exit status too.
+
+`--json`
+
+### --help
+
+Print usage without rendering. Takes priority over discovery commands.
+
+`--help`
+
+## Compatibility switches
+
+### --classic
+
+Off by default. Skips presentation defaults. Unlike --visual classic it does not select a texture. Unlike --scheme classic it does not install role colors.
+
+`--classic`
+
+### --uniform
+
+Off by default. Forces semantic coloring off even if --color-mode roles is present.
+
+`--uniform`
+
+### --flat-text
+
+Off by default. Forces hierarchy off even when --hierarchy on is present.
+
+`--flat-text`
+
+## Inline source in Node
+
+```js
+import { execFileSync } from "node:child_process"
+const source = "@startuml\nA -> B: Hello\n@enduml"
+execFileSync(process.execPath, ["scripts/render-diagram.mjs", "--source", source, "--output", "hello.svg"])
 ```
 
-Use one positional .puml path or - for stdin. --source accepts text instead and cannot be combined with a positional input. Rendering requires --output; help, discovery and print-config do not. File extension selects export format. --palette is a partial role map, not a full settings file; --config loads settings.
+## Inspect the color catalog
 
-Human success goes to stdout and errors to stderr. --json emits one success/error object to stdout; process exit status remains authoritative. See [agent integration](agents.md) for response fields and [configuration](configuration.md) for precedence.
+```sh
+node scripts/render-diagram.mjs --list-options --json
+```
+
+Read `options.colors`. Transparent is accepted only for shape background among the three color fields. Use [custom role pairs](palettes.md) for arbitrary six-digit hex colors. See [configuration](configuration.md) for precedence and [JSON results](responses.md) for failure handling.

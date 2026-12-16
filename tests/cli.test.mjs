@@ -188,3 +188,27 @@ test("agents discover settings and replay a fully customized export", (t) => {
   );
   assert.ok(scene("custom.excalidraw").some((e) => e.strokeStyle === "dashed"));
 });
+
+test("partial config uses visual defaults while explicit shape fields survive", (t) => {
+  const { cwd, run } = workspace(t);
+  function resolve(style) {
+    writeFileSync(join(cwd, "style.json"), JSON.stringify({ style }));
+    const result = run("--config", "style.json", "--print-config");
+    assert.equal(result.status, 0, result.stderr);
+    return JSON.parse(result.stdout).style;
+  }
+  const visual = "crosshatch";
+  assert.deepEqual(
+    resolve({ visual }),
+    JSON.parse(run("--visual", visual, "--print-config").stdout).style,
+  );
+  const overrides = {
+    fillStyle: "solid",
+    edges: "sharp",
+    roleFills: { storage: "zigzag" },
+  };
+  assert.deepEqual(resolve({ visual, ...overrides }), {
+    ...resolve({ visual }),
+    ...overrides,
+  });
+});

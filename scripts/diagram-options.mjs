@@ -113,6 +113,9 @@ export function resolveOptions(values) {
       ],
       "style",
     );
+    const { visual } = config.style;
+    if (typeof visual === "string" && Object.hasOwn(looks, visual))
+      Object.assign(style, visualStyle(visual));
     Object.assign(style, config.style);
     if (!isStyle(style))
       throw Error("Invalid config style. See --list-options.");
