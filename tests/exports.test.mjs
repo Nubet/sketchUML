@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
-import { openRenderer } from "../src/excalidraw/browser.mjs";
+import { openRenderer } from "../tests/helpers/browser.mjs";
 
 const cases = {
   fulfillment: [

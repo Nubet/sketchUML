@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { paletteKey } from "../src/semantic.ts";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, resolve } from "node:path";
@@ -13,6 +14,7 @@ import {
 
 const help = `Usage: node scripts/render-diagram.mjs input.puml --output file.png [options]
   --output PATH    Write a .png or .svg file
+  --source TEXT    Render inline PlantUML instead of a file (use - for stdin)
   --preset ID      Drawing style (default: ${defaultPreset.id})
   --classic        Use the original monochrome layout
   --uniform        Disable role colors
@@ -51,6 +53,7 @@ function parseCommand() {
       routing: { type: "string" },
       padding: { type: "string" },
       output: { type: "string" },
+      source: { type: "string" },
       preset: { type: "string", default: defaultPreset.id },
       scale: { type: "string", default: "2" },
       transparent: { type: "boolean", default: false },
@@ -62,7 +65,12 @@ function parseCommand() {
   if (values.help || values["list-presets"]) return values;
 
   const [input] = positionals;
-  if (positionals.length !== 1 || extname(input).toLowerCase() !== ".puml")
+  if (
+    values.source === undefined
+      ? positionals.length !== 1 ||
+        (input !== "-" && extname(input).toLowerCase() !== ".puml")
+      : positionals.length !== 0
+  )
     throw Error("Expected one .puml input file. See --help.");
   const format = extname(values.output ?? "").toLowerCase();
   if (format !== ".png" && format !== ".svg")
@@ -95,10 +103,11 @@ function parseCommand() {
   }
   if (!isStyle(style))
     throw Error("Invalid palette, routing, spacing or padding. See --help.");
-  return { ...values, input, format, preset, style };
+  return { ...values, input: input ?? "<inline>", format, preset, style };
 }
 
 function readSource(input) {
+  if (input === "-") return readFileSync(0, "utf8");
   const file = statSync(input);
   if (!file.isFile() || file.size > maxBytes)
     throw Error("Expected a regular file of at most 32 KiB.");
@@ -124,7 +133,7 @@ async function main() {
     }
 
     code = "INPUT_ERROR";
-    const source = readSource(command.input);
+    const source = command.source ?? readSource(command.input);
     code = "RENDER_ERROR";
     const { renderer, input, scene } = await render(source, command);
     const png = command.format === ".png";

@@ -8,14 +8,14 @@ import {
   copyFileSync,
 } from "node:fs";
 import { basename, dirname } from "node:path";
-import { preparePlantUml } from "../src/plantuml/render.mjs";
-import { openRenderer } from "../src/excalidraw/browser.mjs";
+import { preparePlantUml } from "./jvm.mjs";
+import { openRenderer } from "./browser.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { chromium } from "playwright-core";
-import { comparePixels } from "../tests/visual/pixels.mjs";
-import { excalidrawPreset, seedSequence } from "../src/config.ts";
-import { checkGeometry } from "../tests/check-geometry.mjs";
+import { comparePixels } from "../../tests/visual/pixels.mjs";
+import { excalidrawPreset, seedSequence } from "../../src/config.ts";
+import { checkGeometry } from "../../tests/check-geometry.mjs";
 
 const hash = (data) => createHash("sha256").update(data).digest("hex");
 const control = "tests/visual/control/";

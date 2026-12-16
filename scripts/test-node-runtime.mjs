@@ -12,6 +12,10 @@ import {
 import { checkGeometry } from "../tests/check-geometry.mjs";
 import { createLayoutEngine } from "../src/plantuml/layout.mjs";
 import * as engine from "@plantuml/mcp-js/engine.js";
+import { semantics } from "../tests/runtime/semantics.mjs";
+const baseline = JSON.parse(
+  readFileSync("tests/runtime/semantics.json", "utf8"),
+);
 const start = performance.now();
 const renderer = await createNodeRenderer();
 const initializationMs = performance.now() - start;
@@ -44,10 +48,15 @@ try {
     const exportMs = performance.now() - exportStart;
     const family = basename(dirname(file));
     const raw = await layout(source, input.style);
+    const id = family + "-" + basename(file, ".puml");
+    assert.deepEqual(
+      semantics(raw),
+      baseline[id],
+      id + ": JVM semantics changed",
+    );
     await checkGeometry(page, raw, scene.data.elements, svg, family);
     assert.equal(png.toString("ascii", 1, 4), "PNG");
     assert.match(svg, /data:font\/woff2;base64,/);
-    const id = family + "-" + basename(file, ".puml");
     writeFileSync(`.cache/node-runtime/${id}.svg`, svg);
     writeFileSync(`.cache/node-runtime/${id}.png`, png);
     results.push({

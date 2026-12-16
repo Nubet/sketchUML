@@ -1,7 +1,7 @@
 import { chromium } from "playwright-core";
 import { readFileSync, writeFileSync, globSync, mkdirSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
-import { openRenderer } from "../src/excalidraw/browser.mjs";
+import { openRenderer } from "../tests/helpers/browser.mjs";
 import { checkGeometry } from "../tests/check-geometry.mjs";
 import * as viz from "@viz-js/viz";
 import * as engine from "@plantuml/mcp-js/engine.js";

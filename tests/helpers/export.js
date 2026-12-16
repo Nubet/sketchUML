@@ -6,8 +6,8 @@ import {
   getCommonBounds,
 } from "@excalidraw/excalidraw";
 import { parseMermaidToExcalidraw } from "@excalidraw/mermaid-to-excalidraw";
-import { adapt } from "../geometry/svg.ts";
-import { excalidrawPreset, seedSequence } from "../config.ts";
+import { adapt } from "../../src/geometry/svg.ts";
+import { excalidrawPreset, seedSequence } from "../../src/config.ts";
 
 export async function prepareScene({
   svg,

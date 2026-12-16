@@ -17,7 +17,7 @@ const assets = globSync("web/out/renderer/**/*").filter((file) =>
 );
 const report = {
   platform: process.platform,
-  node: process.version,
+  nodeVersion: process.version,
   plantuml: "1.2026.10",
   excalidraw: "0.18.0-0d9da45",
   cases: 80,

@@ -5,39 +5,47 @@
   "dependencies": {
     "@excalidraw/common": "0.18.0-0d9da45",
     "@excalidraw/excalidraw": "0.18.0-0d9da45",
-    "@excalidraw/mermaid-to-excalidraw": "3.6.0",
     "@napi-rs/canvas": "1.2.1",
-    "@plantuml/core": "1.2026.10",
     "@plantuml/mcp-js": "0.2.4",
     "@viz-js/viz": "3.32.0",
     "esbuild": "0.28.2",
     "linkedom": "0.18.15",
     "path-data-parser": "0.1.0",
-    "playwright-core": "1.66.0",
-    "prettier": "3.10.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "scripts": {
-    "lint": "oxlint --deny-warnings src scripts tests web/app web/components web/lib web/scripts web/server",
+    "lint": "oxlint --deny-warnings src scripts tests web/app web/components web/lib web/scripts",
     "lint:fix": "npm run lint -- --fix",
-    "format": "prettier --write \"{src,scripts,tests,web/{app,components,lib,scripts,server}}/**/*.{js,mjs,ts,tsx}\"",
-    "format:check": "prettier --check \"{src,scripts,tests,web/{app,components,lib,scripts,server}}/**/*.{js,mjs,ts,tsx}\"",
-    "test:corpus": "node scripts/corpus.mjs",
-    "test:all": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:visual && npm run test:corpus",
-    "render": "node src/render.mjs",
+    "format": "prettier --write \"{src,scripts,tests,web/{app,components,lib,scripts}}/**/*.{js,mjs,ts,tsx}\"",
+    "format:check": "prettier --check \"{src,scripts,tests,web/{app,components,lib,scripts}}/**/*.{js,mjs,ts,tsx}\"",
+    "test:corpus": "node scripts/test-node-runtime.mjs",
+    "test:all": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:runtime && npm run test:visual",
+    "render": "node scripts/review-examples.mjs",
     "render:diagram": "node scripts/render-diagram.mjs",
     "probe": "java -DPLANTUML_SECURITY_PROFILE=SANDBOX -cp .cache/plantuml.jar experiments/GeometryProbe.java class sequence use-case",
     "test": "node --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit",
     "compare": "node scripts/compare.mjs",
-    "test:visual": "node scripts/compare.mjs --strict"
+    "test:visual": "node scripts/compare.mjs --strict",
+    "test:browser": "npm run build --prefix web && node scripts/test-browser-runtime.mjs",
+    "test:runtime": "npm run test:corpus && npm run test:browser"
   },
   "overrides": {
     "nanoid": "5.1.16"
   },
   "devDependencies": {
+    "@excalidraw/mermaid-to-excalidraw": "3.6.0",
+    "@plantuml/core": "1.2026.10",
     "oxlint": "1.98.0",
+    "playwright-core": "1.66.0",
+    "prettier": "3.10.3",
     "typescript": "5.9.3"
+  },
+  "bin": {
+    "sketchuml": "scripts/render-diagram.mjs"
+  },
+  "engines": {
+    "node": ">=24.16.0"
   }
 }

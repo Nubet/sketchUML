@@ -1,7 +1,7 @@
 import { globSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
-import { layoutDiagram } from "../src/diagram.mjs";
-import { openRenderer } from "../src/excalidraw/browser.mjs";
+import { layoutDiagram } from "../tests/helpers/diagram.mjs";
+import { openRenderer } from "../tests/helpers/browser.mjs";
 
 const output = ".cache/migration-baseline";
 mkdirSync(output, { recursive: true });
