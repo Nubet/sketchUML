@@ -1,0 +1,30 @@
+@startuml
+[Next.js web client] as web
+[React Native / Expo] as mobile
+[Supabase Auth] as auth
+package "Spring Boot / Java process" {
+ [REST API / Spring Security] as api
+ [Catalog and recognition services] as services
+ [Background indexing workers] as workers
+ [Audio engine] as engine
+ [SQL and S3 adapters] as adapters
+ database "RocksDB embedded index" as rocks
+ api --> services
+ services --> engine
+ services --> adapters
+ workers --> engine
+ workers --> adapters
+ engine --> rocks
+}
+database PostgreSQL as sql
+cloud "RustFS / S3" as s3
+folder "Local index volume" as volume
+web --> api : REST + JWT
+mobile --> api : REST + JWT
+web ..> auth : sign in / refresh
+mobile ..> auth : sign in / refresh
+api ..> auth : signing keys
+adapters --> sql : catalog / jobs / history
+adapters --> s3 : audio / artwork
+rocks --> volume
+@enduml

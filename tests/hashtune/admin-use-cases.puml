@@ -1,0 +1,12 @@
+@startuml
+left to right direction
+actor Administrator
+rectangle HashTune {
+ usecase "Import recordings" as import
+ usecase "Confirm metadata" as confirm
+ usecase "Retry or reindex" as retry
+}
+Administrator -- import
+Administrator -- confirm
+Administrator -- retry
+@enduml

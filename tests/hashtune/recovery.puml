@@ -1,0 +1,15 @@
+@startuml
+hide footbox
+participant Backend
+database PostgreSQL as SQL
+database RocksDB as Index
+Backend -> SQL : Commit replacement / revision n
+note over SQL : Pending payload for n is durable
+note over Index : Applied revision is n - 1
+... Process stops before index callback ...
+Backend -> SQL : Read pending changes after restart
+SQL --> Backend : Payload / revision n
+Backend -> Index : Replay replacement in atomic batch
+note over Index : Applied revision becomes n
+Backend -> SQL : Clear pending only if revision is still n
+@enduml

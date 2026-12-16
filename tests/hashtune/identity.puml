@@ -1,0 +1,17 @@
+@startuml
+hide footbox
+participant Client
+participant "Supabase Auth" as Auth
+participant "Spring Security" as Security
+participant "History service" as History
+Client -> Auth : Start session
+Auth --> Client : Access token
+Client -> Security : History request / bearer token
+opt Signing keys not cached
+ Security -> Auth : Fetch signing keys
+ Auth --> Security : Public keys
+end
+Security -> History : Verified issuer + subject
+History --> Security : Owned entries
+Security --> Client : Return history
+@enduml

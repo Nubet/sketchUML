@@ -1,0 +1,12 @@
+@startuml
+left to right direction
+actor Listener
+rectangle HashTune {
+ usecase "Identify music" as identify
+ usecase "Browse catalog" as browse
+ usecase "Manage history" as history
+}
+Listener -- identify
+Listener -- browse
+Listener -- history
+@enduml

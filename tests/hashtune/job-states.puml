@@ -1,0 +1,16 @@
+@startuml
+state "Awaiting confirmation" as Awaiting
+state Pending
+state Processing
+state Completed
+state Failed
+[*] --> Awaiting : Upload
+[*] --> Pending : Import
+Awaiting --> Pending : Confirm
+Pending --> Processing : Claim
+Processing --> Completed : Save
+Processing --> Failed : Stop / attempts exhausted
+Failed --> Pending : Manual retry
+Completed --> Pending : Reindex
+Processing --> Pending : Retry after delay / recover stale job
+@enduml

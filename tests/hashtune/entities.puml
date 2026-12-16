@@ -1,0 +1,31 @@
+@startuml
+hide methods
+class tracks {
+ id : UUID <<PK>>
+ checksum : unique
+ title
+ artist
+ album
+}
+class indexing_jobs {
+ id : UUID <<PK>>
+ track_id : UUID <<FK, unique>>
+ status
+ attempts
+}
+class recognitions {
+ id : UUID <<PK>>
+ track_id : UUID <<FK, optional>>
+ owner_issuer
+ owner_subject
+}
+class fingerprint_projection {
+ track_id : UUID <<PK>>
+ index_id
+ revision
+ pending
+}
+tracks "1" -- "0..1" indexing_jobs
+tracks "0..1" -- "0..*" recognitions
+tracks .. fingerprint_projection : track UUID
+@enduml

@@ -1,0 +1,21 @@
+@startuml
+hide footbox
+actor Listener
+participant "Web client" as Client
+participant "REST API" as API
+participant "Recognition engine" as Engine
+Listener -> Client : Start listening
+loop Targets: 5 s, 8 s, 12 s / stop on match
+ Client -> API : Submit cumulative audio
+ API -> Engine : Recognize
+ Engine --> API : Decision
+ alt Match or final attempt
+  API -> API : Save history
+  API --> Client : Final result
+ else No match on intermediate probe
+  API --> Client : NO_MATCH / no history entry
+  Client -> Client : Keep recording until next target
+ end
+end
+Client --> Listener : Show result
+@enduml

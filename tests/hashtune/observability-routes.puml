@@ -1,0 +1,22 @@
+@startuml
+left to right direction
+package "Spring Boot backend" {
+ [Micrometer metrics] as metrics
+ [JSON logs] as logs
+ [OpenTelemetry spans] as spans
+}
+[Alloy file reader] as files
+[Alloy OTLP receiver] as otlp
+database Prometheus
+database Loki
+database Tempo
+[Grafana dashboards] as grafana
+metrics --> Prometheus : direct scrape
+logs --> files
+files --> Loki
+spans --> otlp
+otlp --> Tempo
+Prometheus --> grafana : metrics
+Loki --> grafana : logs
+Tempo --> grafana : traces
+@enduml
