@@ -47,3 +47,7 @@ for (const name of ["browser", "node", "geometry", "cache"])
 import variants from "../docs/looks.json" with { type: "json" };
 for (const [id, flags] of Object.entries(variants))
   render("orders-" + id, "docs/orders.puml", ...flags);
+
+import recipes from "../docs/recipes.json" with { type: "json" };
+for (const [id, file] of Object.entries(recipes))
+  render("recipe-" + id, file, ...architectureStyle);

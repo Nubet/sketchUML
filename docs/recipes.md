@@ -1,6 +1,6 @@
 ---
 title: "Recipes"
-description: "Recipes for the SketchUML renderer and editor."
+description: "Choose a review question, then adapt a working model. The first four examples share the same drawing settings so the structure is easier to compare."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,11 +8,22 @@ status: published
 
 # Recipes
 
+Choose a review question, then adapt a working model. The first four examples share the same drawing settings so the structure is easier to compare.
+
+- [Map a service boundary](service-map.md) — Document which public entry point reaches which internal component.
+- [Trace an API call](payment-api.md) — Review the order of calls behind a payment authorization.
+- [Document authentication](login-flow.md) — Separate the user-facing result from the internal verification call.
+- [Model invoice ownership](data-model.md) — Review a one-to-many relationship before translating it to a schema.
+
 ## Technical monochrome
 
 ```sh
-npm run render:diagram -- docs/orders.puml --output technical.svg --preset architect-light --color-mode uniform --fill solid --edges sharp
+npm run render:diagram -- docs/orders.puml --output technical.png --preset architect-light --uniform --fill solid --edges sharp
 ```
+
+![Architect Light without role colors](/diagrams/orders-technical.png)
+
+Inspect the lines and arrows without color. Use SVG instead of PNG if you need to enlarge this for a design review.
 
 ## Friendly role colors
 
@@ -20,34 +31,32 @@ npm run render:diagram -- docs/orders.puml --output technical.svg --preset archi
 npm run render:diagram -- docs/orders.puml --output friendly.png --visual soft --scheme pastel --font Nunito
 ```
 
-## Transparent dark-role ink for white documents
+![Soft pastel diagram with Nunito](/diagrams/orders-friendly.png)
+
+Compare the provider and storage shapes. If the colors are too close in print, try mixed fills. For repeatable team styling see [project branding](branding.md).
+
+## Transparent dark shapes for white pages
 
 ```sh
 npm run render:diagram -- docs/orders.puml --output paper.png --preset artist-dark --transparent --paper-ink
 ```
 
-## Custom role palette
+![Dark fills and paper ink](/diagrams/orders-paper.png)
 
-Save palette.json:
+Place the transparent PNG on the intended page and check the thin connectors. See [theme choices](themes.md) for the required combination.
 
-```json
-{"service":["#e5dbff","#6741d9"],"storage":["#d3f9d8","#2b8a3e"]}
-```
+## Read stdin
 
-```sh
-npm run render:diagram -- docs/orders.puml --output branded.png --scheme ocean --palette palette.json --spacing wide --padding 24
-```
-
-## Standard input (POSIX shell)
+On a POSIX shell use the file as stdin.
 
 ```sh
-cat docs/orders.puml | node scripts/render-diagram.mjs - --output stdin.svg --json
+node scripts/render-diagram.mjs - --output stdin.svg --json < docs/orders.puml
 ```
 
-## Standard input (PowerShell)
+In PowerShell send one string.
 
 ```powershell
 Get-Content -Raw docs/orders.puml | node scripts/render-diagram.mjs - --output stdin.svg --json
 ```
 
-Use a file for complex Unicode sources when shell encoding is uncertain. Commands use docs/orders.puml from the checkout. Role-specific results require matching inferred roles in the source.
+Use a file path for complex Unicode sources when shell encoding is uncertain.

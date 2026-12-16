@@ -196,6 +196,36 @@
       "group": "Cookbook"
     },
     {
+      "slug": "service-map",
+      "file": "service-map.md",
+      "title": "Map a service boundary",
+      "group": "Cookbook"
+    },
+    {
+      "slug": "payment-api",
+      "file": "payment-api.md",
+      "title": "Trace an API call",
+      "group": "Cookbook"
+    },
+    {
+      "slug": "login-flow",
+      "file": "login-flow.md",
+      "title": "Document authentication",
+      "group": "Cookbook"
+    },
+    {
+      "slug": "data-model",
+      "file": "data-model.md",
+      "title": "Model invoice ownership",
+      "group": "Cookbook"
+    },
+    {
+      "slug": "branding",
+      "file": "branding.md",
+      "title": "Project branding",
+      "group": "Cookbook"
+    },
+    {
       "slug": "architecture",
       "title": "Architecture",
       "file": "architecture.md",

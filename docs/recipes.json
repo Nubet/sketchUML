@@ -1,0 +1,6 @@
+{
+  "service-map": "tests/corpus/component/layers.puml",
+  "payment-api": "tests/corpus/sequence/payment.puml",
+  "login-flow": "tests/corpus/sequence/signin.puml",
+  "data-model": "tests/corpus/class/invoice.puml"
+}
