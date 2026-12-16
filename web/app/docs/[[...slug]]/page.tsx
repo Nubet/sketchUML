@@ -7,7 +7,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import navigation from "../../../../docs/navigation.json";
 import "../docs.css";
-import { Shell, Snippet } from "../Shell";
+import { Shell, Snippet, CopyPage } from "../Shell";
 import { Terminal, Bot, Palette, ArrowRight, BookOpen } from "lucide-react";
 
 export const dynamicParams = false;
@@ -42,7 +42,10 @@ export default async function Docs({
     <Shell current={page.slug}>
       <div className="docs-main">
         <div className="docs-meta">
-          Updated <time dateTime={updated}>{updated}</time>
+          <span>
+            Updated <time dateTime={updated}>{updated}</time>
+          </span>
+          <CopyPage key={page.slug} content={content} />
         </div>
         {index === 0 ? (
           <>

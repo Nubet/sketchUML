@@ -119,3 +119,66 @@ export function Shell({
     </main>
   );
 }
+
+export function CopyPage({ content }: { content: string }) {
+  const [status, setStatus] = useState("Copy as Markdown");
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [manual, setManual] = useState("");
+  useEffect(() => () => clearTimeout(timer.current), []);
+  async function copy() {
+    const markdown = content
+      .replace(/^\[(visual|scheme|family)\]\r?$/gm, (_, kind) => {
+        const gallery = document.querySelector('[data-gallery="' + kind + '"]');
+        const image = gallery?.querySelector("img");
+        const code = gallery?.querySelector("code")?.textContent;
+        return image && code
+          ? [
+              "![" + image.alt + "](" + image.src + ")",
+              "",
+              "```sh",
+              code,
+              "```",
+            ].join("\n")
+          : "";
+      })
+      .replace(
+        /\]\((?:\.\/)?([\w-]+)\.md(?=[)#])/g,
+        (_, slug) =>
+          "](" +
+          location.origin +
+          "/docs" +
+          (slug === "index" ? "" : "/" + slug),
+      )
+      .replace(/\]\(\/diagrams\//g, "](" + location.origin + "/diagrams/");
+    clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(markdown);
+      setManual("");
+      setStatus("Copied");
+      timer.current = setTimeout(() => setStatus("Copy as Markdown"), 2000);
+    } catch {
+      setManual(markdown);
+      setStatus("Copy as Markdown");
+    }
+  }
+  return (
+    <>
+      <button className="copy-page" onClick={copy} aria-live="polite">
+        {status === "Copied" ? <Check /> : <Copy />}
+        {status}
+      </button>
+      {manual && (
+        <div className="manual-copy">
+          Clipboard unavailable. Select and copy the Markdown below.
+          <textarea
+            aria-label="Page Markdown"
+            readOnly
+            value={manual}
+            onFocus={(e) => e.target.select()}
+          />
+          <button onClick={() => setManual("")}>Close</button>
+        </div>
+      )}
+    </>
+  );
+}

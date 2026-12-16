@@ -10,6 +10,17 @@ status: published
 
 SketchUML converts PlantUML into hand-drawn diagrams through a shared local renderer. Use the command line for automation or the browser editor for interactive authoring. Export PNG, standalone SVG, or editable Excalidraw scenes.
 
+## Render your first diagram
+
+From the project root with Node.js 24.16 or newer
+
+```sh
+npm ci
+npm run render:diagram -- examples/sequence/source.puml --output diagram.png
+```
+
+![Payment verification](/diagrams/sequence.png)
+
 ## Start here
 
 - [Installation and first render](getting-started.md)

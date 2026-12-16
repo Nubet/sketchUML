@@ -30,7 +30,7 @@ export default function Gallery({ kind }: { kind: string }) {
   const url =
     "/diagrams/" + (kind === "scheme" ? "palette-" : "") + selected + ".png";
   return (
-    <div className="diagram-gallery">
+    <div className="diagram-gallery" data-gallery={kind}>
       <div role="group" aria-label={"Choose " + kind}>
         {options.map((option) => (
           <button
