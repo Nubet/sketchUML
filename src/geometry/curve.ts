@@ -34,7 +34,7 @@ function follows(knots: Point[], guide: Point[], tolerance: number) {
 // Even spacing prevents tiny flattened chords from amplifying pen jitter.
 export function curveKnots(
   d: string,
-  matrix: DOMMatrix,
+  matrix: import("./points").Matrix,
   route: Point[],
   tolerance: number,
 ) {

@@ -9,7 +9,6 @@ import { transform } from "./points";
 import type { Stroke, Shape } from "./shapes";
 
 import { crosses, type Box } from "./routing";
-const measure = document.createElement("canvas").getContext("2d")!;
 
 function overlaps(a: Box, b: Box) {
   return (
@@ -43,6 +42,7 @@ export function labels(
   strokes: Stroke[],
   shapes: Shape[],
   { layout, appearance, style }: RenderConfig,
+  measure: Pick<CanvasRenderingContext2D, "font" | "measureText">,
 ) {
   const occupied: Box[] = [];
   const segments = strokes.flatMap((s) =>

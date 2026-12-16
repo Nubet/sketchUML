@@ -33,7 +33,11 @@ export async function prepareScene({
     throw Error("Missing font: " + name);
   return mermaid
     ? (await parseMermaidToExcalidraw(mermaid)).elements
-    : adapt(svg, preset);
+    : adapt(svg, preset, {
+        parseSvg: (source) =>
+          new DOMParser().parseFromString(source, "image/svg+xml"),
+        measure: document.createElement("canvas").getContext("2d"),
+      });
 }
 
 // Package outlines define the outer frame. Measure it with the base stroke
