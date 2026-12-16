@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "language": "en",
+  "updated": "2026-12-16",
+  "pages": [
+    {
+      "slug": "index",
+      "title": "SketchUML documentation",
+      "file": "index.md"
+    },
+    {
+      "slug": "getting-started",
+      "title": "Installation and first render",
+      "file": "getting-started.md"
+    },
+    {
+      "slug": "capabilities",
+      "title": "Capabilities and input",
+      "file": "capabilities.md"
+    },
+    {
+      "slug": "web-editor",
+      "title": "Browser editor",
+      "file": "web-editor.md"
+    },
+    {
+      "slug": "styling",
+      "title": "Visual styling",
+      "file": "styling.md"
+    },
+    {
+      "slug": "configuration",
+      "title": "Configuration reference",
+      "file": "configuration.md"
+    },
+    {
+      "slug": "agents",
+      "title": "Agent integration",
+      "file": "agents.md"
+    },
+    {
+      "slug": "architecture",
+      "title": "Architecture",
+      "file": "architecture.md"
+    },
+    {
+      "slug": "development",
+      "title": "Development and deployment",
+      "file": "development.md"
+    },
+    {
+      "slug": "recipes",
+      "title": "Recipes",
+      "file": "recipes.md"
+    },
+    {
+      "slug": "troubleshooting",
+      "title": "Troubleshooting",
+      "file": "troubleshooting.md"
+    },
+    {
+      "slug": "cli",
+      "title": "CLI reference",
+      "file": "cli.md"
+    }
+  ]
+}
