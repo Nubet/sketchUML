@@ -5,35 +5,11 @@ import {
   getVerticalOffset,
 } from "@excalidraw/common";
 import type { RenderConfig } from "../config";
-import { transform, type Point } from "./points";
+import { transform } from "./points";
 import type { Stroke, Shape } from "./shapes";
 
-interface Box {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-}
+import { crosses, type Box } from "./routing";
 const measure = document.createElement("canvas").getContext("2d")!;
-
-function crosses(box: Box, a: Point, b: Point) {
-  let lo = 0,
-    hi = 1;
-  for (const [start, delta, min, max] of [
-    [a.x, b.x - a.x, box.left, box.right],
-    [a.y, b.y - a.y, box.top, box.bottom],
-  ]) {
-    if (delta === 0) {
-      if (start < min || start > max) return false;
-      continue;
-    }
-    const u = (min - start) / delta,
-      v = (max - start) / delta;
-    lo = Math.max(lo, Math.min(u, v));
-    hi = Math.min(hi, Math.max(u, v));
-  }
-  return lo <= hi;
-}
 
 function overlaps(a: Box, b: Box) {
   return (

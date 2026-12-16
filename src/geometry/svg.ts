@@ -3,6 +3,7 @@ import { ROUNDNESS, ROUGHNESS } from "@excalidraw/common";
 import type { RenderConfig } from "../config";
 import { readGeometry, isControlFill, type Shape, type Stroke } from "./shapes";
 import { connect } from "./relations";
+import { simplifyRoutes } from "./routing";
 import { labels, clearLifelines } from "./text";
 import { curveKnots } from "./curve";
 import { transform } from "./points";
@@ -90,6 +91,8 @@ export function adapt(svg: string, preset: RenderConfig) {
   }
   const paint = semanticPaint(doc, preset);
   const { elements, occupied } = labels(doc, strokes, shapes, preset);
+  if (preset.style?.routing === "auto")
+    simplifyRoutes(strokes, shapes, occupied, preset.layout.clearance);
   const visibleStrokes = preset.style?.hierarchy
     ? clearLifelines(strokes, occupied)
     : strokes;
