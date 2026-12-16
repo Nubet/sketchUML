@@ -4,12 +4,24 @@ import { parseArgs } from "node:util";
 import { exportDiagram, layoutDiagram } from "../src/diagram.mjs";
 import { openRenderer } from "../src/excalidraw/browser.mjs";
 import { maxBytes } from "../src/plantuml/source.ts";
-import { defaultPreset, presets } from "../src/styles.ts";
+import {
+  defaultPreset,
+  presets,
+  presentationDefaults,
+  isStyle,
+} from "../src/styles.ts";
 
 import { layoutOptions } from "../src/plantuml/render.mjs";
 const help = `Usage: node scripts/render-diagram.mjs input.puml --output file.png [options]
   --output PATH    Write a .png or .svg file
   --preset ID      Drawing style (default: ${defaultPreset.id})
+  --classic        Use the original monochrome layout
+  --uniform        Disable role colors
+  --flat-text      Disable typographic hierarchy
+  --palette FILE   JSON role colors as [fill, stroke] pairs
+  --spacing MODE   compact, normal or wide
+  --routing MODE   auto or polyline
+  --padding PX     Outer margin from 0 to 128
   --scale 1|2|3    PNG scale (default: 2)
   --transparent    Omit the canvas background
   --json           Print a single JSON result or error to stdout
@@ -30,6 +42,13 @@ function parseCommand() {
     args,
     allowPositionals: true,
     options: {
+      classic: { type: "boolean" },
+      uniform: { type: "boolean" },
+      "flat-text": { type: "boolean" },
+      palette: { type: "string" },
+      spacing: { type: "string" },
+      routing: { type: "string" },
+      padding: { type: "string" },
       output: { type: "string" },
       preset: { type: "string", default: defaultPreset.id },
       scale: { type: "string", default: "2" },
@@ -53,7 +72,20 @@ function parseCommand() {
   if (!["1", "2", "3"].includes(values.scale))
     throw Error("Expected --scale 1, 2 or 3.");
 
-  return { ...values, input, format, preset };
+  const style = {
+    ...preset.style,
+    ...(values.classic ? {} : presentationDefaults),
+  };
+  if (values.uniform) style.semantic = false;
+  if (values["flat-text"]) style.hierarchy = false;
+  if (values.palette !== undefined)
+    style.rolePalette = JSON.parse(readFileSync(values.palette, "utf8"));
+  if (values.spacing !== undefined) style.spacing = values.spacing;
+  if (values.routing !== undefined) style.routing = values.routing;
+  if (values.padding !== undefined) style.padding = Number(values.padding);
+  if (!isStyle(style))
+    throw Error("Invalid palette, routing, spacing or padding. See --help.");
+  return { ...values, input, format, preset, style };
 }
 
 function readSource(input) {
@@ -63,13 +95,7 @@ function readSource(input) {
   return readFileSync(input, "utf8");
 }
 
-async function render(source, { preset, scale, transparent }) {
-  const style = {
-    ...preset.style,
-    semantic: true,
-    hierarchy: true,
-    spacing: "normal",
-  };
+async function render(source, { style, scale, transparent }) {
   const svg = await layoutDiagram(source, layoutOptions(style));
   const renderer = await openRenderer();
   try {

@@ -51,6 +51,13 @@ export interface DiagramStyle {
   fontSize: number;
   opacity: number;
 }
+export const presentationDefaults = {
+  semantic: true,
+  hierarchy: true,
+  spacing: "normal",
+  routing: "auto",
+  padding: excalidrawPreset.export.padding,
+} satisfies Partial<DiagramStyle>;
 export const presets = Object.entries(themes).flatMap(([mode, theme]) =>
   Object.entries(drawings).map(([name, roughness]) => {
     const style: DiagramStyle = {
