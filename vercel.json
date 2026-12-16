@@ -3,5 +3,6 @@
   "framework": null,
   "installCommand": "npm ci --include=dev && npm ci --prefix web --include=dev",
   "buildCommand": "npm run build:web",
-  "outputDirectory": "web/out"
+  "outputDirectory": "web/out",
+  "cleanUrls": true
 }
