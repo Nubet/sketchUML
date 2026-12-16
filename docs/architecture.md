@@ -98,7 +98,7 @@ Image dimensions must be positive and at most 12,000 per axis, with at most 16 m
 Run this from the checkout to regenerate the browser diagram. The same command works with any of the four linked sources.
 
 ```sh
-npm run render:diagram -- web/public/architecture/browser.puml --output browser.png --visual soft --scheme ocean --font Nunito --drawing Architect
+npm run render:diagram -- web/public/architecture/browser.puml --output browser.png --preset artist-light --visual crosshatch --scheme classic --font "Comic Shanns"
 ```
 
 Run `node scripts/render-docs.mjs` to refresh all published examples. For regression checks, start with `tests/color-mode.test.mjs` for palette changes and `tests/cli.test.mjs` for file handling. See [development and deployment](development.md) for runtime and visual checks.

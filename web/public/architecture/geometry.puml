@@ -3,18 +3,25 @@ start
 :Parse annotated layout SVG;
 :readGeometry extracts strokes,
 shapes and boundaries;
-:connect matches relation endpoints;
-:semanticPaint resolves role colors;
+:connect matches
+relation endpoints;
+:semanticPaint resolves
+role colors;
 :labels measures text and
 records occupied rectangles;
 if (Simplify routes?) then (yes)
- :simplifyRoutes checks clearance;
+ :simplifyRoutes checks
+clearance;
 endif
 if (Clear lifelines?) then (yes)
- :clearLifelines cuts gaps around text;
+ :clearLifelines creates
+text gaps;
 endif
-:Order drawing primitives and append labels;
-:convertToExcalidrawElements;
-:Assign deterministic seeds by index;
+:Order primitives
+and append labels;
+:Convert skeletons
+to elements;
+:Assign stable seeds
+by index;
 stop
 @enduml

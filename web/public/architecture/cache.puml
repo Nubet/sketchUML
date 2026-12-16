@@ -5,20 +5,24 @@ if (Aborted?) then (yes)
  :Reject request;
  stop
 endif
-if (Source or layout options changed?) then (yes)
- :Await layout and store SVG;
+if (Layout key changed?) then (yes)
+ :Await layout
+and store SVG;
 else (no)
  :Reuse last layout SVG;
 endif
-if (Aborted after layout?) then (yes)
- :Reject before scene construction;
+if (Aborted?) then (yes)
+ :Reject before
+scene construction;
  stop
 endif
-if (Layout key or full style changed?) then (yes)
- :Build and retain scene;
+if (Scene key changed?) then (yes)
+ :Build and
+retain scene;
 else (no)
  :Reuse retained scene;
 endif
-:Return scene and layout reuse flag;
+:Return scene and
+layout reuse flag;
 stop
 @enduml
