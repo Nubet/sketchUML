@@ -1,3 +1,12 @@
+import {
+  looks,
+  visualStyle,
+  schemes,
+  schemeColors,
+  texture,
+  type Look,
+} from "../../src/visual";
+import { roles, roleDefaults } from "../../src/semantic";
 import { paletteKey } from "../../src/semantic";
 import PalettePicker from "./PalettePicker";
 import RolePaletteEditor from "./RolePaletteEditor";
@@ -11,6 +20,7 @@ import {
 import { useState } from "react";
 import {
   displayColor,
+  roleColoring,
   defaultPreset,
   presentationDefaults,
   presets,
@@ -84,7 +94,70 @@ export default function StyleControls({
   close: () => void;
 }) {
   const { style, presetId } = settings;
+  const [role, setRole] = useState<(typeof roles)[number]>("service");
   const roleKey = paletteKey(style.theme);
+  const visualPicker = (
+    <div className="visual-picker">
+      <h3>Visual style</h3>
+      <div className="look-grid">
+        {(Object.keys(looks) as Look[]).map((name) => (
+          <button
+            type="button"
+            key={name}
+            aria-pressed={
+              (style.visual ??
+                (style.fillStyle === "solid" && style.edges === "sharp"
+                  ? "classic"
+                  : "")) === name
+            }
+            onClick={() => update(visualStyle(name))}
+          >
+            <img alt="" src={"/looks/" + name + ".png"} />
+            {name}
+          </button>
+        ))}
+      </div>
+      {style.semantic && (
+        <>
+          <h3>Role palette</h3>
+          <div className="look-grid">
+            {schemes.map((name) => {
+              const pairs = schemeColors(name, style.theme);
+              const selected = roles.every(
+                (r) =>
+                  String(
+                    style[roleKey]?.[r] ?? roleDefaults(style.theme)[r],
+                  ) === String(pairs[r]),
+              );
+              return (
+                <button
+                  type="button"
+                  key={name}
+                  aria-pressed={selected}
+                  onClick={() =>
+                    update({ [roleKey]: schemeColors(name, style.theme) })
+                  }
+                >
+                  <span className="role-strip">
+                    {roles.map((r) => (
+                      <i
+                        key={r}
+                        style={{
+                          background: pairs[r]![0],
+                          borderColor: pairs[r]![1],
+                        }}
+                      />
+                    ))}
+                  </span>
+                  {name}
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
   const active = presets.find((p) => p.id === presetId) ?? defaultPreset;
   const initial: DiagramStyle = { ...active.style, ...presentationDefaults };
   const custom = (Object.keys(style) as (keyof DiagramStyle)[]).some(
@@ -154,17 +227,24 @@ export default function StyleControls({
                 ))}
             </div>
           ))}
-          <PalettePicker
-            style={style}
-            enableRoles={() => {
-              update({ semantic: true });
-              close();
-            }}
-            select={(colors) => {
-              change({ style: { ...style, ...colors, semantic: false } });
-              close();
-            }}
-          />
+          {visualPicker}
+          <button
+            aria-pressed={!!style.semantic}
+            onClick={() => update(roleColoring(style, !style.semantic))}
+          >
+            {style.semantic
+              ? "Switch to uniform colors"
+              : "Switch to role colors"}
+          </button>
+          {!style.semantic && (
+            <PalettePicker
+              style={style}
+              select={(colors) => {
+                change({ style: { ...style, ...colors, semantic: false } });
+                close();
+              }}
+            />
+          )}
         </div>
       </details>
       <details
@@ -219,7 +299,9 @@ export default function StyleControls({
                 <input
                   type="checkbox"
                   checked={!!style.semantic}
-                  onChange={(e) => update({ semantic: e.target.checked })}
+                  onChange={(e) =>
+                    update(roleColoring(style, e.target.checked))
+                  }
                 />
               </label>
               {style.semantic && (
@@ -311,12 +393,15 @@ export default function StyleControls({
                 value={style.theme}
                 select={(theme) => update({ theme })}
               />
+              {visualPicker}
               <h3>Lines & shapes</h3>
               <Choice
                 label="Fill style"
                 options={choices(fills)}
                 value={style.fillStyle}
-                select={(fillStyle) => update({ fillStyle })}
+                select={(fillStyle) =>
+                  update({ fillStyle, visual: undefined, roleFills: undefined })
+                }
               />
               <Choice
                 label="Stroke width"
@@ -334,8 +419,48 @@ export default function StyleControls({
                 label="Edges"
                 options={choices(edges)}
                 value={style.edges}
-                select={(edges) => update({ edges })}
+                select={(edges) =>
+                  update({
+                    edges,
+                    roleEdges: Object.fromEntries(roles.map((r) => [r, edges])),
+                  })
+                }
               />
+              {style.semantic && (
+                <>
+                  <h3>Shape by role</h3>
+                  <Choice
+                    label="Role"
+                    options={choices(roles)}
+                    value={role}
+                    select={setRole}
+                  />
+                  <Choice
+                    label="Role fill"
+                    options={choices(fills)}
+                    value={texture(style, role).fillStyle}
+                    select={(v) =>
+                      update({ roleFills: { ...style.roleFills, [role]: v } })
+                    }
+                  />
+                  <Choice
+                    label="Role corners"
+                    options={choices(edges)}
+                    value={texture(style, role).edges}
+                    select={(v) =>
+                      update({ roleEdges: { ...style.roleEdges, [role]: v } })
+                    }
+                  />
+                  <button
+                    onClick={() =>
+                      update({ roleFills: undefined, roleEdges: undefined })
+                    }
+                  >
+                    Reset role shapes
+                  </button>
+                </>
+              )}
+
               <hr />
               <label>
                 Opacity
