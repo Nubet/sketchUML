@@ -22,6 +22,24 @@
       "group": "Editor"
     },
     {
+      "slug": "editing",
+      "file": "editing.md",
+      "title": "Files and live preview",
+      "group": "Editor"
+    },
+    {
+      "slug": "advanced",
+      "file": "advanced.md",
+      "title": "Advanced settings",
+      "group": "Editor"
+    },
+    {
+      "slug": "shortcuts",
+      "file": "shortcuts.md",
+      "title": "Navigation and shortcuts",
+      "group": "Editor"
+    },
+    {
       "slug": "capabilities",
       "title": "Capabilities and input",
       "file": "capabilities.md",
@@ -122,6 +140,12 @@
       "file": "themes.md",
       "title": "Light and dark themes",
       "group": "Styling"
+    },
+    {
+      "slug": "export",
+      "file": "export.md",
+      "title": "Export and transparency",
+      "group": "Export"
     },
     {
       "slug": "cli",

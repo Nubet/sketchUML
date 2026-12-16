@@ -331,3 +331,9 @@
 .docs-main > p a {
   color: var(--accent);
 }
+
+.docs-main article img[src^="/editor/"] {
+  max-height: none;
+  padding: 0;
+  cursor: zoom-in;
+}

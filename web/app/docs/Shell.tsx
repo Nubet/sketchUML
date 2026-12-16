@@ -188,7 +188,7 @@ export function CopyPage({ content }: { content: string }) {
           (slug === "index" ? "" : "/" + slug),
       )
       .replace(
-        /\]\(\/(diagrams|architecture)\//g,
+        /\]\(\/(diagrams|architecture|editor)\//g,
         "](" + location.origin + "/$1/",
       );
     clearTimeout(timer.current);

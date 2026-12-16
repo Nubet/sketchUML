@@ -1,6 +1,6 @@
 ---
 title: "Browser editor"
-description: "Browser editor for the SketchUML renderer and editor."
+description: "Use the [editor](/) to write PlantUML, check the drawing and download a file. Rendering runs locally in the browser. The workspace below shows the Orders example from this checkout."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,15 +8,20 @@ status: published
 
 # Browser editor
 
-The Next.js application is statically exported. Source rendering runs locally in the browser, with layout in a Web Worker; it does not call a rendering API.
+Use the [editor](/) to write PlantUML, check the drawing and download a file. Rendering runs locally in the browser. The workspace below shows the Orders example from this checkout.
 
-## Workflow
+[![Orders source and rendered preview in the production editor](/editor/workspace.png)](/editor/workspace.png)
 
-1. Enter or edit PlantUML and wait for the latest preview.
-2. Select a drawing preset, visual style and role palette.
-3. Open Advanced Settings to customize fonts, line properties, colors, fills and corners.
-4. Export the current result as PNG, SVG or Excalidraw.
+## Follow an order
 
-Drawing roughness and font selection remain independent from visual styling. Uniform coloring disables semantic role colors; role coloring applies the chosen palette to inferred roles. Changing a palette should repaint the preview without redoing source layout. Stale or aborted edits must not replace the current result.
+1. Open the [Orders example](styling.md) with **Open in editor**. The example runs in a separate tab and leaves the saved draft alone.
+2. Locate `Orders --> Store` and append ` : save order`. After a short pause, check the new label above the payment provider.
+3. Choose Artist Light in **Diagram preset**. Reopen the menu and choose Crosshatch and Classic. In **Advanced Settings → Text** choose Comic Shanns.
+4. Click the preview and press **0** to fit. Inspect the label at actual size with **1**.
+5. Under **Export**, choose Download SVG. Open the file independently to check the final result.
 
-The preview uses SVG. Raster output is created for PNG download/copy. The CLI exposes the same DiagramStyle model, but its JSON configuration is a CLI contract: there is no documented browser JSON-import workflow.
+## Find your way around
+
+The source is on the left. Drag the divider to give a long signature more room. On narrow screens switch between Code and Preview. The header has examples, workspace theme, diagram preset, advanced settings and export. The moon or sun changes the interface independently of the drawing.
+
+[Open and recover files](editing.md) · [Customize settings](advanced.md) · [Preview shortcuts](shortcuts.md) · [Choose an export](export.md)
