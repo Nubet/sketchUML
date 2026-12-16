@@ -59,8 +59,8 @@ export function createLayoutEngine(engine) {
             try {
               const result = JSON.parse(json);
               if (!result.valid)
-                throw Object.assign(
-                  Error(result.errorMessage ?? "Invalid PlantUML source"),
+            throw Object.assign(
+              Error(`PlantUML syntax error. Check line ${Math.max(1, (result.errorLineNumber ?? 1) - (settings ? settings.split("\n").length : 1))}. ${result.errorMessage ?? "Invalid PlantUML source"}`),
                   {
                     code: "PLANTUML_SYNTAX_ERROR",
                     line: result.errorLineNumber
