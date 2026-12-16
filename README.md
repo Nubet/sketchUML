@@ -162,3 +162,11 @@ absolute path before launching Claude Code. Other agents can follow [AGENTS.md](
 Run `npm run lint` (Oxlint) and `npm run format:check` (Prettier) before committing.
 Use `npm run lint:fix` for automatic lint fixes and `npm run format` to format
 JavaScript and TypeScript across the renderer, tools, tests and web app.
+
+Export an editable Excalidraw scene:
+
+```sh
+npm run render:diagram -- examples/sequence/source.puml --output .cache/sequence.excalidraw
+```
+
+Open the downloaded `.excalidraw` file in Excalidraw to edit individual elements.
