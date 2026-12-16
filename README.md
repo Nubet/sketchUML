@@ -66,8 +66,11 @@ npm run render:diagram -- tests/hashtune/job-states.puml --output .cache/states.
 Roles are inferred from the diagram type, declaration and English label.
 Unrecognized components default to service. Use `--palette colors.json` with
 a partial mapping such as `{"client":["#dbeafe","#1d4ed8"]}` to replace color
-pairs. Values are six-digit hex colors in fill, outline order. Dark mode
-transforms the light palette during export.
+pairs. Values are six-digit hex colors in fill, outline order. Use a dark preset such as
+`--preset artist-dark` for the dark diagram theme. Dark role defaults use
+Excalidraw's Open Color shades and dark mode filter. Custom pairs are final
+display colors for the selected theme. In Advanced Settings ? Colors, choose
+Diagram theme to edit each palette independently. The app theme is separate.
 
 - `--uniform` disables role colors. `--classic` restores the original preset and layout.
 - `--flat-text` restores the original font sizing. Hierarchy uses 125% for group

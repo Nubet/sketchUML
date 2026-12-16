@@ -1,7 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { classify, roleColors, validPalette } from "../src/semantic.ts";
+import {
+  classify,
+  roleColors,
+  darkRoleColors,
+  validPalette,
+} from "../src/semantic.ts";
 import { simplifyRoutes } from "../src/geometry/routing.ts";
 import {
   defaultPreset,
@@ -105,4 +110,48 @@ test("HashTune renders role fills, weak boundaries and four text sizes", async (
   assert.ok(
     states.some((e) => e.type === "line" && e.strokeColor === "#c92a2a"),
   );
+});
+
+test("dark role overrides are isolated and exported exactly once", async (t) => {
+  const renderer = await openRenderer();
+  t.after(() => renderer.close());
+  const style = {
+    ...defaultPreset.style,
+    ...presentationDefaults,
+    theme: "dark",
+    rolePalette: { client: ["#abcdef", "#123456"] },
+    darkRolePalette: { client: ["#102030", "#90a0b0"] },
+  };
+  assert.ok(isStyle(style));
+  assert.equal(
+    isStyle({
+      ...style,
+      darkRolePalette: { client: ["not-a-color", "#123456"] },
+    }),
+    false,
+  );
+  const source = readFileSync("tests/hashtune/components.puml", "utf8");
+  const svg = await layoutDiagram(source, layoutOptions(style));
+  const input = (theme) => ({
+    svg,
+    preset: {
+      ...renderConfig({ ...style, theme }, 1, false),
+      sourceLines: source.split(/\r?\n/),
+    },
+  });
+  const dark = await renderer.render(input("dark"));
+  for (const color of [
+    "#121212",
+    "#d3d3d3",
+    ...style.darkRolePalette.client,
+    ...darkRoleColors.service,
+    ...darkRoleColors.storage,
+    ...darkRoleColors.external,
+    ...darkRoleColors.boundary,
+  ])
+    assert.ok(dark.svg.includes(color), color);
+  assert.ok(!dark.svg.includes("#abcdef"));
+  const light = await renderer.prepareScene(input("light"));
+  assert.ok(light.some((e) => e.backgroundColor === "#abcdef"));
+  assert.equal(renderConfig(style, 1, true).export.background, false);
 });
