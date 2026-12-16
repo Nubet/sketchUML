@@ -19,7 +19,36 @@ export async function preparePlantUml() {
   if (createHash("sha256").update(readFileSync(jar)).digest("hex") !== digest)
     throw Error("Invalid PlantUML jar");
 }
-export function plantUml(input, format) {
+// Keep source line numbers stable for syntax diagnostics and SVG ownership.
+export function layoutOptions(style = {}) {
+  const options = [];
+  if (style.hierarchy)
+    options.push(
+      "-SpackageFontSize=17",
+      "-SrectangleFontSize=17",
+      "-SnodeFontSize=17",
+    );
+  const spacing =
+    style.spacing === "wide"
+      ? [60, 85, 12]
+      : style.spacing === "compact"
+        ? [25, 40, 4]
+        : style.spacing === "normal"
+          ? [38, 65, 7]
+          : null;
+  if (spacing) {
+    const [nodes, ranks, padding] = spacing;
+    options.push(
+      "-Snodesep=" + nodes,
+      "-Sranksep=" + ranks,
+      "-Spadding=" + padding,
+      "-SsequenceMessageSpacing=" + padding,
+    );
+  }
+  if (style.routing === "polyline") options.push("-Slinetype=polyline");
+  return options;
+}
+export function plantUml(input, format, options = []) {
   return execFileSync(
     "java",
     [
@@ -31,6 +60,7 @@ export function plantUml(input, format) {
       "-charset",
       "UTF-8",
       "-nometadata",
+      ...options,
       "-t" + format,
     ],
     {

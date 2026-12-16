@@ -1,5 +1,6 @@
 import { layoutDiagram, exportDiagram } from "../../src/diagram.mjs";
 import { openRenderer } from "../../src/excalidraw/browser.mjs";
+import { layoutOptions } from "../../src/plantuml/render.mjs";
 let layout;
 
 let renderer;
@@ -10,9 +11,13 @@ process.on("disconnect", async () => {
 process.on("message", async (input) => {
   const start = performance.now();
   try {
-    const reused = layout?.source === input.source;
-    const svg = reused ? layout.svg : await layoutDiagram(input.source);
-    layout = { source: input.source, svg };
+    const options = layoutOptions(input.style);
+    const key = JSON.stringify(options);
+    const reused = layout?.source === input.source && layout.key === key;
+    const svg = reused
+      ? layout.svg
+      : await layoutDiagram(input.source, options);
+    layout = { key, source: input.source, svg };
     renderer ??= await openRenderer();
     const result = await exportDiagram(renderer, svg, input);
     process.send({

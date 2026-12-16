@@ -6,6 +6,7 @@ import { openRenderer } from "../src/excalidraw/browser.mjs";
 import { maxBytes } from "../src/plantuml/source.ts";
 import { defaultPreset, presets } from "../src/styles.ts";
 
+import { layoutOptions } from "../src/plantuml/render.mjs";
 const help = `Usage: node scripts/render-diagram.mjs input.puml --output file.png [options]
   --output PATH    Write a .png or .svg file
   --preset ID      Drawing style (default: ${defaultPreset.id})
@@ -63,12 +64,18 @@ function readSource(input) {
 }
 
 async function render(source, { preset, scale, transparent }) {
-  const svg = await layoutDiagram(source);
+  const style = {
+    ...preset.style,
+    semantic: true,
+    hierarchy: true,
+    spacing: "normal",
+  };
+  const svg = await layoutDiagram(source, layoutOptions(style));
   const renderer = await openRenderer();
   try {
     return await exportDiagram(renderer, svg, {
       source,
-      style: { ...preset.style, semantic: true, hierarchy: true },
+      style,
       scale: Number(scale),
       transparent,
     });

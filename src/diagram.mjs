@@ -2,14 +2,14 @@ import { preparePlantUml, plantUml } from "./plantuml/render.mjs";
 import { sourceError } from "./plantuml/source.ts";
 import { renderConfig } from "./styles.ts";
 
-export async function layoutDiagram(source) {
+export async function layoutDiagram(source, options) {
   const issue = sourceError(source);
   if (issue)
     throw Object.assign(Error(issue.message), { code: "INVALID_SOURCE" });
   await preparePlantUml();
   let svg;
   try {
-    svg = plantUml(source, "svg").toString("utf8");
+    svg = plantUml(source, "svg", options).toString("utf8");
   } catch (error) {
     const line = Number(
       /Error line (\d+)/i.exec(error.stderr?.toString())?.[1],

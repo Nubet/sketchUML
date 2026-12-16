@@ -41,6 +41,20 @@ function overlaps(a: Box, b: Box) {
   );
 }
 
+function textScale(node: SVGTextElement, size: number) {
+  if (node.closest(".cluster")) return size * 1.25;
+  if (node.closest(".link,.message")) return Math.max(14, size * 0.85);
+  const entity = node.closest(".entity");
+  if (
+    entity &&
+    node.ownerDocument.documentElement.getAttribute("data-diagram-type") ===
+      "CLASS" &&
+    entity.querySelector("text") !== node
+  )
+    return Math.max(14, size * 0.9);
+  return size;
+}
+
 export function labels(
   doc: Document,
   strokes: Stroke[],
@@ -59,8 +73,11 @@ export function labels(
       const matrix = transform(node, layout.scale);
       const text = (node.textContent ?? "").replaceAll("\u00a0", " ");
       const sourceSize = Number(node.getAttribute("font-size")) || 14;
-      const fontSize =
-        sourceSize >= 14 ? appearance.fontSize : appearance.captionSize;
+      const fontSize = style?.hierarchy
+        ? textScale(node, appearance.fontSize)
+        : sourceSize >= 14
+          ? appearance.fontSize
+          : appearance.captionSize;
       const fontFamily = style?.fontFamily ?? FONT_FAMILY.Excalifont;
       measure.font = fontSize + "px " + getFontFamilyString({ fontFamily });
       const metrics = measure.measureText(text);
@@ -88,7 +105,9 @@ export function labels(
         (height / 2 - baseline) * Math.cos(angle);
       const x = cx - width / 2,
         y = cy - height / 2;
-      const gap = layout.clearance;
+      const gap =
+        layout.clearance +
+        (style?.hierarchy && node.closest(".link,.message") ? 2 : 0);
       const box = {
         left: x - gap,
         right: x + width + gap,

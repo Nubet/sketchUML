@@ -32,6 +32,7 @@ export const widths = Object.values(STROKE_WIDTH);
 export const palette: readonly string[] = Object.values(COLOR_PALETTE).flat();
 type Value<T> = T[keyof T];
 export interface DiagramStyle {
+  routing?: "auto" | "polyline";
   semantic?: boolean;
   rolePalette?: RolePalette;
   hierarchy?: boolean;
@@ -80,6 +81,9 @@ export function isStyle(value: unknown): value is DiagramStyle {
   if (!value || typeof value !== "object") return false;
   const s = value as DiagramStyle;
   return (
+    (s.routing === undefined ||
+      s.routing === "auto" ||
+      s.routing === "polyline") &&
     (s.semantic === undefined || typeof s.semantic === "boolean") &&
     (s.hierarchy === undefined || typeof s.hierarchy === "boolean") &&
     (s.rolePalette === undefined || validPalette(s.rolePalette)) &&
@@ -112,6 +116,9 @@ export function renderConfig(
 ): RenderConfig {
   const config: RenderConfig = structuredClone(excalidrawPreset);
   config.style = style;
+  if (style.hierarchy)
+    config.layout.scale *= Math.max(1, style.fontSize / DEFAULT_FONT_SIZE);
+  if (style.padding !== undefined) config.export.padding = style.padding;
   Object.assign(config.appearance, {
     roughness: style.roughness,
     stroke: style.strokeWidth,
