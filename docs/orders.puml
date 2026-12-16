@@ -1,0 +1,10 @@
+@startuml
+left to right direction
+actor Customer
+component "Orders API" as Orders
+database "Order store" as Store
+cloud "Payment provider" as Provider
+Customer --> Orders
+Orders --> Store
+Orders --> Provider
+@enduml

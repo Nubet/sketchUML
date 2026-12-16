@@ -8,6 +8,12 @@ status: published
 
 # Visual styling
 
+## Compare visual styles
+
+Switch styles to see how fills and corners change on the same order system. Select the diagram to open the full PNG.
+
+[visual]
+
 ## Independent controls
 
 A drawing preset selects roughness and light/dark theme. Visual styles select an appearance treatment; schemes select semantic colors. Font, line width and line style can be adjusted independently after selecting a preset.
@@ -23,6 +29,12 @@ A drawing preset selects roughness and light/dark theme. Visual styles select an
 | Roles | client, service, storage, external, boundary, error |
 
 `mixed` uses role-specific textures, including hachure for storage and cross-hatch for external elements. Explicit role overrides take priority. Visual styles reset role fill/corner overrides when selected through the CLI; apply role overrides afterward.
+
+## Compare role palettes
+
+The soft style stays fixed. Follow the colors of the customer, API, database and payment provider as you switch schemes.
+
+[scheme]
 
 ## Colors and themes
 

@@ -1,3 +1,4 @@
+import Gallery from "../Gallery";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import Link from "next/link";
@@ -60,6 +61,17 @@ export default async function Docs({
                   }
                 </code>
               </Snippet>
+              <a
+                className="diagram-preview"
+                href="/diagrams/sequence.png"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <img
+                  src="/diagrams/sequence.png"
+                  alt="Customer places an order and the store verifies payment with the bank"
+                />
+              </a>
             </div>
             <div className="guides">
               {[
@@ -102,6 +114,13 @@ export default async function Docs({
             <Markdown
               remarkPlugins={[remarkGfm]}
               components={{
+                p: ({ children }) =>
+                  typeof children === "string" &&
+                  ["[visual]", "[scheme]", "[family]"].includes(children) ? (
+                    <Gallery kind={children.slice(1, -1)} />
+                  ) : (
+                    <p>{children}</p>
+                  ),
                 pre: ({ children }) => <Snippet>{children}</Snippet>,
                 a: ({ href, children }) => {
                   const target = href?.replace(

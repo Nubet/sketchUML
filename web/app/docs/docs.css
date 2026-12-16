@@ -228,3 +228,38 @@
     display: flex;
   }
 }
+.docs-main img {
+  display: block;
+  width: 100%;
+  max-height: 430px;
+  object-fit: contain;
+  background: white;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.diagram-preview img {
+  max-height: 290px;
+  margin-bottom: 24px;
+}
+.diagram-gallery [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 12px 0;
+}
+.diagram-gallery button {
+  font-size: 13px;
+  text-transform: capitalize;
+}
+.diagram-gallery button[aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.diagram-gallery img,
+.diagram-preview img {
+  cursor: zoom-in;
+}
+.diagram-gallery .snippet pre {
+  white-space: pre-wrap;
+}

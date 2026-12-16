@@ -19,6 +19,8 @@ npm run render:diagram -- examples/sequence/source.puml --output .cache/sequence
 
 Dependencies include the TeaVM PlantUML engine, Viz.js WASM, Canvas and fonts. After installation rendering works offline. Production CLI rendering needs no Java, Chrome, native Graphviz, frontend build or local server. The renderer bundles runtime assets in writable `.cache/runtime/`.
 
+![Payment verification rendered by the first command](/diagrams/sequence.png)
+
 ## Your first source
 
 Save this as `hello.puml`:

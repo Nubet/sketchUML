@@ -8,6 +8,12 @@ status: published
 
 # Capabilities and input
 
+## Explore rendered examples
+
+Select a family to see its exported PNG and the command that produced it. Open the image for full resolution.
+
+[family]
+
 ## Diagram families
 
 The shared renderer covers class, sequence, use-case, component, deployment, activity and state diagrams through PlantUML layout and geometry interpretation. Reviewed examples live in `examples/`; syntax coverage lives in `tests/corpus/`. Support depends on both PlantUML syntax and geometry interpretation; do not assume every upstream PlantUML extension is supported.
