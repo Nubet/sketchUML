@@ -118,8 +118,8 @@ export function Shell({
               <b>{label}</b>
               {matches
                 .filter((p) => p.group === label)
-                .map(({ slug: id }) => {
-                  const p = navigation.pages.find((p) => p.slug === id)!;
+                .map((p) => {
+                  const id = p.slug;
                   return (
                     <Link
                       key={id}
@@ -248,7 +248,13 @@ export function ExampleView({
           </>
         )}
         <a
-          href={"/#example=" + encodeURIComponent(source)}
+          href={
+            "/#example=" +
+            encodeURIComponent(source) +
+            (/^\/diagrams\/(recipe|architecture)-/.test(url ?? "")
+              ? "&look=architecture"
+              : "")
+          }
           target="_blank"
           rel="noreferrer"
         >

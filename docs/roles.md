@@ -21,7 +21,26 @@ A role is a color category inferred from the diagram. Inspect the declaration an
 | boundary | #f1f3f5 / #868e96 | Package frame |
 | error | #ffe3e3 / #c92a2a | Failed state |
 
-![Client, API, database and cloud in Classic](/diagrams/orders-orders.png)
+```plantuml
+@startuml
+left to right direction
+actor Customer
+package Platform {
+  component "Orders API" as Orders
+  database "Order store" as Store
+  component "Payment Failed" as Failure
+}
+cloud "Payment provider" as Provider
+Customer --> Orders
+Orders --> Store
+Orders --> Provider
+Provider --> Failure : rejected
+@enduml
+```
+
+![Six roles including Platform and Payment Failed](/diagrams/roles.png)
+
+Look for the gray Platform frame and the red Payment Failed component. Rename Payment Failed to Payment Review and compare the result. The component returns to service coloring while the rejected arrow still signals an error.
 
 ## Follow the decision order
 
@@ -38,6 +57,8 @@ The classifier in `src/semantic.ts` splits camel case and underscores for label 
 ![Nested package frames](/diagrams/component.png)
 
 The outer package is painted independently of its children. A role override affects every matching element. There is no per-ID role flag. If the categories misrepresent the model, use uniform color and label the relationships explicitly.
+
+For a simpler comparison, return to the four-element Orders model without the failure branch.
 
 ![Orders in uniform mode](/diagrams/orders-uniform.png)
 

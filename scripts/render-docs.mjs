@@ -27,16 +27,8 @@ for (const scheme of choices.scheme)
     "--scheme",
     scheme,
   );
-const architectureStyle = [
-  "--preset",
-  "artist-light",
-  "--visual",
-  "crosshatch",
-  "--scheme",
-  "classic",
-  "--font",
-  "Comic Shanns",
-];
+render("roles", "docs/roles.puml");
+const architectureStyle = variants.house;
 for (const name of ["browser", "node", "geometry", "cache"])
   render(
     "architecture-" + name,

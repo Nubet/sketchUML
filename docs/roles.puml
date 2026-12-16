@@ -1,0 +1,14 @@
+@startuml
+left to right direction
+actor Customer
+package Platform {
+  component "Orders API" as Orders
+  database "Order store" as Store
+  component "Payment Failed" as Failure
+}
+cloud "Payment provider" as Provider
+Customer --> Orders
+Orders --> Store
+Orders --> Provider
+Provider --> Failure : rejected
+@enduml

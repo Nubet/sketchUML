@@ -17,7 +17,8 @@ import {
   type RenderInput,
   type Settings,
 } from "../lib/contract";
-import { isStyle, presets } from "../../src/styles";
+import { visualStyle } from "../../src/visual";
+import { fonts, isStyle, presets } from "../../src/styles";
 import Toolbar, { closeMenus } from "./Toolbar";
 import { pngBlob } from "../lib/files";
 import { useRender } from "../lib/useRender";
@@ -66,10 +67,19 @@ export default function Workspace({
   useEffect(() => {
     if (location.hash.startsWith("#example=")) {
       try {
-        const source = decodeURIComponent(location.hash.slice(9));
+        const params = new URLSearchParams(location.hash.slice(1));
+        const source = params.get("example") ?? "";
         if (new TextEncoder().encode(source).length <= maxBytes) {
           example.current = true;
-          setInput({ ...defaults, source });
+          const style =
+            params.get("look") === "architecture"
+              ? {
+                  ...defaults.style,
+                  ...visualStyle("crosshatch"),
+                  fontFamily: fonts["Comic Shanns"],
+                }
+              : defaults.style;
+          setInput({ ...defaults, style, source });
           return;
         }
       } catch {

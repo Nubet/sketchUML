@@ -12,8 +12,22 @@ status: published
 
 Install Node.js 24.16 or newer and npm. Run commands from the repository root unless stated otherwise.
 
+## Get a local checkout
+
+If you have Node but no project files, start in the parent directory where you want the checkout. If you already have the checkout, run npm ci from its root.
+
 ```sh
+git clone https://github.com/Nubet/sketchUML.git
+cd sketchUML
+node --version
 npm ci
+```
+
+For the interactive editor, also run `npm ci --prefix web` and `npm run dev:web`. Follow the URL printed by Next.js. The first page load uses local renderer assets built by the predev step.
+
+## Render a sample
+
+```sh
 npm run render:diagram -- examples/sequence/source.puml --output .cache/sequence.png
 ```
 
@@ -43,21 +57,8 @@ SVG is a standalone vector export; Excalidraw output can be opened in Excalidraw
 
 Invoke Node with the absolute path to `scripts/render-diagram.mjs`. Input, output, palette and configuration paths resolve against the calling directory. Installation remains in the SketchUML checkout. The package declares a local `sketchuml` executable for linked installations.
 
-## Get a local checkout
-
-If you have Node but no project files, start in the parent directory where you want the checkout. Run this once before the examples above.
-
-```sh
-git clone https://github.com/Nubet/sketchUML.git
-cd sketchUML
-node --version
-npm ci
-```
-
-For the interactive editor, also run `npm ci --prefix web` and `npm run dev:web`. Follow the URL printed by Next.js. The first page load uses local renderer assets built by the predev step.
-
 ## Check the result
 
-Open the sequence PNG. Customer should receive confirmation only after Bank replies to Store. Change Approved to Declined and render again. The confirmation still appears because PlantUML describes the messages you wrote. To model different outcomes use an alternative fragment.
+Open the sequence PNG. Customer should receive confirmation only after Bank replies to Store. In a copy of the sequence source, change Approved to Declined and render again. The confirmation still appears because PlantUML describes the messages you wrote. To model different outcomes use an alternative fragment.
 
 > **Tip** Keep the .puml file in version control. Editing an exported scene does not update the source.
