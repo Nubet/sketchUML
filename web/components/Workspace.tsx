@@ -76,7 +76,7 @@ export default function Workspace({
           [1, 2, 3].includes(saved.scale) &&
           typeof saved.transparent === "boolean"
         )
-          settings = saved;
+          settings = { ...saved, style: { ...defaults.style, ...saved.style } };
       } catch {
         /* Ignore incomplete settings from an older client. */
       }

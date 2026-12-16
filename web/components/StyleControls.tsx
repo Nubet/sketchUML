@@ -1,5 +1,5 @@
 import PalettePicker from "./PalettePicker";
-import { paletteFor } from "../../src/palettes";
+import { roles, roleColors } from "../../src/semantic";
 import {
   Check,
   ChevronDown,
@@ -10,6 +10,7 @@ import {
 import { useState } from "react";
 import {
   defaultPreset,
+  presentationDefaults,
   presets,
   drawings,
   themes,
@@ -82,8 +83,9 @@ export default function StyleControls({
 }) {
   const { style, presetId } = settings;
   const active = presets.find((p) => p.id === presetId) ?? defaultPreset;
-  const custom = (Object.keys(active.style) as (keyof DiagramStyle)[]).some(
-    (k) => style[k] !== active.style[k],
+  const initial: DiagramStyle = { ...active.style, ...presentationDefaults };
+  const custom = (Object.keys(style) as (keyof DiagramStyle)[]).some(
+    (k) => style[k] !== initial[k],
   );
   const [expanded, setExpanded] = useState<Color>();
   function update(patch: Partial<DiagramStyle>) {
@@ -95,7 +97,9 @@ export default function StyleControls({
   function apply(p: typeof defaultPreset, reset = false) {
     change({
       presetId: p.id,
-      style: reset ? p.style : { ...p.style, ...paletteFor(style)?.colors },
+      style: reset
+        ? initial
+        : { ...style, roughness: p.style.roughness, theme: p.style.theme },
     });
     setExpanded(undefined);
   }
@@ -143,7 +147,7 @@ export default function StyleControls({
           <PalettePicker
             style={style}
             select={(colors) => {
-              change({ style: { ...style, ...colors } });
+              change({ style: { ...style, ...colors, semantic: false } });
               close();
             }}
           />
@@ -179,6 +183,80 @@ export default function StyleControls({
             value={style.theme}
             select={(theme) => update({ theme })}
           />
+          <h3>Semantic colors</h3>
+          <label>
+            Color by UML role
+            <input
+              type="checkbox"
+              checked={!!style.semantic}
+              onChange={(e) => update({ semantic: e.target.checked })}
+            />
+          </label>
+          {style.semantic && (
+            <>
+              <p>
+                Choose fill and outline for each role. Uniform palettes turn
+                role colors off.
+              </p>
+              {roles.map((role) => {
+                const pair = style.rolePalette?.[role] ?? roleColors[role];
+                return (
+                  <div key={role} className="role-colors">
+                    <span>{role}</span>
+                    {pair.map((color, i) => (
+                      <input
+                        key={i}
+                        type="color"
+                        aria-label={role + (i ? " outline" : " fill")}
+                        value={color}
+                        onChange={(e) => {
+                          const next: [string, string] = [...pair];
+                          next[i] = e.target.value;
+                          update({
+                            rolePalette: { ...style.rolePalette, [role]: next },
+                          });
+                        }}
+                      />
+                    ))}
+                  </div>
+                );
+              })}
+              <button
+                disabled={!style.rolePalette}
+                onClick={() => update({ rolePalette: undefined })}
+              >
+                Restore role colors
+              </button>
+            </>
+          )}
+          <h3>Layout</h3>
+          <Choice
+            label="Spacing"
+            options={{ Compact: "compact", Normal: "normal", Wide: "wide" }}
+            value={style.spacing ?? "normal"}
+            select={(spacing: NonNullable<DiagramStyle["spacing"]>) =>
+              update({ spacing })
+            }
+          />
+          <Choice
+            label="Routing"
+            options={{ Automatic: "auto", Polyline: "polyline" }}
+            value={style.routing ?? "auto"}
+            select={(routing: NonNullable<DiagramStyle["routing"]>) =>
+              update({ routing })
+            }
+          />
+          <label>
+            Outer margin
+            <input
+              type="range"
+              min="0"
+              max="128"
+              value={style.padding ?? presentationDefaults.padding}
+              onChange={(e) => update({ padding: e.target.valueAsNumber })}
+            />
+            {style.padding ?? presentationDefaults.padding}px
+          </label>
           <h3>Lines & shapes</h3>
           <Choice
             label="Fill style"
@@ -207,7 +285,7 @@ export default function StyleControls({
           <PalettePicker
             style={style}
             select={(colors) => {
-              change({ style: { ...style, ...colors } });
+              change({ style: { ...style, ...colors, semantic: false } });
               setExpanded(undefined);
             }}
           />
@@ -251,6 +329,14 @@ export default function StyleControls({
             </div>
           ))}
           <h3>Typography</h3>
+          <label>
+            Text hierarchy
+            <input
+              type="checkbox"
+              checked={!!style.hierarchy}
+              onChange={(e) => update({ hierarchy: e.target.checked })}
+            />
+          </label>
           <Choice
             label="Font family"
             options={fonts}

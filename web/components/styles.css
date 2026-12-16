@@ -208,3 +208,17 @@
     top: 2px;
   }
 }
+
+.advanced .role-colors {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 9px;
+  text-transform: capitalize;
+}
+.role-colors input {
+  width: 46px;
+  height: 26px;
+  cursor: pointer;
+}

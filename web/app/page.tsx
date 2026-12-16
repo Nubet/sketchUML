@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { defaultPreset } from "../../src/styles";
+import { defaultPreset, presentationDefaults } from "../../src/styles";
 import Workspace from "../components/Workspace";
 import { excalidrawPreset } from "../../src/config";
 const sources = [
@@ -25,7 +25,7 @@ export default function Page() {
         scale: output.pngScale as 2,
         transparent: !output.background,
         presetId: defaultPreset.id,
-        style: defaultPreset.style,
+        style: { ...defaultPreset.style, ...presentationDefaults },
       }}
     />
   );
