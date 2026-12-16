@@ -1,5 +1,5 @@
-import { applyDarkModeFilter } from "@excalidraw/common";
-import { roles, roleColors } from "../../src/semantic";
+import { displayColor } from "../../src/styles";
+import { roles, roleDefaults, paletteKey } from "../../src/semantic";
 import { Check } from "lucide-react";
 import { palettes, paletteFor } from "../../src/palettes";
 import type { DiagramStyle } from "../../src/styles";
@@ -16,7 +16,7 @@ export default function PalettePicker({
 }) {
   const current = style.semantic ? undefined : paletteFor(style);
   function preview(color: string) {
-    return style.theme === "dark" ? applyDarkModeFilter(color) : color;
+    return displayColor(style, color);
   }
   return (
     <div className="palette-picker" role="group" aria-label="Color palette">
@@ -33,13 +33,14 @@ export default function PalettePicker({
           <span aria-hidden="true">
             {roles.map((role) => {
               const [fill, stroke] =
-                style.rolePalette?.[role] ?? roleColors[role];
+                style[paletteKey(style.theme)]?.[role] ??
+                roleDefaults(style.theme)[role];
               return (
                 <i
                   key={role}
                   style={{
-                    background: preview(fill),
-                    borderColor: preview(stroke),
+                    background: fill,
+                    borderColor: stroke,
                   }}
                 />
               );

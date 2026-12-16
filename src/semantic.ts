@@ -1,3 +1,9 @@
+import {
+  applyDarkModeFilter,
+  COLOR_PALETTE as colors,
+  DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX as fillIndex,
+  DEFAULT_ELEMENT_STROKE_COLOR_INDEX as strokeIndex,
+} from "@excalidraw/common";
 export const roleColors = {
   client: ["#d0ebff", "#1971c2"],
   service: ["#e5dbff", "#6741d9"],
@@ -8,13 +14,23 @@ export const roleColors = {
 } as const;
 export type Role = keyof typeof roleColors;
 export type RolePalette = Partial<Record<Role, readonly [string, string]>>;
+function darkPair(shades: readonly string[]) {
+  return [
+    applyDarkModeFilter(shades[fillIndex]),
+    applyDarkModeFilter(shades[strokeIndex]),
+  ] as const;
+}
 export const darkRoleColors = {
-  client: ["#154163", "#56a2e8"],
-  service: ["#493b72", "#b595ff"],
-  storage: ["#043b0c", "#3a994c"],
-  external: ["#4d2b02", "#f17634"],
-  boundary: ["#282c2f", "#6e757c"],
-  error: ["#5b2d2d", "#ff8383"],
+  client: darkPair(colors.blue),
+  service: darkPair(colors.violet),
+  storage: darkPair(colors.green),
+  external: darkPair(colors.orange),
+  // Open Color gray 3 is between the gray shades exposed by Excalidraw.
+  boundary: [
+    applyDarkModeFilter("#dee2e6"),
+    applyDarkModeFilter(colors.gray[3]),
+  ],
+  error: darkPair(colors.red),
 } as const satisfies Required<RolePalette>;
 
 export function roleDefaults(theme?: string) {

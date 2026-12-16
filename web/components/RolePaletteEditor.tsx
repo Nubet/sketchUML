@@ -1,8 +1,10 @@
-import { roles, roleColors, type RolePalette } from "../../src/semantic";
+import { roles, roleDefaults, type RolePalette } from "../../src/semantic";
 export default function RolePaletteEditor({
+  theme,
   value,
   onChange,
 }: {
+  theme: string;
   value?: RolePalette;
   onChange: (palette?: RolePalette) => void;
 }) {
@@ -14,7 +16,7 @@ export default function RolePaletteEditor({
         <span>Outline</span>
       </div>
       {roles.map((role) => {
-        const pair = value?.[role] ?? roleColors[role];
+        const pair = value?.[role] ?? roleDefaults(theme)[role];
         return (
           <div key={role} className="role-colors">
             <span>
@@ -47,7 +49,7 @@ export default function RolePaletteEditor({
         );
       })}
       <button disabled={!value} onClick={() => onChange()}>
-        Restore role colors
+        Restore {theme} role colors
       </button>
     </>
   );

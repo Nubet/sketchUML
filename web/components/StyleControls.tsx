@@ -1,3 +1,4 @@
+import { paletteKey } from "../../src/semantic";
 import PalettePicker from "./PalettePicker";
 import RolePaletteEditor from "./RolePaletteEditor";
 import {
@@ -9,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import {
+  displayColor,
   defaultPreset,
   presentationDefaults,
   presets,
@@ -82,6 +84,7 @@ export default function StyleControls({
   close: () => void;
 }) {
   const { style, presetId } = settings;
+  const roleKey = paletteKey(style.theme);
   const active = presets.find((p) => p.id === presetId) ?? defaultPreset;
   const initial: DiagramStyle = { ...active.style, ...presentationDefaults };
   const custom = (Object.keys(style) as (keyof DiagramStyle)[]).some(
@@ -205,6 +208,12 @@ export default function StyleControls({
           </div>
           {section === "Colors" && (
             <>
+              <Choice
+                label="Diagram theme"
+                options={themes}
+                value={style.theme}
+                select={(theme) => update({ theme })}
+              />
               <label>
                 Color by UML role
                 <input
@@ -215,8 +224,9 @@ export default function StyleControls({
               </label>
               {style.semantic && (
                 <RolePaletteEditor
-                  value={style.rolePalette}
-                  onChange={(rolePalette) => update({ rolePalette })}
+                  theme={style.theme}
+                  value={style[roleKey]}
+                  onChange={(rolePalette) => update({ [roleKey]: rolePalette })}
                 />
               )}
               {!style.semantic && (
@@ -243,10 +253,12 @@ export default function StyleControls({
                         ? "Text & lines"
                         : colors[key]}
                       <span className="space" />
-                      <small>{style[key]}</small>
+                      <small>{displayColor(style, style[key])}</small>
                       <span
                         className="swatch"
-                        style={{ backgroundColor: style[key] }}
+                        style={{
+                          backgroundColor: displayColor(style, style[key]),
+                        }}
                       />
                       <ChevronDown />
                     </button>
@@ -260,10 +272,12 @@ export default function StyleControls({
                           .map((c) => (
                             <button
                               key={c}
-                              title={c}
-                              aria-label={c}
+                              title={displayColor(style, c)}
+                              aria-label={displayColor(style, c)}
                               aria-pressed={style[key] === c}
-                              style={{ backgroundColor: c }}
+                              style={{
+                                backgroundColor: displayColor(style, c),
+                              }}
                               onClick={() => {
                                 update({ [key]: c });
                                 setExpanded(undefined);
@@ -274,11 +288,12 @@ export default function StyleControls({
                     )}
                   </div>
                 ))}
-              <p>
-                {style.semantic &&
-                  "Turn off role colors to use a uniform palette. "}{" "}
-                Dark mode adapts these colors on export.
-              </p>
+              {style.semantic && (
+                <p>
+                  Light and dark role colors are saved separately. Turn off role
+                  colors to use a uniform palette.
+                </p>
+              )}
             </>
           )}
           {section === "Drawing" && (
