@@ -1,5 +1,5 @@
 import PalettePicker from "./PalettePicker";
-import { roles, roleColors } from "../../src/semantic";
+import RolePaletteEditor from "./RolePaletteEditor";
 import {
   Check,
   ChevronDown,
@@ -87,10 +87,17 @@ export default function StyleControls({
   const custom = (Object.keys(style) as (keyof DiagramStyle)[]).some(
     (k) => style[k] !== initial[k],
   );
+  const [section, setSection] = useState("Colors");
   const [expanded, setExpanded] = useState<Color>();
   function update(patch: Partial<DiagramStyle>) {
+    const next = { ...style, ...patch };
+    const preset = presets.find(
+      (p) =>
+        p.style.roughness === next.roughness && p.style.theme === next.theme,
+    );
     change({
-      style: { ...style, ...patch },
+      style: next,
+      presetId: preset?.id ?? presetId,
       ...(patch.canvasColor ? { transparent: false } : {}),
     });
   }
@@ -146,6 +153,10 @@ export default function StyleControls({
           ))}
           <PalettePicker
             style={style}
+            enableRoles={() => {
+              update({ semantic: true });
+              close();
+            }}
             select={(colors) => {
               change({ style: { ...style, ...colors, semantic: false } });
               close();
@@ -165,206 +176,232 @@ export default function StyleControls({
         <div className="menu right advanced">
           <div className="panel-title">
             <b>Advanced Settings</b>
-            <button disabled={!custom} onClick={() => apply(active, true)}>
+            <button
+              disabled={!custom}
+              onClick={() => apply(active, true)}
+              title="Reset all sections to the selected preset"
+            >
               <RotateCcw />
-              Reset to preset
+              Reset all
             </button>
           </div>
-          <h3>Diagram</h3>
-          <Choice
-            label="Drawing style"
-            options={drawings}
-            value={style.roughness}
-            select={(roughness) => update({ roughness })}
-          />
-          <Choice
-            label="Theme"
-            options={themes}
-            value={style.theme}
-            select={(theme) => update({ theme })}
-          />
-          <h3>Semantic colors</h3>
-          <label>
-            Color by UML role
-            <input
-              type="checkbox"
-              checked={!!style.semantic}
-              onChange={(e) => update({ semantic: e.target.checked })}
-            />
-          </label>
-          {style.semantic && (
-            <>
-              <p>
-                Choose fill and outline for each role. Uniform palettes turn
-                role colors off.
-              </p>
-              {roles.map((role) => {
-                const pair = style.rolePalette?.[role] ?? roleColors[role];
-                return (
-                  <div key={role} className="role-colors">
-                    <span>{role}</span>
-                    {pair.map((color, i) => (
-                      <input
-                        key={i}
-                        type="color"
-                        aria-label={role + (i ? " outline" : " fill")}
-                        value={color}
-                        onChange={(e) => {
-                          const next: [string, string] = [...pair];
-                          next[i] = e.target.value;
-                          update({
-                            rolePalette: { ...style.rolePalette, [role]: next },
-                          });
-                        }}
-                      />
-                    ))}
-                  </div>
-                );
-              })}
+          <div
+            className="style-sections"
+            role="group"
+            aria-label="Settings section"
+          >
+            {["Colors", "Drawing", "Text", "Layout"].map((name) => (
               <button
-                disabled={!style.rolePalette}
-                onClick={() => update({ rolePalette: undefined })}
+                key={name}
+                aria-pressed={section === name}
+                onClick={() => {
+                  setSection(name);
+                  setExpanded(undefined);
+                }}
               >
-                Restore role colors
+                {name}
               </button>
+            ))}
+          </div>
+          {section === "Colors" && (
+            <>
+              <label>
+                Color by UML role
+                <input
+                  type="checkbox"
+                  checked={!!style.semantic}
+                  onChange={(e) => update({ semantic: e.target.checked })}
+                />
+              </label>
+              {style.semantic && (
+                <RolePaletteEditor
+                  value={style.rolePalette}
+                  onChange={(rolePalette) => update({ rolePalette })}
+                />
+              )}
+              {!style.semantic && (
+                <PalettePicker
+                  style={style}
+                  select={(colors) => {
+                    change({ style: { ...style, ...colors, semantic: false } });
+                    setExpanded(undefined);
+                  }}
+                />
+              )}
+              {(Object.keys(colors) as Color[])
+                .filter((key) => !style.semantic || key !== "backgroundColor")
+                .map((key) => (
+                  <div key={key}>
+                    <button
+                      className="color-row"
+                      aria-expanded={expanded === key}
+                      onClick={() =>
+                        setExpanded(expanded === key ? undefined : key)
+                      }
+                    >
+                      {style.semantic && key === "strokeColor"
+                        ? "Text & lines"
+                        : colors[key]}
+                      <span className="space" />
+                      <small>{style[key]}</small>
+                      <span
+                        className="swatch"
+                        style={{ backgroundColor: style[key] }}
+                      />
+                      <ChevronDown />
+                    </button>
+                    {expanded === key && (
+                      <div className="swatches">
+                        {palette
+                          .filter(
+                            (c) =>
+                              c !== "transparent" || key === "backgroundColor",
+                          )
+                          .map((c) => (
+                            <button
+                              key={c}
+                              title={c}
+                              aria-label={c}
+                              aria-pressed={style[key] === c}
+                              style={{ backgroundColor: c }}
+                              onClick={() => {
+                                update({ [key]: c });
+                                setExpanded(undefined);
+                              }}
+                            />
+                          ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              <p>
+                {style.semantic &&
+                  "Turn off role colors to use a uniform palette. "}{" "}
+                Dark mode adapts these colors on export.
+              </p>
             </>
           )}
-          <h3>Layout</h3>
-          <Choice
-            label="Spacing"
-            options={{ Compact: "compact", Normal: "normal", Wide: "wide" }}
-            value={style.spacing ?? "normal"}
-            select={(spacing: NonNullable<DiagramStyle["spacing"]>) =>
-              update({ spacing })
-            }
-          />
-          <Choice
-            label="Routing"
-            options={{ Automatic: "auto", Polyline: "polyline" }}
-            value={style.routing ?? "auto"}
-            select={(routing: NonNullable<DiagramStyle["routing"]>) =>
-              update({ routing })
-            }
-          />
-          <label>
-            Outer margin
-            <input
-              type="range"
-              min="0"
-              max="128"
-              value={style.padding ?? presentationDefaults.padding}
-              onChange={(e) => update({ padding: e.target.valueAsNumber })}
-            />
-            {style.padding ?? presentationDefaults.padding}px
-          </label>
-          <h3>Lines & shapes</h3>
-          <Choice
-            label="Fill style"
-            options={choices(fills)}
-            value={style.fillStyle}
-            select={(fillStyle) => update({ fillStyle })}
-          />
-          <Choice
-            label="Stroke width"
-            options={choices(widths)}
-            value={style.strokeWidth}
-            select={(strokeWidth) => update({ strokeWidth })}
-          />
-          <Choice
-            label="Stroke style"
-            options={choices(strokes)}
-            value={style.strokeStyle}
-            select={(strokeStyle) => update({ strokeStyle })}
-          />
-          <Choice
-            label="Edges"
-            options={choices(edges)}
-            value={style.edges}
-            select={(edges) => update({ edges })}
-          />
-          <PalettePicker
-            style={style}
-            select={(colors) => {
-              change({ style: { ...style, ...colors, semantic: false } });
-              setExpanded(undefined);
-            }}
-          />
-          {(Object.keys(colors) as Color[]).map((key) => (
-            <div key={key}>
-              <button
-                className="color-row"
-                aria-expanded={expanded === key}
-                onClick={() => setExpanded(expanded === key ? undefined : key)}
-              >
-                {colors[key]}
-                <span className="space" />
-                <small>{style[key]}</small>
-                <span
-                  className="swatch"
-                  style={{ backgroundColor: style[key] }}
+          {section === "Drawing" && (
+            <>
+              <h3>Diagram</h3>
+              <Choice
+                label="Drawing style"
+                options={drawings}
+                value={style.roughness}
+                select={(roughness) => update({ roughness })}
+              />
+              <Choice
+                label="Theme"
+                options={themes}
+                value={style.theme}
+                select={(theme) => update({ theme })}
+              />
+              <h3>Lines & shapes</h3>
+              <Choice
+                label="Fill style"
+                options={choices(fills)}
+                value={style.fillStyle}
+                select={(fillStyle) => update({ fillStyle })}
+              />
+              <Choice
+                label="Stroke width"
+                options={choices(widths)}
+                value={style.strokeWidth}
+                select={(strokeWidth) => update({ strokeWidth })}
+              />
+              <Choice
+                label="Stroke style"
+                options={choices(strokes)}
+                value={style.strokeStyle}
+                select={(strokeStyle) => update({ strokeStyle })}
+              />
+              <Choice
+                label="Edges"
+                options={choices(edges)}
+                value={style.edges}
+                select={(edges) => update({ edges })}
+              />
+              <hr />
+              <label>
+                Opacity
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={style.opacity}
+                  onChange={(e) => update({ opacity: e.target.valueAsNumber })}
                 />
-                <ChevronDown />
-              </button>
-              {expanded === key && (
-                <div className="swatches">
-                  {palette
-                    .filter(
-                      (c) => c !== "transparent" || key === "backgroundColor",
-                    )
-                    .map((c) => (
-                      <button
-                        key={c}
-                        title={c}
-                        aria-label={c}
-                        aria-pressed={style[key] === c}
-                        style={{ backgroundColor: c }}
-                        onClick={() => {
-                          update({ [key]: c });
-                          setExpanded(undefined);
-                        }}
-                      />
-                    ))}
-                </div>
+                {style.opacity}%
+              </label>
+            </>
+          )}
+          {section === "Text" && (
+            <>
+              <h3>Typography</h3>
+              <label>
+                Text hierarchy
+                <input
+                  type="checkbox"
+                  checked={!!style.hierarchy}
+                  onChange={(e) => update({ hierarchy: e.target.checked })}
+                />
+              </label>
+              <Choice
+                label="Font family"
+                options={fonts}
+                value={style.fontFamily}
+                select={(fontFamily) => update({ fontFamily })}
+              />
+              <Choice
+                label="Font size"
+                options={choices(sizes)}
+                value={style.fontSize}
+                select={(fontSize) => update({ fontSize })}
+              />
+              {style.hierarchy && (
+                <p>
+                  Group titles are 125% of the base size, members 90% and arrow
+                  labels 85%. Labels stay at least 14 px.
+                </p>
               )}
-            </div>
-          ))}
-          <h3>Typography</h3>
-          <label>
-            Text hierarchy
-            <input
-              type="checkbox"
-              checked={!!style.hierarchy}
-              onChange={(e) => update({ hierarchy: e.target.checked })}
-            />
-          </label>
-          <Choice
-            label="Font family"
-            options={fonts}
-            value={style.fontFamily}
-            select={(fontFamily) => update({ fontFamily })}
-          />
-          <Choice
-            label="Font size"
-            options={choices(sizes)}
-            value={style.fontSize}
-            select={(fontSize) => update({ fontSize })}
-          />
-          <hr />
-          <label>
-            Opacity
-            <input
-              type="range"
-              min="0"
-              max="100"
-              value={style.opacity}
-              onChange={(e) => update({ opacity: e.target.valueAsNumber })}
-            />
-            {style.opacity}%
-          </label>
-          <p>
-            Colors use the light palette. Dark mode converts them on export. UML
-            symbols and relationship patterns are preserved.
-          </p>
+            </>
+          )}
+          {section === "Layout" && (
+            <>
+              <h3>Layout</h3>
+              <Choice
+                label="Spacing"
+                options={{ Compact: "compact", Normal: "normal", Wide: "wide" }}
+                value={style.spacing ?? "normal"}
+                select={(spacing: NonNullable<DiagramStyle["spacing"]>) =>
+                  update({ spacing })
+                }
+              />
+              <Choice
+                label="Routing"
+                options={{ Automatic: "auto", Polyline: "polyline" }}
+                value={style.routing ?? "auto"}
+                select={(routing: NonNullable<DiagramStyle["routing"]>) =>
+                  update({ routing })
+                }
+              />
+              <label>
+                Outer margin
+                <input
+                  type="range"
+                  min="0"
+                  max="128"
+                  value={style.padding ?? presentationDefaults.padding}
+                  onChange={(e) => update({ padding: e.target.valueAsNumber })}
+                />
+                {style.padding ?? presentationDefaults.padding}px
+              </label>
+              <p>
+                Automatic routing keeps curves clear of labels where possible.
+                Polyline requests straight segments for graph diagrams.
+              </p>
+            </>
+          )}
         </div>
       </details>
     </>
