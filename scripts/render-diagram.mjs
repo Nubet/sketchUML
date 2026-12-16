@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { paletteKey } from "../src/semantic.ts";
+import { looks, schemes, schemeColors, visualStyle } from "../src/visual.ts";
+import { paletteKey, validPalette } from "../src/semantic.ts";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -16,6 +17,8 @@ const help = `Usage: node scripts/render-diagram.mjs input.puml --output file.pn
   --output PATH    Write a .png, .svg or .excalidraw file
   --source TEXT    Render inline PlantUML instead of a file (use - for stdin)
   --preset ID      Drawing style (default: ${defaultPreset.id})
+  --visual NAME    ${Object.keys(looks).join(", ")}
+  --scheme NAME    ${schemes.join(", ")}
   --classic        Use the original monochrome layout
   --uniform        Disable role colors
   --flat-text      Disable typographic hierarchy
@@ -45,6 +48,8 @@ function parseCommand() {
     allowPositionals: true,
     options: {
       "paper-ink": { type: "boolean" },
+      visual: { type: "string" },
+      scheme: { type: "string" },
       classic: { type: "boolean" },
       uniform: { type: "boolean" },
       "flat-text": { type: "boolean" },
@@ -85,12 +90,24 @@ function parseCommand() {
     ...preset.style,
     ...(values.classic ? {} : presentationDefaults),
   };
+  if (values.visual !== undefined) {
+    if (!Object.hasOwn(looks, values.visual))
+      throw Error("Unknown visual style");
+    Object.assign(style, visualStyle(values.visual));
+  }
+  if (values.scheme !== undefined) {
+    if (!schemes.includes(values.scheme) || values.uniform || values.classic)
+      throw Error("Choose a valid role scheme with role colors enabled");
+    style[paletteKey(style.theme)] = schemeColors(values.scheme, style.theme);
+  }
   if (values.uniform) style.semantic = false;
   if (values["flat-text"]) style.hierarchy = false;
-  if (values.palette !== undefined)
-    style[paletteKey(style.theme)] = JSON.parse(
-      readFileSync(values.palette, "utf8"),
-    );
+  if (values.palette !== undefined) {
+    const custom = JSON.parse(readFileSync(values.palette, "utf8"));
+    if (!validPalette(custom)) throw Error("Invalid palette");
+    const key = paletteKey(style.theme);
+    style[key] = { ...style[key], ...custom };
+  }
   if (values.spacing !== undefined) style.spacing = values.spacing;
   if (values.routing !== undefined) style.routing = values.routing;
   if (values.padding !== undefined) style.padding = Number(values.padding);
