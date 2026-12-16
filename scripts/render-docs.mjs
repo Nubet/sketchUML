@@ -13,7 +13,9 @@ function render(name, source, ...flags) {
     { stdio: "inherit" },
   );
 }
-render("sequence", "examples/sequence/source.puml");
+import sources from "../docs/diagram-sources.json" with { type: "json" };
+for (const [name, path] of Object.entries(sources))
+  render(name, path + ".puml");
 for (const look of choices.visual)
   render(look, "docs/orders.puml", "--visual", look);
 for (const scheme of choices.scheme)
@@ -25,16 +27,6 @@ for (const scheme of choices.scheme)
     "--scheme",
     scheme,
   );
-for (const [family, file] of Object.entries({
-  activity: "orders",
-  class: "checkout",
-  state: "order",
-  "use-case": "library",
-  deployment: "cluster",
-  object: "user",
-  component: "layers",
-}))
-  render(family, "tests/corpus/" + family + "/" + file + ".puml");
 const architectureStyle = [
   "--preset",
   "artist-light",

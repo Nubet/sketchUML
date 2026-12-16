@@ -7,7 +7,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import navigation from "../../../../docs/navigation.json";
 import "../docs.css";
-import { Shell, Snippet, CopyPage } from "../Shell";
+import { Shell, Snippet, CopyPage, ExampleView } from "../Shell";
 import { Terminal, Bot, Palette, ArrowRight, BookOpen } from "lucide-react";
 
 export const dynamicParams = false;
@@ -37,6 +37,12 @@ export default async function Docs({
   const raw = readFileSync(resolve("../docs", page.file), "utf8");
   const updated = /^updated: (.+)$/m.exec(raw)?.[1];
   const content = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
+  const examples: { source: string; url?: string; label?: string }[] = [];
+  const rendered = content.replace(
+    /\x60{3}plantuml\r?\n([\s\S]*?)\r?\n\x60{3}(?:\s+!\[([^\]]*)\]\((\/diagrams\/[^)]+)\))?/g,
+    (_, source, label, url) =>
+      "[example-" + (examples.push({ source, label, url }) - 1) + "]",
+  );
   const index = navigation.pages.indexOf(page);
   return (
     <Shell current={page.slug}>
@@ -138,7 +144,10 @@ export default async function Docs({
                 ),
                 p: ({ children }) =>
                   typeof children === "string" &&
-                  ["[visual]", "[scheme]", "[family]"].includes(children) ? (
+                  /^\[example-\d+\]$/.test(children) ? (
+                    <ExampleView {...examples[Number(children.slice(9, -1))]} />
+                  ) : typeof children === "string" &&
+                    ["[visual]", "[scheme]", "[family]"].includes(children) ? (
                     <Gallery kind={children.slice(1, -1)} />
                   ) : (
                     <p>{children}</p>
@@ -154,7 +163,7 @@ export default async function Docs({
                 },
               }}
             >
-              {content}
+              {rendered}
             </Markdown>
           </article>
         )}

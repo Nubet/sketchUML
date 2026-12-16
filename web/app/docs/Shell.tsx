@@ -223,3 +223,47 @@ export function CopyPage({ content }: { content: string }) {
     </>
   );
 }
+
+export function ExampleView({
+  source,
+  url,
+  label,
+}: {
+  source: string;
+  url?: string;
+  label?: string;
+}) {
+  const [code, toggle] = useState(false);
+  return (
+    <div className="diagram-gallery">
+      <div role="group" aria-label="Example view">
+        {url && (
+          <>
+            <button aria-pressed={!code} onClick={() => toggle(false)}>
+              Preview
+            </button>
+            <button aria-pressed={code} onClick={() => toggle(true)}>
+              Code
+            </button>
+          </>
+        )}
+        <a
+          href={"/#example=" + encodeURIComponent(source)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Open in editor ↗
+        </a>
+      </div>
+      {url && !code ? (
+        <a href={url} target="_blank" rel="noreferrer">
+          <img src={url} alt={label} />
+        </a>
+      ) : (
+        <Snippet>
+          <code>{source}</code>
+        </Snippet>
+      )}
+    </div>
+  );
+}

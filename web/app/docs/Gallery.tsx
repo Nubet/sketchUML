@@ -2,23 +2,15 @@
 import { useState } from "react";
 import { looks, schemes } from "../../../src/visual";
 import { Snippet } from "./Shell";
-const sources: Record<string, string> = {
-  sequence: "examples/sequence/source",
-  class: "tests/corpus/class/checkout",
-  activity: "tests/corpus/activity/orders",
-  state: "tests/corpus/state/order",
-  component: "tests/corpus/component/layers",
-  deployment: "tests/corpus/deployment/cluster",
-  object: "tests/corpus/object/user",
-  "use-case": "tests/corpus/use-case/library",
-};
+import catalog from "../../../docs/diagram-sources.json";
+const sources: Record<string, string> = catalog;
 export default function Gallery({ kind }: { kind: string }) {
   const options =
     kind === "visual"
       ? Object.keys(looks)
       : kind === "scheme"
         ? schemes
-        : Object.keys(sources);
+        : Object.keys(sources).filter((id) => !id.endsWith("-detail"));
   const [selected, select] = useState<string>(options[0]);
   const source = kind === "family" ? sources[selected] : "docs/orders";
   const flags =
@@ -55,6 +47,9 @@ export default function Gallery({ kind }: { kind: string }) {
           }
         />
       </a>
+      {kind === "family" && (
+        <a href={"/docs/" + selected}>View source and open in editor →</a>
+      )}
       <Snippet>
         <code>
           {"npm run render:diagram -- " +

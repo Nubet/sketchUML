@@ -14,9 +14,20 @@ Select a family to see its exported PNG and the command that produced it. Open t
 
 [family]
 
+## Choose a question
+
+- [Sequence diagrams](sequence.md) — Show who sends a message and when the reply arrives. Read time from top to bottom.
+- [Class diagrams](class.md) — Describe types and dependencies before tracking any individual objects.
+- [Component diagrams](component.md) — Map responsibilities and contracts between parts of an application.
+- [Deployment diagrams](deployment.md) — Show where an artifact runs and which network boundaries a request crosses.
+- [Activity diagrams](activity.md) — Use activities when the question is which step runs next after a decision.
+- [State diagrams](state.md) — Track the lifecycle of one entity across events. Each named node describes a condition that can persist.
+- [Object diagrams](object.md) — Illustrate a concrete snapshot when type definitions alone cannot explain a relationship.
+- [Use case diagrams](use-case.md) — Describe which goals each actor can pursue without specifying an implementation.
+
 ## Diagram families
 
-The shared renderer covers class, sequence, use-case, component, deployment, activity and state diagrams through PlantUML layout and geometry interpretation. Reviewed examples live in `examples/`; syntax coverage lives in `tests/corpus/`. Support depends on both PlantUML syntax and geometry interpretation; do not assume every upstream PlantUML extension is supported.
+The shared renderer covers class, sequence, use-case, component, deployment, activity, object and state diagrams through PlantUML layout and geometry interpretation. Reviewed examples live in `examples/`; syntax coverage lives in `tests/corpus/`. Support depends on both PlantUML syntax and geometry interpretation; do not assume every upstream PlantUML extension is supported.
 
 ## Input contract
 

@@ -1,0 +1,18 @@
+{
+  "sequence": "examples/sequence/source",
+  "class": "tests/corpus/class/checkout",
+  "activity": "tests/corpus/activity/orders",
+  "state": "tests/corpus/state/order",
+  "component": "tests/corpus/component/layers",
+  "deployment": "tests/corpus/deployment/cluster",
+  "object": "tests/corpus/object/user",
+  "use-case": "tests/corpus/use-case/library",
+  "sequence-detail": "tests/corpus/sequence/retry",
+  "class-detail": "tests/corpus/class/repository",
+  "component-detail": "tests/corpus/component/ports",
+  "deployment-detail": "tests/corpus/deployment/network",
+  "activity-detail": "tests/corpus/activity/login",
+  "state-detail": "tests/corpus/state/retry",
+  "object-detail": "tests/corpus/object/basket",
+  "use-case-detail": "tests/corpus/use-case/roles"
+}

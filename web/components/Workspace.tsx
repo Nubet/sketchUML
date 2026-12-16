@@ -62,7 +62,20 @@ export default function Workspace({
   const [notice, setNotice] = useState("");
   const file = useRef<HTMLInputElement>(null);
   const { last, failure, pending, render } = useRender(input);
+  const example = useRef(false);
   useEffect(() => {
+    if (location.hash.startsWith("#example=")) {
+      try {
+        const source = decodeURIComponent(location.hash.slice(9));
+        if (new TextEncoder().encode(source).length <= maxBytes) {
+          example.current = true;
+          setInput({ ...defaults, source });
+          return;
+        }
+      } catch {
+        /* Ignore malformed links. */
+      }
+    }
     try {
       let settings = defaults;
       try {
@@ -90,7 +103,7 @@ export default function Workspace({
     }
   }, [defaults]);
   useEffect(() => {
-    if (input)
+    if (input && !example.current)
       try {
         const { source, ...settings } = input;
         localStorage.setItem("source", source);
@@ -158,6 +171,11 @@ export default function Workspace({
         if (!(e.target as Element).closest("details[open]")) closeMenus();
       }}
     >
+      {example.current && input && (
+        <div className="example-note">
+          Example · Changes stay in this tab. Export before closing.
+        </div>
+      )}
       <Toolbar
         examples={examples}
         settings={settings}

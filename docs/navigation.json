@@ -28,6 +28,54 @@
       "group": "Diagram guides"
     },
     {
+      "slug": "sequence",
+      "file": "sequence.md",
+      "title": "Sequence diagrams",
+      "group": "Diagram guides"
+    },
+    {
+      "slug": "class",
+      "file": "class.md",
+      "title": "Class diagrams",
+      "group": "Diagram guides"
+    },
+    {
+      "slug": "component",
+      "file": "component.md",
+      "title": "Component diagrams",
+      "group": "Diagram guides"
+    },
+    {
+      "slug": "deployment",
+      "file": "deployment.md",
+      "title": "Deployment diagrams",
+      "group": "Diagram guides"
+    },
+    {
+      "slug": "activity",
+      "file": "activity.md",
+      "title": "Activity diagrams",
+      "group": "Diagram guides"
+    },
+    {
+      "slug": "state",
+      "file": "state.md",
+      "title": "State diagrams",
+      "group": "Diagram guides"
+    },
+    {
+      "slug": "object",
+      "file": "object.md",
+      "title": "Object diagrams",
+      "group": "Diagram guides"
+    },
+    {
+      "slug": "use-case",
+      "file": "use-case.md",
+      "title": "Use case diagrams",
+      "group": "Diagram guides"
+    },
+    {
       "slug": "styling",
       "title": "Visual styling",
       "file": "styling.md",

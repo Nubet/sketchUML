@@ -336,3 +336,11 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.example-note {
+  background: var(--soft);
+  color: var(--accent);
+  padding: 6px;
+  text-align: center;
+  font-size: 12px;
+}
