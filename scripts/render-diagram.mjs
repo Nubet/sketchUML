@@ -1,3 +1,4 @@
+import { paletteKey } from "../src/semantic.ts";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -79,7 +80,9 @@ function parseCommand() {
   if (values.uniform) style.semantic = false;
   if (values["flat-text"]) style.hierarchy = false;
   if (values.palette !== undefined)
-    style.rolePalette = JSON.parse(readFileSync(values.palette, "utf8"));
+    style[paletteKey(style.theme)] = JSON.parse(
+      readFileSync(values.palette, "utf8"),
+    );
   if (values.spacing !== undefined) style.spacing = values.spacing;
   if (values.routing !== undefined) style.routing = values.routing;
   if (values.padding !== undefined) style.padding = Number(values.padding);

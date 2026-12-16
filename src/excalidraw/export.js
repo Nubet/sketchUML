@@ -77,7 +77,7 @@ export async function render(input) {
       throw Error("Image exceeds export limits");
   }
   const config = {
-    theme: preset.style?.theme,
+    theme: preset.style?.semantic ? "light" : preset.style?.theme,
     padding,
     canvasBackgroundColor: background,
     ...packageFrame(elements, preset),

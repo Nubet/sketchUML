@@ -8,6 +8,21 @@ export const roleColors = {
 } as const;
 export type Role = keyof typeof roleColors;
 export type RolePalette = Partial<Record<Role, readonly [string, string]>>;
+export const darkRoleColors = {
+  client: ["#154163", "#56a2e8"],
+  service: ["#493b72", "#b595ff"],
+  storage: ["#043b0c", "#3a994c"],
+  external: ["#4d2b02", "#f17634"],
+  boundary: ["#282c2f", "#6e757c"],
+  error: ["#5b2d2d", "#ff8383"],
+} as const satisfies Required<RolePalette>;
+
+export function roleDefaults(theme?: string) {
+  return theme === "dark" ? darkRoleColors : roleColors;
+}
+export function paletteKey(theme?: string) {
+  return theme === "dark" ? "darkRolePalette" : "rolePalette";
+}
 export const roles = Object.keys(roleColors) as Role[];
 export function validPalette(value: unknown): value is RolePalette {
   return (

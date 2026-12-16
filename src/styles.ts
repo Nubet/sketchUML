@@ -1,5 +1,6 @@
 import { validPalette, type RolePalette } from "./semantic.ts";
 import {
+  applyDarkModeFilter,
   COLOR_PALETTE,
   DEFAULT_ELEMENT_PROPS,
   DEFAULT_FONT_FAMILY,
@@ -35,6 +36,7 @@ export interface DiagramStyle {
   routing?: "auto" | "polyline";
   semantic?: boolean;
   rolePalette?: RolePalette;
+  darkRolePalette?: RolePalette;
   hierarchy?: boolean;
   spacing?: "compact" | "normal" | "wide";
   padding?: number;
@@ -93,6 +95,7 @@ export function isStyle(value: unknown): value is DiagramStyle {
       s.routing === "polyline") &&
     (s.semantic === undefined || typeof s.semantic === "boolean") &&
     (s.hierarchy === undefined || typeof s.hierarchy === "boolean") &&
+    (s.darkRolePalette === undefined || validPalette(s.darkRolePalette)) &&
     (s.rolePalette === undefined || validPalette(s.rolePalette)) &&
     (s.spacing === undefined ||
       ["compact", "normal", "wide"].includes(s.spacing)) &&
@@ -116,20 +119,31 @@ export function isStyle(value: unknown): value is DiagramStyle {
     s.opacity <= 100
   );
 }
+export function displayColor(style: DiagramStyle, color: string) {
+  return style.theme === THEME.DARK && color !== "transparent"
+    ? applyDarkModeFilter(color)
+    : color;
+}
 export function renderConfig(
   style: DiagramStyle,
   scale: number,
   transparent: boolean,
 ): RenderConfig {
   const config: RenderConfig = structuredClone(excalidrawPreset);
-  config.style = style;
+  // Role pairs already contain final display colors. Convert neutral surfaces
+  // once here so both export formats can paint the same scene without a filter.
+  const color = (value: string) =>
+    style.semantic ? displayColor(style, value) : value;
+  config.style = { ...style, backgroundColor: color(style.backgroundColor) };
+  config.appearance.paper = color(config.appearance.paper);
+  config.appearance.activation = color(config.appearance.activation);
   if (style.hierarchy)
     config.layout.scale *= Math.max(1, style.fontSize / DEFAULT_FONT_SIZE);
   if (style.padding !== undefined) config.export.padding = style.padding;
   Object.assign(config.appearance, {
     roughness: style.roughness,
     stroke: style.strokeWidth,
-    ink: style.strokeColor,
+    ink: color(style.strokeColor),
     fontSize: style.fontSize,
     captionSize:
       (config.appearance.captionSize * style.fontSize) / DEFAULT_FONT_SIZE,
@@ -139,7 +153,7 @@ export function renderConfig(
   config.export = {
     ...config.export,
     pngScale: scale,
-    background: transparent ? false : style.canvasColor,
+    background: transparent ? false : color(style.canvasColor),
   };
   return config;
 }

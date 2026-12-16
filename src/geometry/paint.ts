@@ -1,11 +1,14 @@
 import type { RenderConfig } from "../config";
-import { classify, roleColors, type Role } from "../semantic";
+import { classify, roleDefaults, paletteKey, type Role } from "../semantic";
 import { isControlFill } from "./shapes";
 
 export function semanticPaint(doc: Document, config: RenderConfig) {
   const { style, appearance, sourceLines } = config;
   const type = doc.documentElement.getAttribute("data-diagram-type") ?? "";
-  const palette = { ...roleColors, ...style?.rolePalette };
+  const palette = {
+    ...roleDefaults(style?.theme),
+    ...style?.[paletteKey(style?.theme)],
+  };
   const groups = new Map<Element, Role>();
   if (style?.semantic) {
     for (const group of doc.querySelectorAll(".entity,.participant,.cluster")) {
@@ -39,7 +42,9 @@ export function semanticPaint(doc: Document, config: RenderConfig) {
       const strokeColor = failed
         ? palette.error[1]
         : dashed
-          ? "#495057"
+          ? style.theme === "dark"
+            ? "#a4aab0"
+            : "#495057"
           : appearance.ink;
       return {
         strokeColor,
