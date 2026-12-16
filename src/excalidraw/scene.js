@@ -59,7 +59,15 @@ export async function exportDiagramScene(scene, input, type, environment) {
     environment,
   };
   const result = await exportScene({ type, data, config });
-  if (type === "png") return result;
+  if (type === "png") {
+    if (result.size > 12000000)
+      throw Error(
+        "Export exceeds limits. Reduce the scale or split the diagram.",
+      );
+    return result;
+  }
+  if (new TextEncoder().encode(result.outerHTML).length > 12000000)
+    throw Error("Export exceeds limits. Split the diagram.");
   const masks = new Map();
   return result.outerHTML.replace(/mask-[\w-]+(?=[")])/g, (id) => {
     if (!masks.has(id)) masks.set(id, "mask-" + masks.size);

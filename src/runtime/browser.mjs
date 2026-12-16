@@ -36,22 +36,33 @@ const geometry = {
 const pipeline = createPipeline({
   layout,
   async scene(svg, input) {
+    const fontFamily = input.style.fontFamily ?? FONT_FAMILY.Excalifont;
     await Fonts.loadElementsFonts([
       {
         type: "text",
-        fontFamily: input.style.fontFamily ?? FONT_FAMILY.Excalifont,
+        fontFamily,
         originalText: svg,
       },
     ]);
+    const name = Object.keys(FONT_FAMILY).find(
+      (key) => FONT_FAMILY[key] === fontFamily,
+    );
+    if (
+      ![...document.fonts].some(
+        (font) => font.family.includes(name) && font.status === "loaded",
+      )
+    )
+      throw Error("Missing font: " + name);
     return createScene(svg, input, geometry);
   },
   exportScene: (scene, input, format) =>
     exportDiagramScene(scene, input, format),
 });
-export async function render(input) {
+export async function render(input, signal) {
   const start = performance.now();
-  const { scene, reused } = await pipeline.prepare(input);
+  const { scene, reused } = await pipeline.prepare(input, signal);
   const svg = await pipeline.export(scene, input, "svg");
+  signal?.throwIfAborted();
   return {
     svg,
     reused,

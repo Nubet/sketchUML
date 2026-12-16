@@ -166,6 +166,7 @@ export default function Workspace({
         change={change}
         result={ready ? last.result : undefined}
         copy={copy}
+        exportError={setNotice}
       />
       <nav aria-label="Workspace">
         {(["Code", "Preview"] as const).map((name) => (

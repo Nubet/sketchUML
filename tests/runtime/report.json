@@ -1,11 +1,6 @@
 {
   "platform": "win32",
-  "node": {
-    "initializationMs": 695,
-    "firstPrepareMs": 444,
-    "meanPrepareMs": 23,
-    "meanExportSvgAndPngMs": 17
-  },
+  "nodeVersion": "v24.16.0",
   "plantuml": "1.2026.10",
   "excalidraw": "0.18.0-0d9da45",
   "cases": 80,
@@ -19,22 +14,28 @@
     "state",
     "use-case"
   ],
+  "node": {
+    "initializationMs": 781,
+    "firstPrepareMs": 457,
+    "meanPrepareMs": 23,
+    "meanExportSvgAndPngMs": 19
+  },
   "browser": {
-    "firstPreviewMs": 1599.1490999999999,
+    "firstPreviewMs": 1575.2705,
     "meanRenderSvgMs": 24,
-    "meanExportPngMs": 6,
+    "meanExportPngMs": 7,
     "meanPresetFontChangeMs": 24
   },
   "assets": [
     {
       "file": "web/out/renderer/index.js",
-      "bytes": 7281163,
-      "gzipBytes": 2318934
+      "bytes": 7281609,
+      "gzipBytes": 2319091
     },
     {
       "file": "web/out/renderer/layout-worker.js",
-      "bytes": 5281060,
-      "gzipBytes": 1622596
+      "bytes": 5280674,
+      "gzipBytes": 1622403
     },
     {
       "file": "web/out/renderer/fonts/Xiaolai/Xiaolai-Regular-019d66dcad46dc156b162d267f981c20.woff2",
@@ -1207,6 +1208,7 @@
       "gzipBytes": 20240
     }
   ],
+  "webBytes": 42436833,
   "limitations": [
     "Historical pixel baseline requires Chrome 158; tests ran on Chrome 159 without replacing snapshots.",
     "Native Canvas font metrics and JS Graphviz produce natural layout and raster differences.",

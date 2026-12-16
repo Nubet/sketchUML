@@ -15,6 +15,8 @@ await build({
   format: "esm",
   platform: "browser",
   loader: { ".css": "empty" },
+  // Monaco exposes AMD's define globally; bundled UMD dependencies must use
+  // their module exports rather than accidentally registering with Monaco.
   define: { "process.env.NODE_ENV": '"production"', define: "undefined" },
 });
 cpSync(

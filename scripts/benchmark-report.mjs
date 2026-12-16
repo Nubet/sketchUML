@@ -48,6 +48,9 @@ const report = {
     bytes: statSync(file).size,
     gzipBytes: gzipSync(readFileSync(file)).length,
   })),
+  webBytes: globSync("web/out/**/*")
+    .filter((file) => statSync(file).isFile())
+    .reduce((total, file) => total + statSync(file).size, 0),
   limitations: [
     "Historical pixel baseline requires Chrome 158; tests ran on Chrome 159 without replacing snapshots.",
     "Native Canvas font metrics and JS Graphviz produce natural layout and raster differences.",

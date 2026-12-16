@@ -29,7 +29,10 @@
     "compare": "node scripts/compare.mjs",
     "test:visual": "node scripts/compare.mjs --strict",
     "test:browser": "npm run build --prefix web && node scripts/test-browser-runtime.mjs",
-    "test:runtime": "npm run test:corpus && npm run test:browser"
+    "test:runtime": "npm run test:corpus && npm run test:browser",
+    "build:web": "npm run build --prefix web",
+    "dev:web": "npm run dev --prefix web",
+    "benchmark": "node scripts/benchmark-report.mjs"
   },
   "overrides": {
     "nanoid": "5.1.16"

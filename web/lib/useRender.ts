@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RenderInput, Failure, Result } from "./contract";
 let runtime:
-  Promise<{ render: (input: RenderInput) => Promise<Result> }> | undefined;
+  | Promise<{
+      render: (input: RenderInput, signal?: AbortSignal) => Promise<Result>;
+    }>
+  | undefined;
 function loadRenderer() {
   const url = "/renderer/index.js";
   return (runtime ??= import(
@@ -31,10 +34,9 @@ export function useRender(input: RenderInput | null) {
           if (controller.signal.aborted) return;
           const renderer = await loadRenderer();
           if (controller.signal.aborted) return;
-          const data = await renderer.render(input);
+          const data = await renderer.render(input, controller.signal);
           if (controller.signal.aborted) return;
-          if ("error" in data) setFailure(data);
-          else setLast({ input, result: data });
+          setLast({ input, result: data });
         } catch (error) {
           if (!controller.signal.aborted)
             setFailure({

@@ -29,3 +29,30 @@ test("pipeline reuses layout for color and scene for export scale", async () => 
   await pipeline.prepare({ ...input, style: { spacing: "wide" } });
   assert.equal(layouts, 2);
 });
+test("cancelled queued work is skipped and failures do not poison the pipeline", async () => {
+  let calls = 0;
+  const pipeline = createPipeline({
+    layout: async (source) => {
+      calls++;
+      if (source === "bad") throw Error("invalid");
+      return source;
+    },
+    scene: async (svg) => svg,
+    exportScene: async (scene) => scene,
+  });
+  const controller = new AbortController();
+  controller.abort();
+  await assert.rejects(
+    pipeline.prepare({ source: "cancelled", style: {} }, controller.signal),
+    { name: "AbortError" },
+  );
+  assert.equal(calls, 0);
+  await assert.rejects(
+    pipeline.prepare({ source: "bad", style: {} }),
+    /invalid/,
+  );
+  assert.equal(
+    (await pipeline.prepare({ source: "valid", style: {} })).scene,
+    "valid",
+  );
+});

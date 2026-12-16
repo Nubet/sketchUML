@@ -31,7 +31,9 @@ async function initialize() {
   };
   for (const file of globSync(fonts.replaceAll("\\", "/") + "/*/*.woff2")) {
     const family = basename(resolve(file, ".."));
-    GlobalFonts.registerFromPath(file, names[family] ?? family);
+    if (!GlobalFonts.registerFromPath(file, names[family] ?? family)) {
+      throw Error("Unable to register font: " + file);
+    }
   }
   const directory = resolve(root, ".cache/runtime");
   mkdirSync(directory, { recursive: true });
@@ -95,7 +97,8 @@ async function initialize() {
     textMetrics,
     loadFonts: async () => {},
   };
-  globalThis.Viz = viz;
+  let graphviz;
+  globalThis.Viz = { instance: () => (graphviz ??= viz.instance()) };
   return { ...scene, geometry, environment };
 }
 export async function createNodeRenderer() {
