@@ -102,3 +102,7 @@ npm run render:diagram -- web/public/architecture/browser.puml --output browser.
 ```
 
 Run `node scripts/render-docs.mjs` to refresh all published examples. For regression checks, start with `tests/color-mode.test.mjs` for palette changes and `tests/cli.test.mjs` for file handling. See [development and deployment](development.md) for runtime and visual checks.
+
+## Implementation guides
+
+[Runtime adapters](pipeline.md) · [Geometry and labels](geometry.md) · [Cache experiment](caching.md) · [Style resolution](style-resolution.md) · [Contribution checklist](contributing.md)

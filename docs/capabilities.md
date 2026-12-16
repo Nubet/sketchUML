@@ -42,3 +42,7 @@ Provide one UTF-8 diagram bounded by `@startuml` and `@enduml`, at most 32 KiB. 
 | Excalidraw | Further manual editing | Editable scene JSON, not a raster screenshot |
 
 Canvas transparency is independent of shape fills. Scale affects raster resolution rather than diagram semantics. Semantic role colors are inferred from declarations, diagram context and labels; they are not domain-specific annotations guaranteed to match every model.
+
+## Check compatibility
+
+Read [syntax and limits](limitations.md) before importing a large file. For format-specific limits see [export and transparency](export.md).

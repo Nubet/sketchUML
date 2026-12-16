@@ -232,6 +232,30 @@
       "group": "Internals"
     },
     {
+      "slug": "pipeline",
+      "file": "pipeline.md",
+      "title": "Runtime and rendering pipeline",
+      "group": "Internals"
+    },
+    {
+      "slug": "geometry",
+      "file": "geometry.md",
+      "title": "SVG geometry and labels",
+      "group": "Internals"
+    },
+    {
+      "slug": "caching",
+      "file": "caching.md",
+      "title": "Cache and cancellation",
+      "group": "Internals"
+    },
+    {
+      "slug": "style-resolution",
+      "file": "style-resolution.md",
+      "title": "Style resolution",
+      "group": "Internals"
+    },
+    {
       "slug": "troubleshooting",
       "title": "Troubleshooting",
       "file": "troubleshooting.md",
@@ -241,6 +265,30 @@
       "slug": "development",
       "title": "Development and deployment",
       "file": "development.md",
+      "group": "Resources"
+    },
+    {
+      "slug": "limitations",
+      "file": "limitations.md",
+      "title": "Syntax and limits",
+      "group": "Resources"
+    },
+    {
+      "slug": "faq",
+      "file": "faq.md",
+      "title": "Frequently asked questions",
+      "group": "Resources"
+    },
+    {
+      "slug": "contributing",
+      "file": "contributing.md",
+      "title": "Contributing",
+      "group": "Resources"
+    },
+    {
+      "slug": "deployment-guide",
+      "file": "deployment-guide.md",
+      "title": "Static deployment",
       "group": "Resources"
     }
   ]

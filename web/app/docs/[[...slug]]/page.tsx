@@ -25,7 +25,15 @@ export async function generateMetadata({
   params: Promise<{ slug?: string[] }>;
 }) {
   const page = document((await params).slug);
-  return { title: page ? `${page.title} | SketchUML Docs` : "Not found" };
+  const description = page
+    ? /^description: "(.+)"$/m.exec(
+        readFileSync(resolve("../docs", page.file), "utf8"),
+      )?.[1]
+    : undefined;
+  return {
+    description,
+    title: page ? `${page.title} | SketchUML Docs` : "Not found",
+  };
 }
 export default async function Docs({
   params,
@@ -44,6 +52,9 @@ export default async function Docs({
       "[example-" + (examples.push({ source, label, url }) - 1) + "]",
   );
   const index = navigation.pages.indexOf(page);
+  const related = navigation.pages
+    .filter((p) => p !== page && content.includes("(" + p.slug + ".md"))
+    .slice(0, 3);
   return (
     <Shell current={page.slug}>
       <div className="docs-main">
@@ -180,6 +191,16 @@ export default async function Docs({
               {rendered}
             </Markdown>
           </article>
+        )}
+        {index > 0 && related.length > 0 && (
+          <div className="related">
+            <b>Related guides</b>
+            {related.map((p) => (
+              <Link key={p.slug} href={"/docs/" + p.slug}>
+                {p.title} →
+              </Link>
+            ))}
+          </div>
         )}
         <footer className="docs-pagination">
           {[navigation.pages[index - 1], navigation.pages[index + 1]].map(

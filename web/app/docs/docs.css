@@ -337,3 +337,24 @@
   padding: 0;
   cursor: zoom-in;
 }
+
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 14px;
+  margin-top: 32px;
+}
+.related b {
+  width: 100%;
+}
+.related a {
+  color: var(--accent);
+}
+.docs-main h3 {
+  margin: 28px 0 6px;
+  scroll-margin: 20px;
+}
+.docs-main h3 a {
+  opacity: 0.65;
+}
