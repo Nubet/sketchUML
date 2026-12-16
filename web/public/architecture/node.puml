@@ -1,0 +1,27 @@
+@startuml
+hide footbox
+participant "render-diagram" as CLI
+participant "diagram-options" as Opt
+participant "node.mjs" as Node
+participant "pipeline.mjs" as Pipe
+participant "scene.js" as Scene
+CLI -> Opt : resolveOptions(values)
+Opt --> CLI : preset, style, scale, transparent
+CLI -> CLI : readSource or inline text
+CLI -> Node : createNodeRenderer()
+Node -> Node : initialize fonts, DOM and canvas
+Node -> Node : bundle and import scene.mjs
+Node -> Pipe : createPipeline(adapters)
+Node --> CLI : renderer
+CLI -> Pipe : prepare(input)
+Pipe -> Node : layout(source, style)
+Node --> Pipe : annotated SVG
+Pipe -> Scene : createScene(svg, input, geometry)
+Scene --> Pipe : scene
+Pipe --> CLI : scene
+CLI -> Pipe : export(scene, input, format)
+Pipe -> Scene : exportDiagramScene
+Scene --> CLI : Blob, SVG or JSON via pipeline
+CLI -> CLI : write output and optional config
+CLI -> CLI : report path or JSON
+@enduml

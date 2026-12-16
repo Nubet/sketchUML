@@ -149,7 +149,10 @@ export function CopyPage({ content }: { content: string }) {
           "/docs" +
           (slug === "index" ? "" : "/" + slug),
       )
-      .replace(/\]\(\/diagrams\//g, "](" + location.origin + "/diagrams/");
+      .replace(
+        /\]\(\/(diagrams|architecture)\//g,
+        "](" + location.origin + "/$1/",
+      );
     clearTimeout(timer.current);
     try {
       await navigator.clipboard.writeText(markdown);

@@ -1,0 +1,20 @@
+@startuml
+start
+:Parse annotated layout SVG;
+:readGeometry extracts strokes,
+shapes and boundaries;
+:connect matches relation endpoints;
+:semanticPaint resolves role colors;
+:labels measures text and
+records occupied rectangles;
+if (Simplify routes?) then (yes)
+ :simplifyRoutes checks clearance;
+endif
+if (Clear lifelines?) then (yes)
+ :clearLifelines cuts gaps around text;
+endif
+:Order drawing primitives and append labels;
+:convertToExcalidrawElements;
+:Assign deterministic seeds by index;
+stop
+@enduml

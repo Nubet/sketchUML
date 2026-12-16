@@ -291,3 +291,12 @@
   border: 1px solid var(--border);
   padding: 10px;
 }
+.docs-main article a[href^="/diagrams/architecture-"] img {
+  max-height: none;
+  cursor: zoom-in;
+  margin: 24px auto 10px;
+}
+.docs-main article img[src$="-geometry.png"],
+.docs-main article img[src$="-cache.png"] {
+  max-width: 470px;
+}

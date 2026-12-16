@@ -35,3 +35,16 @@ for (const [family, file] of Object.entries({
   component: "layers",
 }))
   render(family, "tests/corpus/" + family + "/" + file + ".puml");
+for (const name of ["browser", "node", "geometry", "cache"])
+  render(
+    "architecture-" + name,
+    "web/public/architecture/" + name + ".puml",
+    "--visual",
+    "soft",
+    "--scheme",
+    "ocean",
+    "--font",
+    "Nunito",
+    "--drawing",
+    "Architect",
+  );

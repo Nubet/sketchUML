@@ -1,0 +1,32 @@
+@startuml
+hide footbox
+participant "useRender" as UI
+participant "browser.mjs" as Web
+participant "pipeline.mjs" as Pipe
+participant "Layout worker" as Worker
+participant "scene.js" as Scene
+UI -> UI : debounce 450 ms
+UI -> Web : render(input, signal)
+Web -> Pipe : prepare(input, signal)
+Pipe -> Pipe : wait for previous task
+alt layout key changed
+ Pipe -> Web : layout(source, style)
+ Web -> Worker : postMessage(id, source, style)
+ Worker -> Worker : validate and renderSvg
+ Worker --> Web : id + SVG or error
+ Web --> Pipe : resolve pending request
+end
+Pipe -> Pipe : check abort signal
+alt scene key changed
+ Pipe -> Web : scene(svg, input)
+ Web -> Web : load and verify font
+ Web -> Scene : createScene
+ Scene --> Web : elements + preset
+ Web --> Pipe : scene
+end
+Pipe --> Web : scene, reused
+Web -> Scene : exportDiagramScene(svg)
+Scene --> Web : SVG markup
+Web --> UI : svg, ms, reused, export()
+UI -> UI : publish if still current
+@enduml
