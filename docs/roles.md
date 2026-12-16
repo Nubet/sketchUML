@@ -1,6 +1,6 @@
 ---
 title: "Semantic coloring"
-description: "A role is a color category inferred from the diagram. Inspect the declaration and the displayed name before editing a palette."
+description: "SketchUML can color elements according to their role, such as a client, service or database. This page explains how those roles are inferred and why a particular element receives its color."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Semantic coloring
 
-A role is a color category inferred from the diagram. Inspect the declaration and the displayed name before editing a palette.
+SketchUML can color elements according to their role, such as a client, service or database. This page explains how those roles are inferred and why a particular element receives its color.
 
 ## Read the light Classic palette
 

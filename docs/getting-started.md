@@ -1,12 +1,14 @@
 ---
 title: "Installation and first render"
-description: "Installation and first render for the SketchUML renderer and editor."
+description: "This guide walks you through installing SketchUML and exporting your first diagram from the command line. To work interactively, see the browser editor guide."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
 ---
 
 # Installation and first render
+
+This guide walks you through installing SketchUML and exporting your first diagram from the command line. To work interactively, see the browser editor guide.
 
 ## Requirements
 

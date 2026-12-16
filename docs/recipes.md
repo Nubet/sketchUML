@@ -1,6 +1,6 @@
 ---
 title: "Recipes"
-description: "Choose a review question, then adapt a working model. The first four examples share the same drawing settings so the structure is easier to compare."
+description: "These examples show how to document common software designs, including service boundaries, API calls and data relationships. Each recipe includes editable PlantUML, a rendered diagram and a suggested change to try."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Recipes
 
-Choose a review question, then adapt a working model. The first four examples share the same drawing settings so the structure is easier to compare.
+These examples show how to document common software designs, including service boundaries, API calls and data relationships. Each recipe includes editable PlantUML, a rendered diagram and a suggested change to try.
 
 - [Map a service boundary](service-map.md) — Document which public entry point reaches which internal component.
 - [Trace an API call](payment-api.md) — Review the order of calls behind a payment authorization.

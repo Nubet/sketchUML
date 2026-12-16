@@ -1,6 +1,6 @@
 ---
 title: "Node and Python clients"
-description: "Run these examples from the checkout. Both send argument arrays and treat an old output as untrusted until the current process reports success."
+description: "These Node.js and Python examples show how to call SketchUML from a script and check whether rendering succeeded. Run them from the repository root. The Node example also demonstrates why an existing output file does not prove that the latest render worked."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Node and Python clients
 
-Run these examples from the checkout. Both send argument arrays and treat an old output as untrusted until the current process reports success.
+These Node.js and Python examples show how to call SketchUML from a script and check whether rendering succeeded. Run them from the repository root. The Node example also demonstrates why an existing output file does not prove that the latest render worked.
 
 ## Node with a stale-file test
 

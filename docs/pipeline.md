@@ -1,6 +1,6 @@
 ---
 title: "Runtime and rendering pipeline"
-description: "Follow the same input through both runtime adapters when a diagram works in the terminal but fails in the editor."
+description: "The browser editor and CLI share a rendering pipeline but use different runtime adapters. This page follows their inputs, layout, scene creation and exports so you can locate where their behavior differs."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Runtime and rendering pipeline
 
-Follow the same input through both runtime adapters when a diagram works in the terminal but fails in the editor.
+The browser editor and CLI share a rendering pipeline but use different runtime adapters. This page follows their inputs, layout, scene creation and exports so you can locate where their behavior differs.
 
 [![Browser request sequence](/diagrams/architecture-browser.png)](/diagrams/architecture-browser.png)
 

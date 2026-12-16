@@ -1,6 +1,6 @@
 ---
 title: "Project branding"
-description: "Create a shared style from one reviewed reference drawing. Keep the preset, colors and font constant when the source changes."
+description: "A shared configuration helps keep project diagrams visually consistent. This guide shows how to save a reference style, reuse it on another diagram and customize selected role colors."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Project branding
 
-Create a shared style from one reviewed reference drawing. Keep the preset, colors and font constant when the source changes.
+A shared configuration helps keep project diagrams visually consistent. This guide shows how to save a reference style, reuse it on another diagram and customize selected role colors.
 
 ## Make the reference
 

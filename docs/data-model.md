@@ -1,6 +1,6 @@
 ---
 title: "Model invoice ownership"
-description: "Review a one-to-many relationship before translating it to a schema."
+description: "This example models an invoice and its line items. It explains how composition and multiplicity describe ownership and the number of related objects."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Model invoice ownership
 
-Review a one-to-many relationship before translating it to a schema.
+This example models an invoice and its line items. It explains how composition and multiplicity describe ownership and the number of related objects.
 
 ## Render the starting point
 

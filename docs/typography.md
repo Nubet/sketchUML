@@ -1,6 +1,6 @@
 ---
 title: "Typography and strokes"
-description: "Adjust the text at the size where readers will see the diagram. Export scale increases raster resolution without changing the proportion of labels to shapes."
+description: "Font, text size and line weight affect how easily a diagram can be read. This guide shows the available choices and explains how to keep labels and UML relationships clear."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Typography and strokes
 
-Adjust the text at the size where readers will see the diagram. Export scale increases raster resolution without changing the proportion of labels to shapes.
+Font, text size and line weight affect how easily a diagram can be read. This guide shows the available choices and explains how to keep labels and UML relationships clear.
 
 ## Choose a font
 

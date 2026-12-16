@@ -1,6 +1,6 @@
 ---
 title: "Advanced settings"
-description: "Start with a drawing preset and adjust one property at a time. Return to this menu whenever a visual choice needs refinement."
+description: "Advanced Settings lets you customize a diagram after choosing a preset. This guide explains the available controls and which settings are kept or reset when you make a change."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Advanced settings
 
-Start with a drawing preset and adjust one property at a time. Return to this menu whenever a visual choice needs refinement.
+Advanced Settings lets you customize a diagram after choosing a preset. This guide explains the available controls and which settings are kept or reset when you make a change.
 
 [![Diagram preset menu with visual styles and role palettes](/editor/preset.png)](/editor/preset.png)
 

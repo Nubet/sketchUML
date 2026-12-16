@@ -1,12 +1,14 @@
 ---
 title: "Visual styling"
-description: "Visual styling for the SketchUML renderer and editor."
+description: "You can combine drawing presets, fill patterns, fonts and role colors to create different looks. This guide introduces those controls using the same Orders diagram, so you can compare their effects."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
 ---
 
 # Visual styling
+
+You can combine drawing presets, fill patterns, fonts and role colors to create different looks. This guide introduces those controls using the same Orders diagram, so you can compare their effects.
 
 ## Start with a reference diagram
 

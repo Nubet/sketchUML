@@ -1,6 +1,6 @@
 ---
 title: "Fill patterns and corners"
-description: "Use a texture to distinguish shapes when color alone is hard to read. A visual style changes several properties at once."
+description: "Fill patterns and corner shapes help distinguish elements and give a diagram its visual style. Compare the available styles below, then follow an example that changes only the database fill."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Fill patterns and corners
 
-Use a texture to distinguish shapes when color alone is hard to read. A visual style changes several properties at once.
+Fill patterns and corner shapes help distinguish elements and give a diagram its visual style. Compare the available styles below, then follow an example that changes only the database fill.
 
 | Visual | Base fill | Corners | Additional effect |
 | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 ---
 title: "Drawing presets"
-description: "Set the amount of wobble first. A preset combines one of three drawing levels with a light or dark diagram theme."
+description: "Drawing presets give you a starting point for line roughness and the light or dark diagram theme. You can then change fonts, colors and fills independently."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Drawing presets
 
-Set the amount of wobble first. A preset combines one of three drawing levels with a light or dark diagram theme.
+Drawing presets give you a starting point for line roughness and the light or dark diagram theme. You can then change fonts, colors and fills independently.
 
 | Drawing | Roughness | Light / dark IDs | Good starting point |
 | --- | --- | --- | --- |

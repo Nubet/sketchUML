@@ -1,6 +1,6 @@
 ---
 title: "Files and live preview"
-description: "Open a local UTF-8 .puml file with the Open button above the source. Keep one diagram per file and stay within 32 KiB."
+description: "The editor lets you open a PlantUML file and see changes as you type. This guide explains how drafts are saved and how to recover when an edit fails to render."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Files and live preview
 
-Open a local UTF-8 .puml file with the Open button above the source. Keep one diagram per file and stay within 32 KiB.
+The editor lets you open a PlantUML file and see changes as you type. This guide explains how drafts are saved and how to recover when an edit fails to render.
 
 ## Protect your draft
 

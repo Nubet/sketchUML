@@ -1,6 +1,6 @@
 ---
 title: "Export and transparency"
-description: "Choose a file by what the next person needs to do with it. Wait for the current preview to finish before opening Export."
+description: "SketchUML exports PNG images, SVG files and editable Excalidraw scenes. This guide helps you choose a format and explains transparency, resolution and export limits."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Export and transparency
 
-Choose a file by what the next person needs to do with it. Wait for the current preview to finish before opening Export.
+SketchUML exports PNG images, SVG files and editable Excalidraw scenes. This guide helps you choose a format and explains transparency, resolution and export limits.
 
 [![Export menu with scale and transparency choices](/editor/export.png)](/editor/export.png)
 

@@ -1,6 +1,6 @@
 ---
 title: "From source code to UML"
-description: "Trace one observable behavior at a time. This example asks why a palette change can produce a new preview without rerunning PlantUML."
+description: "This walkthrough shows how to turn implementation details into an architecture diagram. It uses SketchUML's own rendering cache to demonstrate what to read, what to model and how to check the result."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # From source code to UML
 
-Trace one observable behavior at a time. This example asks why a palette change can produce a new preview without rerunning PlantUML.
+This walkthrough shows how to turn implementation details into an architecture diagram. It uses SketchUML's own rendering cache to demonstrate what to read, what to model and how to check the result.
 
 ## Collect evidence
 

@@ -1,12 +1,14 @@
 ---
 title: "Configuration reference"
-description: "Configuration reference for the SketchUML renderer and editor."
+description: "A configuration file stores diagram settings so you can reuse the same appearance across CLI runs. This reference covers the JSON fields, how overrides are applied and how to save a resolved configuration."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
 ---
 
 # Configuration reference
+
+A configuration file stores diagram settings so you can reuse the same appearance across CLI runs. This reference covers the JSON fields, how overrides are applied and how to save a resolved configuration.
 
 ## File envelope
 

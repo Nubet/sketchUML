@@ -1,6 +1,6 @@
 ---
 title: "Agent instructions and CI"
-description: "Keep the renderer location and the target repository explicit. An agent working in another checkout should use the absolute path to the installed script and keep input and output relative to the target."
+description: "You can give a coding agent project instructions for generating diagrams with SketchUML. The examples below cover Codex, Claude Code and a CI render step."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Agent instructions and CI
 
-Keep the renderer location and the target repository explicit. An agent working in another checkout should use the absolute path to the installed script and keep input and output relative to the target.
+You can give a coding agent project instructions for generating diagrams with SketchUML. The examples below cover Codex, Claude Code and a CI render step.
 
 ## Codex project instructions
 

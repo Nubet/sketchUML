@@ -1,6 +1,6 @@
 ---
 title: "Map a service boundary"
-description: "Document which public entry point reaches which internal component."
+description: "This example maps a gateway and the internal services it depends on. Use it as a starting point for documenting the boundaries between parts of an application."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Map a service boundary
 
-Document which public entry point reaches which internal component.
+This example maps a gateway and the internal services it depends on. Use it as a starting point for documenting the boundaries between parts of an application.
 
 ## Render the starting point
 

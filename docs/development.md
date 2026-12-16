@@ -1,12 +1,14 @@
 ---
 title: "Development and deployment"
-description: "Development and deployment for the SketchUML renderer and editor."
+description: "This page lists the commands used to develop SketchUML and explains how the documentation is built and maintained. For a step-by-step contribution checklist, see Contributing."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
 ---
 
 # Development and deployment
+
+This page lists the commands used to develop SketchUML and explains how the documentation is built and maintained. For a step-by-step contribution checklist, see Contributing.
 
 ## Commands
 

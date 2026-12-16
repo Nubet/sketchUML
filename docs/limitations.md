@@ -1,6 +1,6 @@
 ---
 title: "Syntax and limits"
-description: "Treat the eight [diagram guides](capabilities.md) as tested examples. Upstream syntax acceptance alone does not establish that the generated geometry can be converted."
+description: "SketchUML supports the diagram examples shown in the guides, with restrictions on input, layout complexity and export size. This page explains those limits and how to check a PlantUML construct that is not covered by an example."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Syntax and limits
 
-Treat the eight [diagram guides](capabilities.md) as tested examples. Upstream syntax acceptance alone does not establish that the generated geometry can be converted.
+SketchUML supports the diagram examples shown in the guides, with restrictions on input, layout complexity and export size. This page explains those limits and how to check a PlantUML construct that is not covered by an example.
 
 ## Source guard
 

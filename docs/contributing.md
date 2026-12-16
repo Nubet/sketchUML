@@ -1,6 +1,6 @@
 ---
 title: "Contributing"
-description: "Reduce a bug to a single input before changing the renderer. Keep the shared pipeline independent of platform-specific APIs."
+description: "This guide explains how to work on SketchUML, from finding the relevant code and tests to checking a change before review."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Contributing
 
-Reduce a bug to a single input before changing the renderer. Keep the shared pipeline independent of platform-specific APIs.
+This guide explains how to work on SketchUML, from finding the relevant code and tests to checking a change before review.
 
 ## Find the right test
 

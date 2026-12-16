@@ -1,6 +1,6 @@
 ---
 title: "Navigation and shortcuts"
-description: "Focus determines which controls receive your keystrokes. Click the preview before using the single-key view commands."
+description: "Use these shortcuts to render a diagram, open a file and navigate the preview. Workspace shortcuts work throughout the editor. Preview shortcuts require the preview to have focus."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Navigation and shortcuts
 
-Focus determines which controls receive your keystrokes. Click the preview before using the single-key view commands.
+Use these shortcuts to render a diagram, open a file and navigate the preview. Workspace shortcuts work throughout the editor. Preview shortcuts require the preview to have focus.
 
 | Context | Windows / Linux | macOS | Result |
 | --- | --- | --- | --- |

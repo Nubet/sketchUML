@@ -1,6 +1,6 @@
 ---
 title: "Document authentication"
-description: "Separate the user-facing result from the internal verification call."
+description: "This example follows a login request from the user through a portal to an authentication service. It provides a starting point for adding successful and failed login paths."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Document authentication
 
-Separate the user-facing result from the internal verification call.
+This example follows a login request from the user through a portal to an authentication service. It provides a starting point for adding successful and failed login paths.
 
 ## Render the starting point
 

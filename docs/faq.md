@@ -1,6 +1,6 @@
 ---
 title: "Frequently asked questions"
-description: "Use these answers to choose a workflow before changing settings or reinstalling dependencies."
+description: "Find answers to common questions about installation, saved drafts, editable exports and differences between renders."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Frequently asked questions
 
-Use these answers to choose a workflow before changing settings or reinstalling dependencies.
+Find answers to common questions about installation, saved drafts, editable exports and differences between renders.
 
 ## Do I need Java or a PlantUML server?
 

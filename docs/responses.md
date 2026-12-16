@@ -1,6 +1,6 @@
 ---
 title: "JSON results and errors"
-description: "Invoke Node directly with --json to keep npm banners out of stdout. Parse the entire stdout as one object and check both the process status and success."
+description: "With --json, the CLI returns a structured response that scripts can use to detect success or diagnose a failure. The examples below show the response fields and explain how to handle each error code."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # JSON results and errors
 
-Invoke Node directly with --json to keep npm banners out of stdout. Parse the entire stdout as one object and check both the process status and success.
+With --json, the CLI returns a structured response that scripts can use to detect success or diagnose a failure. The examples below show the response fields and explain how to handle each error code.
 
 ## Image response
 

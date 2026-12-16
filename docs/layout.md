@@ -1,6 +1,6 @@
 ---
 title: "Spacing and routing"
-description: "Change spacing when labels compete with nearby nodes. Change padding when the drawing sits too close to the exported edge."
+description: "Spacing, routing and padding control how much room a diagram uses and how its connections are drawn. The examples below show when to adjust each setting."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Spacing and routing
 
-Change spacing when labels compete with nearby nodes. Change padding when the drawing sits too close to the exported edge.
+Spacing, routing and padding control how much room a diagram uses and how its connections are drawn. The examples below show when to adjust each setting.
 
 ## Compare routes
 

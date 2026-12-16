@@ -1,6 +1,6 @@
 ---
 title: "Cache and cancellation"
-description: "A reused layout can still produce a new scene. Test the two reuse decisions independently inside a single pipeline."
+description: "SketchUML caches the most recent layout and scene to avoid repeating work. This page explains which changes reuse those results and includes a small experiment you can run."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Cache and cancellation
 
-A reused layout can still produce a new scene. Test the two reuse decisions independently inside a single pipeline.
+SketchUML caches the most recent layout and scene to avoid repeating work. This page explains which changes reuse those results and includes a small experiment you can run.
 
 [![Reuse decisions](/diagrams/architecture-cache.png)](/diagrams/architecture-cache.png)
 

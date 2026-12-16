@@ -1,6 +1,6 @@
 ---
 title: "Role palettes and custom colors"
-description: "Use a scheme for a complete set of roles. Use a palette file to replace only the pairs you care about."
+description: "Role palettes assign a fill and stroke color to each category of element. Choose a built-in palette or provide your own colors for selected roles."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Role palettes and custom colors
 
-Use a scheme for a complete set of roles. Use a palette file to replace only the pairs you care about.
+Role palettes assign a fill and stroke color to each category of element. Choose a built-in palette or provide your own colors for selected roles.
 
 ## Start with Ocean
 

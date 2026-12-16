@@ -1,12 +1,14 @@
 ---
 title: "Capabilities and input"
-description: "Capabilities and input for the SketchUML renderer and editor."
+description: "SketchUML renders several PlantUML diagram types and exports PNG, SVG and editable Excalidraw files. Browse the examples below to choose a diagram type, then check the input and output requirements."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
 ---
 
 # Capabilities and input
+
+SketchUML renders several PlantUML diagram types and exports PNG, SVG and editable Excalidraw files. Browse the examples below to choose a diagram type, then check the input and output requirements.
 
 ## Explore rendered examples
 

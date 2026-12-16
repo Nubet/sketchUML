@@ -1,6 +1,6 @@
 ---
 title: "Static deployment"
-description: "Build the editor and documentation from the repository root. The static export includes runtime assets, diagram images and a search index."
+description: "The editor and documentation can be hosted as a static website. This guide covers the build output, hosting requirements and checks to make after deployment."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Static deployment
 
-Build the editor and documentation from the repository root. The static export includes runtime assets, diagram images and a search index.
+The editor and documentation can be hosted as a static website. This guide covers the build output, hosting requirements and checks to make after deployment.
 
 ## Build locally
 

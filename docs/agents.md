@@ -1,12 +1,14 @@
 ---
 title: "Agent integration"
-description: "Agent integration for the SketchUML renderer and editor."
+description: "Coding agents can use the CLI to generate diagrams directly from a repository. This guide explains how to prepare source files, render them and verify the result before reporting success."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
 ---
 
 # Agent integration
+
+Coding agents can use the CLI to generate diagrams directly from a repository. This guide explains how to prepare source files, render them and verify the result before reporting success.
 
 ## Reliable automation contract
 

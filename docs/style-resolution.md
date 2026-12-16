@@ -1,6 +1,6 @@
 ---
 title: "Style resolution"
-description: "A palette change crosses three distinct stages. Trace values in order before changing paint code."
+description: "Several settings contribute to the final appearance of a shape. This page follows them from CLI or editor input through role classification to the colors and textures applied during rendering."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Style resolution
 
-A palette change crosses three distinct stages. Trace values in order before changing paint code.
+Several settings contribute to the final appearance of a shape. This page follows them from CLI or editor input through role classification to the colors and textures applied during rendering.
 
 ## Resolve inputs
 

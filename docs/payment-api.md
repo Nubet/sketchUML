@@ -1,6 +1,6 @@
 ---
 title: "Trace an API call"
-description: "Review the order of calls behind a payment authorization."
+description: "This example follows a payment authorization from a client through a bank to a ledger. It shows how nested calls and replies establish the order of work."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,7 +8,7 @@ status: published
 
 # Trace an API call
 
-Review the order of calls behind a payment authorization.
+This example follows a payment authorization from a client through a bank to a ledger. It shows how nested calls and replies establish the order of work.
 
 ## Render the starting point
 
