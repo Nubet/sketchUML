@@ -36,7 +36,7 @@ For code changes run lint, format:check, typecheck and npm test. Browser develop
 
 ## Static deployment
 
-Run npm run build:web from the repository root. Vercel configuration targets web/out with repository root set to dot. No rendering functions or secrets are required. Building does not deploy. Keep runtime WASM, fonts and editor assets local.
+Run `npm run build:web` from the repository root. Vercel uses that directory as the project root and publishes `web/out`. The build runs locally without deploying anything. No server functions or secrets are required. Keep runtime WASM, fonts and editor assets local.
 
 ## Documentation publishing contract
 

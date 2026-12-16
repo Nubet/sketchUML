@@ -14,7 +14,7 @@ Start with a drawing preset and adjust one property at a time. Return to this me
 
 ## Switch from uniform back to roles
 
-Open Diagram preset, select Switch to uniform colors and choose a swatch set. Reopen Diagram preset and switch to role colors. Choose Ocean, then Sunset. Compare the Orders API rectangle and Order store cylinder. The selected role colors should change even while layout stays fixed.
+Open **Diagram preset**, select **Switch to uniform colors** and choose a palette. Reopen **Diagram preset** and select **Switch to role colors**. Try Ocean, then Sunset. The Orders API rectangle and Order store cylinder should change color without moving.
 
 [![Colors tab and fill and stroke controls for each role](/editor/advanced.png)](/editor/advanced.png)
 
@@ -35,4 +35,4 @@ Open Diagram preset, select Switch to uniform colors and choose a swatch set. Re
 
 In Colors enable Color by UML role. In Drawing find Shape by role and choose storage, then cross-hatch. Compare [the expected result](textures.md). All matching storage objects change together.
 
-In Text try hierarchy on and off. Group titles use 125% of base size, members 90% and arrow labels 85%, with a 14 px lower bound on labels. In Layout increase spacing to separate crowded nodes. Choosing a canvas color switches export back to an opaque background. Check [export settings](export.md) last.
+Under **Text**, toggle **Text hierarchy** to compare label sizes. With hierarchy enabled, group titles use 125% of the base font size, members use 90% and arrow labels use 85%. Labels stay at least 14 px tall. Under **Layout**, increase spacing to separate crowded nodes. Choosing a canvas color switches export back to an opaque background. Check [export settings](export.md) last.

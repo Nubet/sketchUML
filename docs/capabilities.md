@@ -31,7 +31,7 @@ The shared renderer covers class, sequence, use-case, component, deployment, act
 
 ## Input contract
 
-Provide one UTF-8 diagram bounded by `@startuml` and `@enduml`, at most 32 KiB. File input uses a `.puml` extension; inline text and stdin are also accepted. Preprocessor directives, external resources, URL/file references and image loading are disabled. Keep definitions inline. This is intentionally a bounded local rendering workflow.
+Start with `@startuml` and end with `@enduml`. Each input must contain one UTF-8 diagram of up to 32 KiB. The CLI accepts a `.puml` file, inline text or stdin. Include all definitions in the diagram itself. The renderer blocks preprocessor directives, external resources, URLs, file references and embedded images.
 
 ## Outputs
 

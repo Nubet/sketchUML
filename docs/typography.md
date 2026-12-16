@@ -12,7 +12,7 @@ Adjust the text at the size where readers will see the diagram. Export scale inc
 
 ## Choose a font
 
-Use Excalifont for the default sketch, Nunito for a quieter sans serif, Lilita One for heavy labels or Comic Shanns for a handwritten code feel. Quote multiword names in a shell.
+Use Excalifont for the default sketch, Nunito for a clean sans serif, Lilita One for bold labels or Comic Shanns for handwritten code labels. Quote multiword names in a shell.
 
 ![Nunito on a Soft Pastel diagram](/diagrams/orders-friendly.png)
 

@@ -8,7 +8,7 @@ status: published
 
 # Architecture
 
-A palette change can produce a new preview with `reused: true`. To understand why, follow the three artifacts SketchUML produces. PlantUML calculates **layout SVG**. SketchUML interprets that geometry as an **editable Excalidraw scene**. An exporter then creates the **delivery file**. Even when the requested file is SVG, the user sees the third artifact.
+Changing the palette can update the preview while `reused` stays `true`. That flag tells you SketchUML reused the **layout**. PlantUML first computes the layout as SVG. SketchUML uses that geometry to build an **editable Excalidraw scene**, then exports the scene in the requested format. Even an SVG download comes from the scene.
 
 The diagrams below trace calls in the implementation. Each links to its editable PlantUML source. Select an image to inspect the full export.
 
@@ -50,7 +50,7 @@ const nextSceneKey = JSON.stringify([key, input.style]);
 | Change PNG scale or transparency | Reuse | Reuse | Both live outside style |
 | Download another format from the preview | Skip prepare | Use captured scene | The result already owns the scene |
 
-A request for A, then B, then A calculates layout three times when their layout keys differ. There is only one slot. A promise chain serializes preparation. The original task propagates its failure to the caller while a caught promise becomes the queue tail, allowing later jobs to run.
+Each pipeline caches only the most recent layout. If A and B have different layout keys, rendering A, then B, then A again requires three layout calculations. A promise chain serializes preparation. The original task propagates its failure to the caller while a caught promise becomes the queue tail, allowing later jobs to run.
 
 ## Layout | Mapping engine output back to source
 

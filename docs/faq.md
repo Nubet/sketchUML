@@ -24,7 +24,7 @@ The regular workspace stores the latest draft in browser storage. A docs example
 
 ## Why does a green state mean success?
 
-The state classifier reuses the storage palette for labels such as Ready. The category selects a color and does not invent a storage dependency. See [semantic coloring](roles.md).
+The state classifier reuses the storage palette for labels such as Ready. Here, `storage` simply names a color in the palette. It does not imply that the state depends on a database. See [semantic coloring](roles.md).
 
 ## Can I share a style between the editor and CLI?
 

@@ -14,7 +14,7 @@ Install Node.js 24.16 or newer and npm. Run commands from the repository root un
 
 ## Get a local checkout
 
-If you have Node but no project files, start in the parent directory where you want the checkout. If you already have the checkout, run npm ci from its root.
+Run the commands below from the directory where you want to clone SketchUML. If you already have a local copy, just run `npm ci` in the repository root.
 
 ```sh
 git clone https://github.com/Nubet/sketchUML.git
@@ -31,7 +31,7 @@ For the interactive editor, also run `npm ci --prefix web` and `npm run dev:web`
 npm run render:diagram -- examples/sequence/source.puml --output .cache/sequence.png
 ```
 
-Dependencies include the TeaVM PlantUML engine, Viz.js WASM, Canvas and fonts. After installation rendering works offline. Production CLI rendering needs no Java, Chrome, native Graphviz, frontend build or local server. The renderer bundles runtime assets in writable `.cache/runtime/`.
+Dependencies include the TeaVM PlantUML engine, Viz.js WASM, Canvas and fonts. Once installed, the CLI works offline without Java, Chrome, a native Graphviz installation, a frontend build or a local server. Make sure the renderer can write to `.cache/runtime/`.
 
 ![Payment verification rendered by the first command](/diagrams/sequence.png)
 

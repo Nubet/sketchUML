@@ -31,7 +31,7 @@ stop
 npm run render:diagram -- tests/corpus/activity/orders.puml --output activity.png
 ```
 
-The question follows validation. Yes reserves stock and no notifies the buyer. Both branches reach the same stop after endif. A step after endif runs on both paths.
+After validating the cart, the system checks availability. The `yes` branch reserves stock. The `no` branch notifies the buyer. Both branches rejoin at `endif`, so any step between `endif` and `stop` runs in either case.
 
 ## Repeat until valid
 
@@ -55,7 +55,7 @@ The request precedes the condition, so the password is requested at least once. 
 
 ## Try a change
 
-Insert :Issue session; immediately before stop. Verify the step is outside the repeated region. Keep semicolons on action lines.
+Insert `:Issue session;` immediately before `stop`. Verify the step is outside the repeated region. Keep semicolons on action lines.
 
 > **Note** These examples exercise specific syntax in the local renderer. Check the [input limits](capabilities.md) before importing a larger model.
 

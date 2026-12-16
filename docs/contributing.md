@@ -10,7 +10,7 @@ status: published
 
 Reduce a bug to a single input before changing the renderer. Keep the shared pipeline independent of platform-specific APIs.
 
-## Choose a test seam
+## Find the right test
 
 | Change | Implementation | First test |
 | --- | --- | --- |

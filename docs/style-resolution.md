@@ -12,7 +12,7 @@ A palette change crosses three distinct stages. Trace values in order before cha
 
 ## Resolve inputs
 
-The CLI builds a preset, adds presentation defaults, expands config visual defaults and merges explicit fields. A CLI visual then clears role shape maps. Explicit flags, scheme, custom palette and role assignments follow. Check [the full order](configuration.md) with --print-config. The browser uses its own [settings transitions](advanced.md).
+The CLI builds a preset, adds presentation defaults, expands config visual defaults and merges explicit fields. A CLI visual then clears role shape maps. Explicit flags, scheme, custom palette and role assignments follow. Review the [order of precedence](configuration.md) and run `--print-config` to see the result. In the editor, see [which settings each action changes](advanced.md).
 
 ## Select a role
 
@@ -20,7 +20,7 @@ The CLI builds a preset, adds presentation defaults, expands config visual defau
 
 ## Paint the shape
 
-`src/visual.ts` resolves a role override before mixed-style defaults and global fill or corners. Outline can suppress ordinary fills. Soft blends toward paper, Bold toward the stroke. Consequently the selected pair and the delivered pixel can differ.
+`src/visual.ts` resolves a role override before mixed-style defaults and global fill or corners. Outline can suppress ordinary fills. Soft blends the fill with the paper color. Bold blends it with the stroke color. As a result, the exported fill may differ from the hex value in the palette.
 
 ## Regression sequence
 

@@ -12,7 +12,7 @@ Use a scheme for a complete set of roles. Use a palette file to replace only the
 
 ## Start with Ocean
 
-[Compare the seven schemes](styling.md) using the same Soft treatment. Choose a scheme by checking the closest pair of colors in your actual diagram. For a grayscale print, also differentiate storage and external with mixed fills.
+[Compare the seven schemes](styling.md) with the visual style set to Soft. Check whether you can tell the two most similar colors apart in your diagram. For grayscale printing, try Mixed to give storage and external elements different fill patterns.
 
 ## Override two roles
 

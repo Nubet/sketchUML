@@ -55,11 +55,11 @@ end
 npm run render:diagram -- tests/corpus/sequence/retry.puml --output sequence-detail.png
 ```
 
-The outer loop encloses both outcomes. The first end closes alt, the second closes loop. The label 3 attempts documents intent. It does not enforce a limit or stop on success.
+The loop contains both outcomes. The first `end` closes `alt` and the second closes `loop`. The label `3 attempts` describes the intended retry limit. It does not enforce that limit or stop the loop on success.
 
 ## Try a change
 
-Move the accepted reply outside the loop. It now happens after the attempts regardless of outcome. Keep it inside else if acceptance depends on the branch.
+Move `Service --> Client : id` below the second `end`. The diagram now shows the service returning an ID even if every attempt fails. Move the reply back inside `else accepted` to show that only successful requests receive an ID.
 
 > **Note** These examples exercise specific syntax in the local renderer. Check the [input limits](capabilities.md) before importing a larger model.
 
