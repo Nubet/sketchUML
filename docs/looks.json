@@ -1,0 +1,63 @@
+{
+  "storage": [
+    "--role-fill",
+    "storage=cross-hatch"
+  ],
+  "uniform": [
+    "--uniform"
+  ],
+  "dark": [
+    "--preset",
+    "artist-dark"
+  ],
+  "technical": [
+    "--preset",
+    "architect-light",
+    "--uniform",
+    "--fill",
+    "solid",
+    "--edges",
+    "sharp"
+  ],
+  "friendly": [
+    "--visual",
+    "soft",
+    "--scheme",
+    "pastel",
+    "--font",
+    "Nunito"
+  ],
+  "paper": [
+    "--preset",
+    "artist-dark",
+    "--transparent",
+    "--paper-ink"
+  ],
+  "brand": [
+    "--scheme",
+    "ocean",
+    "--palette",
+    "docs/palette.json",
+    "--spacing",
+    "wide",
+    "--padding",
+    "24"
+  ],
+  "house": [
+    "--preset",
+    "artist-light",
+    "--visual",
+    "crosshatch",
+    "--scheme",
+    "classic",
+    "--font",
+    "Comic Shanns"
+  ],
+  "orders": [],
+  "wide": [
+    "--spacing",
+    "wide",
+    "--routing",
+    "polyline"
+  ]
+}

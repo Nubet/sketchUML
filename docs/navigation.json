@@ -82,6 +82,48 @@
       "group": "Styling"
     },
     {
+      "slug": "presets",
+      "file": "presets.md",
+      "title": "Drawing presets",
+      "group": "Styling"
+    },
+    {
+      "slug": "roles",
+      "file": "roles.md",
+      "title": "Semantic coloring",
+      "group": "Styling"
+    },
+    {
+      "slug": "textures",
+      "file": "textures.md",
+      "title": "Fill patterns and corners",
+      "group": "Styling"
+    },
+    {
+      "slug": "palettes",
+      "file": "palettes.md",
+      "title": "Role palettes and custom colors",
+      "group": "Styling"
+    },
+    {
+      "slug": "typography",
+      "file": "typography.md",
+      "title": "Typography and strokes",
+      "group": "Styling"
+    },
+    {
+      "slug": "layout",
+      "file": "layout.md",
+      "title": "Spacing and routing",
+      "group": "Styling"
+    },
+    {
+      "slug": "themes",
+      "file": "themes.md",
+      "title": "Light and dark themes",
+      "group": "Styling"
+    },
+    {
       "slug": "cli",
       "title": "CLI reference",
       "file": "cli.md",

@@ -43,3 +43,7 @@ for (const name of ["browser", "node", "geometry", "cache"])
     "web/public/architecture/" + name + ".puml",
     ...architectureStyle,
   );
+
+import variants from "../docs/looks.json" with { type: "json" };
+for (const [id, flags] of Object.entries(variants))
+  render("orders-" + id, "docs/orders.puml", ...flags);

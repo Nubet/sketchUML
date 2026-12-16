@@ -8,6 +8,30 @@ status: published
 
 # Visual styling
 
+## Start with a reference diagram
+
+```plantuml
+@startuml
+left to right direction
+actor Customer
+component "Orders API" as Orders
+database "Order store" as Store
+cloud "Payment provider" as Provider
+Customer --> Orders
+Orders --> Store
+Orders --> Provider
+@enduml
+```
+
+![Orders with default role colors](/diagrams/orders-orders.png)
+
+Compare the same four elements throughout this guide. Keep the labels fixed while tuning the look. Changing a label can change the inferred role.
+
+1. Choose a [drawing preset](presets.md) for line quality and theme.
+2. Select a [surface treatment](textures.md) for texture and corners.
+3. Pick [role colors](roles.md) or a [custom palette](palettes.md).
+4. Refine [type and strokes](typography.md), [spacing](layout.md) and [dark exports](themes.md).
+
 ## Compare visual styles
 
 Switch styles to see how fills and corners change on the same order system. Select the diagram to open the full PNG.
@@ -45,7 +69,7 @@ Use both color and texture to distinguish roles. Keep labels readable at the int
 ## Per-role customization
 
 ```sh
-npm run render:diagram -- hello.puml --output hello.png --visual mixed --scheme forest --role-fill storage=cross-hatch --role-edges service=round
+npm run render:diagram -- docs/orders.puml --output orders.png --visual mixed --scheme forest --role-fill storage=cross-hatch --role-edges service=round
 ```
 
 Roles are inferred, so a sequence diagram may not exhibit the same role texture variety as a component diagram. Use a representative source when comparing styles.

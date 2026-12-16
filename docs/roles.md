@@ -1,0 +1,48 @@
+---
+title: "Semantic coloring"
+description: "A role is a color category inferred from the diagram. Inspect the declaration and the displayed name before editing a palette."
+created: 2026-12-16
+updated: 2026-12-16
+status: published
+---
+
+# Semantic coloring
+
+A role is a color category inferred from the diagram. Inspect the declaration and the displayed name before editing a palette.
+
+## Read the light Classic palette
+
+| Role | Fill / stroke | Example |
+| --- | --- | --- |
+| client | #d0ebff / #1971c2 | Customer actor |
+| service | #e5dbff / #6741d9 | Orders API component |
+| storage | #d3f9d8 / #2b8a3e | Order store database |
+| external | #fff3bf / #e67700 | Payment provider cloud |
+| boundary | #f1f3f5 / #868e96 | Package frame |
+| error | #ffe3e3 / #c92a2a | Failed state |
+
+![Client, API, database and cloud in Classic](/diagrams/orders-orders.png)
+
+## Follow the decision order
+
+The classifier in `src/semantic.ts` splits camel case and underscores for label matching. Failure words such as Failed, Rejected or Denied take precedence. The diagram family then determines which rules run.
+
+- **State** maps Ready and Approved to storage, Pending and Idle to external, and other ordinary states to service. These names reuse colors. Ready does not imply a database.
+- **Class** maps interfaces to client, abstract declarations to external and names containing Service, Controller, Manager or Factory to service. Other classes fall back to storage.
+- **Other entities** check actors and client words first. Database, storage, folder, file and queue declarations indicate storage. Redis in a name can trigger storage, but Redis Adapter skips that name rule. A cloud or a name containing Stripe suggests external. The general fallback is service.
+- **Use cases** with Manage or Retry can map to external. Browse and History can map to storage.
+- **Frames and arrows** have additional rules in `src/geometry/paint.ts`. A package frame uses boundary coloring with reduced opacity. Dashed replies use neutral ink unless a failure rule wins. A message containing Rejected can turn red even when both participants are services.
+
+## Check the limits of inference
+
+![Nested package frames](/diagrams/component.png)
+
+The outer package is painted independently of its children. A role override affects every matching element. There is no per-ID role flag. If the categories misrepresent the model, use uniform color and label the relationships explicitly.
+
+![Orders in uniform mode](/diagrams/orders-uniform.png)
+
+```sh
+npm run render:diagram -- docs/orders.puml --output uniform.png --uniform
+```
+
+Try [changing only storage](textures.md) before building a [custom palette](palettes.md).

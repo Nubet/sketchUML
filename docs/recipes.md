@@ -11,19 +11,19 @@ status: published
 ## Technical monochrome
 
 ```sh
-npm run render:diagram -- hello.puml --output technical.svg --preset architect-light --color-mode uniform --fill solid --edges sharp
+npm run render:diagram -- docs/orders.puml --output technical.svg --preset architect-light --color-mode uniform --fill solid --edges sharp
 ```
 
 ## Friendly role colors
 
 ```sh
-npm run render:diagram -- hello.puml --output friendly.png --visual soft --scheme pastel --font Nunito
+npm run render:diagram -- docs/orders.puml --output friendly.png --visual soft --scheme pastel --font Nunito
 ```
 
 ## Transparent dark-role ink for white documents
 
 ```sh
-npm run render:diagram -- hello.puml --output paper.png --preset artist-dark --transparent --paper-ink
+npm run render:diagram -- docs/orders.puml --output paper.png --preset artist-dark --transparent --paper-ink
 ```
 
 ## Custom role palette
@@ -35,19 +35,19 @@ Save palette.json:
 ```
 
 ```sh
-npm run render:diagram -- hello.puml --output branded.png --scheme ocean --palette palette.json --spacing wide --padding 24
+npm run render:diagram -- docs/orders.puml --output branded.png --scheme ocean --palette palette.json --spacing wide --padding 24
 ```
 
 ## Standard input (POSIX shell)
 
 ```sh
-cat hello.puml | node scripts/render-diagram.mjs - --output stdin.svg --json
+cat docs/orders.puml | node scripts/render-diagram.mjs - --output stdin.svg --json
 ```
 
 ## Standard input (PowerShell)
 
 ```powershell
-Get-Content -Raw hello.puml | node scripts/render-diagram.mjs - --output stdin.svg --json
+Get-Content -Raw docs/orders.puml | node scripts/render-diagram.mjs - --output stdin.svg --json
 ```
 
-Use a file for complex Unicode sources when shell encoding is uncertain. Commands use hello.puml from Getting started. Role-specific results require matching inferred roles in the source.
+Use a file for complex Unicode sources when shell encoding is uncertain. Commands use docs/orders.puml from the checkout. Role-specific results require matching inferred roles in the source.
