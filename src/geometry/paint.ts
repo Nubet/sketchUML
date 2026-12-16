@@ -15,7 +15,10 @@ export function semanticPaint(doc: Document, config: RenderConfig) {
       groups.set(
         group,
         group.matches(".cluster")
-          ? "boundary"
+          ? frameRole(
+              declaration,
+              group.getAttribute("data-qualified-name") ?? "",
+            )
           : classify(type, name, declaration),
       );
     }
@@ -55,12 +58,14 @@ export function semanticPaint(doc: Document, config: RenderConfig) {
     const role = fragment ? "boundary" : group && groups.get(group);
     if (!role) return {};
     const [backgroundColor, strokeColor] = palette[role];
-    if (role === "boundary") {
+    if (fragment || group?.matches(".cluster")) {
       const frame = node.matches("rect,path,polygon");
       return {
         strokeColor,
         strokeWidth: appearance.detail,
-        opacity: Math.round(style.opacity * (fragment ? 0.42 : 0.68)),
+        opacity: Math.round(
+          style.opacity * (fragment ? 0.42 : role === "boundary" ? 0.68 : 0.36),
+        ),
         ...(frame ? { backgroundColor, fillStyle: "solid" } : {}),
       };
     }
@@ -73,4 +78,15 @@ export function semanticPaint(doc: Document, config: RenderConfig) {
         : {}),
     };
   };
+}
+
+function frameRole(declaration = "", qualifiedName: string): Role {
+  if (!/^\s*(node|device)\b/i.test(declaration)) return "boundary";
+  if (
+    /\b(region|environment|production|staging|development)\b/i.test(declaration)
+  )
+    return "boundary";
+  return qualifiedName.includes(".") && !/\bcluster\b/i.test(declaration)
+    ? "service"
+    : "client";
 }

@@ -68,8 +68,8 @@ export function classify(type: string, name: string, declaration = ""): Role {
     return "external";
   if (kind === "node" || kind === "device") return "client";
   if (kind === "usecase" || kind?.startsWith("(")) {
-    if (/browse|history|catalog|metadata/i.test(label)) return "storage";
     if (/retry|admin|manage/i.test(label)) return "external";
+    if (/browse|history|catalog|metadata/i.test(label)) return "storage";
   }
   return "service";
 }
