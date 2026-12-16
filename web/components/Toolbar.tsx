@@ -41,6 +41,12 @@ export default function Toolbar({
 }: Props) {
   return (
     <header>
+      <a
+        href="/docs"
+        style={{ color: "inherit", fontSize: 13, textDecoration: "none" }}
+      >
+        Docs
+      </a>
       <strong>
         <svg
           width="30"

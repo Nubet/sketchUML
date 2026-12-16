@@ -42,6 +42,6 @@ Run npm run build:web from the repository root. Vercel configuration targets web
 
 Public pages live directly under docs as Markdown with YAML front matter: title, description, created, updated, status. navigation.json explicitly lists publishable pages and order. Render only those entries at build time; existing excaliplant analysis and gallery directories are working material and intentionally excluded.
 
-A future Next.js docs route can read this manifest at build time, parse front matter, compile Markdown to HTML and statically generate routes. Resolve relative .md links to docs routes and preserve fenced code blocks/tables. No runtime filesystem API or rendering server is needed. This change supplies content and navigation, not an installed Markdown framework or live /docs route.
+The Next.js /docs route reads this manifest at build time, parses front matter and compiles Markdown to HTML as statically generated routes. Resolve relative .md links to docs routes and preserve fenced code blocks/tables. No runtime filesystem API or rendering server is needed. The /docs route uses react-markdown and remark-gfm, including tables and fenced code blocks. Raw embedded HTML is not executed.
 
 Dates are ISO calendar dates. Update updated when changing a page; retain created. Content is English for a consistent public reference and agent consumption. Review CLI help/options against the reference whenever arguments change.
