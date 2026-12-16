@@ -536,3 +536,13 @@ kbd {
     gap: 4px;
   }
 }
+.docs-link {
+  color: inherit;
+  text-decoration: none;
+  padding: 8px;
+  font-weight: 520;
+  border-radius: 6px;
+}
+.docs-link:hover {
+  background: var(--hover);
+}

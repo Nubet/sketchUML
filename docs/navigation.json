@@ -29,14 +29,29 @@
       "file": "styling.md"
     },
     {
-      "slug": "configuration",
-      "title": "Configuration reference",
-      "file": "configuration.md"
+      "slug": "recipes",
+      "title": "Recipes",
+      "file": "recipes.md"
     },
     {
       "slug": "agents",
       "title": "Agent integration",
       "file": "agents.md"
+    },
+    {
+      "slug": "cli",
+      "title": "CLI reference",
+      "file": "cli.md"
+    },
+    {
+      "slug": "configuration",
+      "title": "Configuration reference",
+      "file": "configuration.md"
+    },
+    {
+      "slug": "troubleshooting",
+      "title": "Troubleshooting",
+      "file": "troubleshooting.md"
     },
     {
       "slug": "architecture",
@@ -47,21 +62,6 @@
       "slug": "development",
       "title": "Development and deployment",
       "file": "development.md"
-    },
-    {
-      "slug": "recipes",
-      "title": "Recipes",
-      "file": "recipes.md"
-    },
-    {
-      "slug": "troubleshooting",
-      "title": "Troubleshooting",
-      "file": "troubleshooting.md"
-    },
-    {
-      "slug": "cli",
-      "title": "CLI reference",
-      "file": "cli.md"
     }
   ]
 }

@@ -6,6 +6,8 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import navigation from "../../../../docs/navigation.json";
 import "../docs.css";
+import { Shell, Snippet } from "../Shell";
+import { Terminal, Bot, Palette, ArrowRight, BookOpen } from "lucide-react";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -36,36 +38,71 @@ export default async function Docs({
   const content = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
   const index = navigation.pages.indexOf(page);
   return (
-    <div className="docs-shell">
-      <header className="docs-header">
-        <Link href="/">SketchUML</Link>
-        <span>Documentation</span>
-        <Link href="/">Open editor</Link>
-      </header>
-      <div className="docs-layout">
-        <aside className="docs-sidebar">
-          <p>PROJECT GUIDE</p>
-          <nav aria-label="Documentation">
-            {navigation.pages.map((p) => (
-              <Link
-                key={p.slug}
-                href={p.slug === "index" ? "/docs" : `/docs/${p.slug}`}
-                aria-current={p.slug === page.slug ? "page" : undefined}
-              >
-                {p.title}
-              </Link>
-            ))}
-          </nav>
-        </aside>
-        <main className="docs-main">
-          <div className="docs-meta">
-            SketchUML / Documentation / Updated{" "}
-            <time dateTime={updated}>{updated}</time>
-          </div>
+    <Shell current={page.slug}>
+      <div className="docs-main">
+        <div className="docs-meta">
+          Updated <time dateTime={updated}>{updated}</time>
+        </div>
+        {index === 0 ? (
+          <>
+            <h1>SketchUML documentation</h1>
+            <p className="intro">
+              Turn PlantUML into hand-drawn diagrams in your browser or from the
+              command line. Export PNG, SVG or editable Excalidraw files.
+            </p>
+            <div className="quick">
+              <h2>Render your first diagram</h2>
+              <p>From the project root with Node.js 24.16 or newer</p>
+              <Snippet>
+                <code>
+                  {
+                    "npm ci\nnpm run render:diagram -- examples/sequence/source.puml --output diagram.png"
+                  }
+                </code>
+              </Snippet>
+            </div>
+            <div className="guides">
+              {[
+                [
+                  BookOpen,
+                  "Getting started",
+                  "Install SketchUML and export your first file.",
+                  "getting-started",
+                ],
+                [
+                  Palette,
+                  "Visual styling",
+                  "Combine presets, textures and role colors.",
+                  "styling",
+                ],
+                [
+                  Terminal,
+                  "CLI reference",
+                  "Find flags, supported values and defaults.",
+                  "cli",
+                ],
+                [
+                  Bot,
+                  "Agent integration",
+                  "Automate exports and handle JSON results.",
+                  "agents",
+                ],
+              ].map(([Icon, title, desc, slug]) => (
+                <Link key={String(slug)} href={"/docs/" + slug}>
+                  <Icon size={20} />
+                  <b>{String(title)}</b>
+                  <ArrowRight size={16} />
+                  <span>{String(desc)}</span>
+                </Link>
+              ))}
+            </div>
+          </>
+        ) : (
           <article>
             <Markdown
               remarkPlugins={[remarkGfm]}
               components={{
+                pre: ({ children }) => <Snippet>{children}</Snippet>,
                 a: ({ href, children }) => {
                   const target = href?.replace(
                     /^(?:\.\/)?([\w-]+)\.md(?=#|$)/,
@@ -79,24 +116,24 @@ export default async function Docs({
               {content}
             </Markdown>
           </article>
-          <footer className="docs-pagination">
-            {[navigation.pages[index - 1], navigation.pages[index + 1]].map(
-              (p, i) =>
-                p ? (
-                  <Link
-                    key={p.slug}
-                    href={p.slug === "index" ? "/docs" : `/docs/${p.slug}`}
-                  >
-                    <small>{i === 0 ? "Previous" : "Next"}</small>
-                    {p.title}
-                  </Link>
-                ) : (
-                  <span key={i} />
-                ),
-            )}
-          </footer>
-        </main>
+        )}
+        <footer className="docs-pagination">
+          {[navigation.pages[index - 1], navigation.pages[index + 1]].map(
+            (p, i) =>
+              p ? (
+                <Link
+                  key={p.slug}
+                  href={p.slug === "index" ? "/docs" : `/docs/${p.slug}`}
+                >
+                  <small>{i === 0 ? "Previous" : "Next"}</small>
+                  {p.title}
+                </Link>
+              ) : (
+                <span key={i} />
+              ),
+          )}
+        </footer>
       </div>
-    </div>
+    </Shell>
   );
 }
