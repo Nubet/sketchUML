@@ -43,7 +43,8 @@ export default async function Docs({
       <div className="docs-main">
         <div className="docs-meta">
           <span>
-            Updated <time dateTime={updated}>{updated}</time>
+            Docs v{navigation.version} · Updated{" "}
+            <time dateTime={updated}>{updated}</time>
           </span>
           <CopyPage key={page.slug} content={content} />
         </div>
@@ -53,6 +54,11 @@ export default async function Docs({
             <p className="intro">
               Turn PlantUML into hand-drawn diagrams in your browser or from the
               command line. Export PNG, SVG or editable Excalidraw files.
+            </p>
+            <p>
+              <Link href="/docs/getting-started">Install the CLI →</Link> ·{" "}
+              <Link href="/docs/capabilities">Browse examples →</Link> ·{" "}
+              <Link href="/docs/architecture">Explore the renderer →</Link>
             </p>
             <div className="quick">
               <h2>Render your first diagram</h2>
@@ -80,9 +86,9 @@ export default async function Docs({
               {[
                 [
                   BookOpen,
-                  "Getting started",
-                  "Install SketchUML and export your first file.",
-                  "getting-started",
+                  "Browser editor",
+                  "Open a file, customize it and export.",
+                  "web-editor",
                 ],
                 [
                   Palette,
@@ -117,6 +123,19 @@ export default async function Docs({
             <Markdown
               remarkPlugins={[remarkGfm]}
               components={{
+                h2: ({ children }) => (
+                  <h2
+                    id={String(children)
+                      .toLowerCase()
+                      .replace(/[^a-z0-9]+/g, "-")
+                      .replace(/^-|-$/g, "")}
+                  >
+                    {children}
+                  </h2>
+                ),
+                blockquote: ({ children }) => (
+                  <blockquote>{children}</blockquote>
+                ),
                 p: ({ children }) =>
                   typeof children === "string" &&
                   ["[visual]", "[scheme]", "[family]"].includes(children) ? (

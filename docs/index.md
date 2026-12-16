@@ -36,3 +36,7 @@ npm run render:diagram -- examples/sequence/source.puml --output diagram.png
 - [Troubleshooting](troubleshooting.md)
 
 Documentation describes the checked-in implementation, not a hosted API. The project is not currently published as an npm package.
+
+## Choose a workflow
+
+[Use the editor](web-editor.md) for a one-off export. [Install the CLI](getting-started.md) for reproducible builds. [Trace the pipeline](architecture.md) before changing how diagrams render.

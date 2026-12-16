@@ -37,6 +37,17 @@ export function Shell({
   children: ReactNode;
 }) {
   const [dark, setDark] = useState(false);
+  const [query, search] = useState("");
+  const [entries, setEntries] = useState<Record<string, string>>({});
+  const [failed, fail] = useState(false);
+  const key = query.trim().toLowerCase();
+  const matches = navigation.pages.filter((p) =>
+    (p.title + " " + (entries[p.slug] ?? "")).toLowerCase().includes(key),
+  );
+  useEffect(() => {
+    const active = document.querySelector("nav [aria-current]");
+    active?.scrollIntoView({ block: "nearest" });
+  }, [current]);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     try {
@@ -83,32 +94,59 @@ export function Shell({
       </header>
       <div className="docs-layout">
         <nav className={open ? "shown" : ""} aria-label="Documentation">
-          {Object.entries({
-            "Get started": [
-              "index",
-              "getting-started",
-              "capabilities",
-              "web-editor",
-            ],
-            Guides: ["styling", "recipes", "agents"],
-            Reference: ["cli", "configuration", "troubleshooting"],
-            Project: ["architecture", "development"],
-          }).map(([label, ids]) => (
+          <input
+            type="search"
+            aria-label="Search documentation"
+            placeholder="Search docs…"
+            value={query}
+            onFocus={() => {
+              if (!Object.keys(entries).length)
+                fetch("/docs/search.json")
+                  .then((res) => res.json())
+                  .then((data) => {
+                    setEntries(data);
+                    fail(false);
+                  })
+                  .catch(() => fail(true));
+            }}
+            onChange={(e) => search(e.target.value)}
+          />
+          {failed && <p>Search limited to titles.</p>}
+          {key && <p role="status">{matches.length} results</p>}
+          {Array.from(new Set(matches.map((p) => p.group))).map((label) => (
             <div key={label}>
               <b>{label}</b>
-              {ids.map((id) => {
-                const p = navigation.pages.find((p) => p.slug === id)!;
-                return (
-                  <Link
-                    key={id}
-                    onClick={() => setOpen(false)}
-                    aria-current={id === current ? "page" : undefined}
-                    href={id === "index" ? "/docs" : "/docs/" + id}
-                  >
-                    {id === "index" ? "Overview" : p.title}
-                  </Link>
-                );
-              })}
+              {matches
+                .filter((p) => p.group === label)
+                .map(({ slug: id }) => {
+                  const p = navigation.pages.find((p) => p.slug === id)!;
+                  return (
+                    <Link
+                      key={id}
+                      onClick={() => {
+                        setOpen(false);
+                        search("");
+                      }}
+                      aria-current={id === current ? "page" : undefined}
+                      href={id === "index" ? "/docs" : "/docs/" + id}
+                    >
+                      {id === "index" ? "Overview" : p.title}
+                      {key && entries[id]?.toLowerCase().includes(key) && (
+                        <small>
+                          {entries[id].slice(
+                            Math.max(
+                              0,
+                              entries[id].toLowerCase().indexOf(key) - 28,
+                            ),
+                            entries[id].toLowerCase().indexOf(key) +
+                              key.length +
+                              54,
+                          )}
+                        </small>
+                      )}
+                    </Link>
+                  );
+                })}
             </div>
           ))}
         </nav>

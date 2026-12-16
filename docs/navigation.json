@@ -6,62 +6,74 @@
     {
       "slug": "index",
       "title": "SketchUML documentation",
-      "file": "index.md"
+      "file": "index.md",
+      "group": "Start here"
     },
     {
       "slug": "getting-started",
       "title": "Installation and first render",
-      "file": "getting-started.md"
-    },
-    {
-      "slug": "capabilities",
-      "title": "Capabilities and input",
-      "file": "capabilities.md"
+      "file": "getting-started.md",
+      "group": "Start here"
     },
     {
       "slug": "web-editor",
       "title": "Browser editor",
-      "file": "web-editor.md"
+      "file": "web-editor.md",
+      "group": "Editor"
+    },
+    {
+      "slug": "capabilities",
+      "title": "Capabilities and input",
+      "file": "capabilities.md",
+      "group": "Diagram guides"
     },
     {
       "slug": "styling",
       "title": "Visual styling",
-      "file": "styling.md"
-    },
-    {
-      "slug": "recipes",
-      "title": "Recipes",
-      "file": "recipes.md"
-    },
-    {
-      "slug": "agents",
-      "title": "Agent integration",
-      "file": "agents.md"
+      "file": "styling.md",
+      "group": "Styling"
     },
     {
       "slug": "cli",
       "title": "CLI reference",
-      "file": "cli.md"
+      "file": "cli.md",
+      "group": "Command line"
     },
     {
       "slug": "configuration",
       "title": "Configuration reference",
-      "file": "configuration.md"
+      "file": "configuration.md",
+      "group": "Command line"
     },
     {
-      "slug": "troubleshooting",
-      "title": "Troubleshooting",
-      "file": "troubleshooting.md"
+      "slug": "agents",
+      "title": "Agent integration",
+      "file": "agents.md",
+      "group": "AI agents"
+    },
+    {
+      "slug": "recipes",
+      "title": "Recipes",
+      "file": "recipes.md",
+      "group": "Cookbook"
     },
     {
       "slug": "architecture",
       "title": "Architecture",
-      "file": "architecture.md"
+      "file": "architecture.md",
+      "group": "Internals"
+    },
+    {
+      "slug": "troubleshooting",
+      "title": "Troubleshooting",
+      "file": "troubleshooting.md",
+      "group": "Resources"
     },
     {
       "slug": "development",
       "title": "Development and deployment",
-      "file": "development.md"
+      "file": "development.md",
+      "group": "Resources"
     }
   ]
 }

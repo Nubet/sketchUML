@@ -300,3 +300,34 @@
 .docs-main article img[src$="-cache.png"] {
   max-width: 470px;
 }
+
+.docs-shell nav input {
+  background: var(--bg);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 100%;
+  padding: 11px;
+  margin-bottom: 18px;
+  font: inherit;
+}
+.docs-shell nav small {
+  display: block;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  margin-top: 5px;
+  color: var(--sub);
+}
+.docs-main blockquote {
+  margin: 20px 0;
+  padding: 4px 18px;
+  border-left: 3px solid var(--accent);
+  background: var(--soft);
+  border-radius: 0 8px 8px 0;
+}
+.docs-main h2 {
+  scroll-margin: 20px;
+}
+.docs-main > p a {
+  color: var(--accent);
+}
