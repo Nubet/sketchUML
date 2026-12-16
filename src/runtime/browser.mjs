@@ -70,6 +70,10 @@ export async function render(input, signal) {
     export: async (format) =>
       format === "svg"
         ? new Blob([svg], { type: "image/svg+xml" })
-        : pipeline.export(scene, input, "png"),
+        : format === "excalidraw"
+          ? new Blob([await pipeline.export(scene, input, format)], {
+              type: "application/json",
+            })
+          : pipeline.export(scene, input, "png"),
   };
 }
