@@ -10,7 +10,7 @@ export type Result = {
   reused: boolean;
   svg: string;
   ms: number;
-  export: (format: "svg" | "png") => Promise<Blob>;
+  export: (format: "svg" | "png" | "excalidraw") => Promise<Blob>;
 };
 export type Failure = { error: string; line?: number };
 export type Example = { name: string; source: string };

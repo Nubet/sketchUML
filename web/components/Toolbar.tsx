@@ -120,7 +120,7 @@ export default function Toolbar({
             </select>
           </label>
           <hr />
-          {(["png", "svg"] as const).map((f) => (
+          {(["png", "svg", "excalidraw"] as const).map((f) => (
             <button
               key={f}
               disabled={!result}

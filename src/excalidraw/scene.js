@@ -36,6 +36,18 @@ export function createScene(svg, input, environment) {
 }
 export async function exportDiagramScene(scene, input, type, environment) {
   const { data, preset } = scene;
+  if (type === "excalidraw")
+    return JSON.stringify({
+      type: "excalidraw",
+      version: 2,
+      source: "SketchUML",
+      elements: data.elements,
+      appState: {
+        viewBackgroundColor: preset.export.background || "#ffffff",
+        theme: input.style.semantic ? "light" : input.style.theme,
+      },
+      files: data.files,
+    });
   const { padding } = preset.export;
   const [left, top, right, bottom] = getCommonBounds(data.elements);
   const scale = type === "png" ? input.scale : 1;

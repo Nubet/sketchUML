@@ -13,7 +13,7 @@ import {
 } from "../src/styles.ts";
 
 const help = `Usage: node scripts/render-diagram.mjs input.puml --output file.png [options]
-  --output PATH    Write a .png or .svg file
+  --output PATH    Write a .png, .svg or .excalidraw file
   --source TEXT    Render inline PlantUML instead of a file (use - for stdin)
   --preset ID      Drawing style (default: ${defaultPreset.id})
   --classic        Use the original monochrome layout
@@ -73,8 +73,8 @@ function parseCommand() {
   )
     throw Error("Expected one .puml input file. See --help.");
   const format = extname(values.output ?? "").toLowerCase();
-  if (format !== ".png" && format !== ".svg")
-    throw Error("Specify --output with a .png or .svg extension.");
+  if (![".png", ".svg", ".excalidraw"].includes(format))
+    throw Error("Specify --output with a .png, .svg or .excalidraw extension.");
   const preset = presets.find(({ id }) => id === values.preset);
   if (!preset)
     throw Error(`Unknown preset: ${values.preset}. See --list-presets.`);
@@ -137,14 +137,17 @@ async function main() {
     code = "RENDER_ERROR";
     const { renderer, input, scene } = await render(source, command);
     const png = command.format === ".png";
-    const result = await renderer.export(scene, input, png ? "png" : "svg");
+    const result = await renderer.export(scene, input, command.format.slice(1));
     const data = png ? Buffer.from(await result.arrayBuffer()) : result;
-    const size = png
-      ? { width: data.readUInt32BE(16), height: data.readUInt32BE(20) }
-      : {
-          width: Number(/\bwidth="([\d.]+)"/.exec(result)?.[1]),
-          height: Number(/\bheight="([\d.]+)"/.exec(result)?.[1]),
-        };
+    const size =
+      command.format === ".excalidraw"
+        ? {}
+        : png
+          ? { width: data.readUInt32BE(16), height: data.readUInt32BE(20) }
+          : {
+              width: Number(/\bwidth="([\d.]+)"/.exec(result)?.[1]),
+              height: Number(/\bheight="([\d.]+)"/.exec(result)?.[1]),
+            };
 
     code = "OUTPUT_ERROR";
     const output = resolve(command.output);
