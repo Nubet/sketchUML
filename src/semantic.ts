@@ -86,7 +86,7 @@ export function classify(type: string, name: string, declaration = ""): Role {
     return "client";
   if (
     ["database", "storage", "folder", "file", "queue"].includes(kind) ||
-    (/\b(postgres(?:ql)?|rocksdb|rustfs|redis|volume|database|s3|bucket)\b/i.test(
+    (/\b(postgre ?s(?:ql)?|rocksdb|rustfs|redis|volume|database|s3|bucket)\b/i.test(
       label,
     ) &&
       !/adapter/i.test(label))

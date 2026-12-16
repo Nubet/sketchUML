@@ -293,3 +293,46 @@
 .advanced button:disabled {
   opacity: 0.55;
 }
+
+.visual-picker .look-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.menu .look-grid button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 5px 2px;
+  height: auto;
+  font-size: 11px;
+  text-transform: capitalize;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.menu .look-grid button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.look-grid img {
+  width: 100%;
+  border-radius: 3px;
+}
+.look-grid .role-strip {
+  display: flex;
+  width: 94%;
+  gap: 1px;
+}
+.role-strip i {
+  flex: 1;
+  height: 14px;
+  border: 1px solid;
+}
+.advanced .visual-picker .look-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 440px) {
+  .visual-picker .look-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

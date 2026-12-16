@@ -1,21 +1,19 @@
 #!/usr/bin/env node
-import { paletteKey } from "../src/semantic.ts";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { createNodeRenderer } from "../src/runtime/node.mjs";
 import { maxBytes } from "../src/plantuml/source.ts";
-import {
-  defaultPreset,
-  presets,
-  presentationDefaults,
-  isStyle,
-} from "../src/styles.ts";
+import { defaultPreset, presets } from "../src/styles.ts";
+import { looks, schemes } from "../src/visual.ts";
+import { choices, styleOptions, resolveOptions } from "./diagram-options.mjs";
 
 const help = `Usage: node scripts/render-diagram.mjs input.puml --output file.png [options]
   --output PATH    Write a .png, .svg or .excalidraw file
   --source TEXT    Render inline PlantUML instead of a file (use - for stdin)
   --preset ID      Drawing style (default: ${defaultPreset.id})
+  --visual NAME    ${Object.keys(looks).join(", ")}
+  --scheme NAME    ${schemes.join(", ")}
   --classic        Use the original monochrome layout
   --uniform        Disable role colors
   --flat-text      Disable typographic hierarchy
@@ -28,7 +26,32 @@ const help = `Usage: node scripts/render-diagram.mjs input.puml --output file.pn
   --transparent    Omit the canvas background
   --json           Print a single JSON result or error to stdout
   --list-presets   Print available preset IDs
-  --help           Show this help`;
+  --config FILE    Load {preset, style, scale, transparent} JSON
+  --print-config   Resolve settings without rendering (no source/output needed)
+  --save-config FILE  Save resolved settings after a successful render
+  --list-options   Discover all supported values (use --json for agents)
+  --theme NAME     light or dark
+  --drawing NAME   Architect, Artist or Cartoonist
+  --font NAME      Excalifont, Nunito, "Lilita One", "Comic Shanns"
+  --font-size N    Supported size from --list-options
+  --fill NAME      solid, hachure, cross-hatch or zigzag
+  --stroke-width N  Supported width from --list-options
+  --stroke-style NAME  solid, dashed or dotted
+  --edges NAME     sharp or round
+  --stroke-color COLOR / --background-color COLOR / --canvas-color COLOR
+                   Excalidraw palette colors from --list-options
+  --opacity N      Integer 0..100
+  --color-mode MODE  roles or uniform
+  --hierarchy MODE  on or off
+  --background MODE  opaque or transparent (also overrides config)
+  --role-fill ROLE=FILL / --role-edges ROLE=EDGES  Repeat per role
+  --help           Show this help
+
+Precedence: preset defaults < config style < visual < explicit style flags.
+Scheme uses the final theme; role overrides apply last. Paths use current directory.
+Example: --preset artist-light --visual mixed --scheme ocean --font Nunito
+         --role-fill storage=cross-hatch --role-edges service=round
+Config style accepts every DiagramStyle field, including both role palettes.`;
 
 // Select the error format even when argument parsing fails.
 const args = process.argv.slice(2);
@@ -44,7 +67,10 @@ function parseCommand() {
     args,
     allowPositionals: true,
     options: {
+      ...styleOptions,
       "paper-ink": { type: "boolean" },
+      visual: { type: "string" },
+      scheme: { type: "string" },
       classic: { type: "boolean" },
       uniform: { type: "boolean" },
       "flat-text": { type: "boolean" },
@@ -54,15 +80,18 @@ function parseCommand() {
       padding: { type: "string" },
       output: { type: "string" },
       source: { type: "string" },
-      preset: { type: "string", default: defaultPreset.id },
-      scale: { type: "string", default: "2" },
-      transparent: { type: "boolean", default: false },
+      preset: { type: "string" },
+      scale: { type: "string" },
+      transparent: { type: "boolean" },
       json: { type: "boolean" },
       "list-presets": { type: "boolean" },
       help: { type: "boolean" },
     },
   });
-  if (values.help || values["list-presets"]) return values;
+  if (values.help || values["list-presets"] || values["list-options"])
+    return values;
+  const settings = resolveOptions(values);
+  if (values["print-config"]) return { ...values, ...settings };
 
   const [input] = positionals;
   if (
@@ -75,35 +104,7 @@ function parseCommand() {
   const format = extname(values.output ?? "").toLowerCase();
   if (![".png", ".svg", ".excalidraw"].includes(format))
     throw Error("Specify --output with a .png, .svg or .excalidraw extension.");
-  const preset = presets.find(({ id }) => id === values.preset);
-  if (!preset)
-    throw Error(`Unknown preset: ${values.preset}. See --list-presets.`);
-  if (!["1", "2", "3"].includes(values.scale))
-    throw Error("Expected --scale 1, 2 or 3.");
-
-  const style = {
-    ...preset.style,
-    ...(values.classic ? {} : presentationDefaults),
-  };
-  if (values.uniform) style.semantic = false;
-  if (values["flat-text"]) style.hierarchy = false;
-  if (values.palette !== undefined)
-    style[paletteKey(style.theme)] = JSON.parse(
-      readFileSync(values.palette, "utf8"),
-    );
-  if (values.spacing !== undefined) style.spacing = values.spacing;
-  if (values.routing !== undefined) style.routing = values.routing;
-  if (values.padding !== undefined) style.padding = Number(values.padding);
-  if (values["paper-ink"]) {
-    if (!values.transparent || style.theme !== "dark" || !style.semantic)
-      throw Error(
-        "--paper-ink requires --transparent and a semantic dark preset.",
-      );
-    style.paperInk = true;
-  }
-  if (!isStyle(style))
-    throw Error("Invalid palette, routing, spacing or padding. See --help.");
-  return { ...values, input: input ?? "<inline>", format, preset, style };
+  return { ...values, ...settings, input: input ?? "<inline>", format };
 }
 
 function readSource(input) {
@@ -132,6 +133,17 @@ async function main() {
       return report({ presets: ids }, ids.join("\n"));
     }
 
+    if (command["list-options"])
+      return report({ options: choices }, JSON.stringify(choices, null, 2));
+    const config = {
+      preset: command.preset.id,
+      style: command.style,
+      scale: command.scale,
+      transparent: command.transparent,
+    };
+    if (command["print-config"])
+      return report({ config }, JSON.stringify(config, null, 2));
+
     code = "INPUT_ERROR";
     const source = command.source ?? readSource(command.input);
     code = "RENDER_ERROR";
@@ -153,6 +165,11 @@ async function main() {
     const output = resolve(command.output);
     mkdirSync(dirname(output), { recursive: true });
     writeFileSync(output, data);
+    if (command["save-config"]) {
+      const target = resolve(command["save-config"]);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, JSON.stringify(config, null, 2) + "\n");
+    }
     report(
       {
         source: command.input,

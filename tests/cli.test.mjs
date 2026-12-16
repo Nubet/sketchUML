@@ -117,3 +117,74 @@ test("report input errors without replacing an earlier export", (t) => {
   );
   fails(/line 3/);
 });
+
+test("agents discover settings and replay a fully customized export", (t) => {
+  const { cwd, run } = workspace(t);
+  const discovery = run("--list-options", "--json");
+  assert.equal(discovery.status, 0, discovery.stderr);
+  assert.ok(JSON.parse(discovery.stdout).options.roles.includes("storage"));
+  const result = run(
+    "--source",
+    "@startuml\nclass Database\n@enduml",
+    "--output",
+    "custom.excalidraw",
+    "--visual",
+    "mixed",
+    "--scheme",
+    "ocean",
+    "--drawing",
+    "Architect",
+    "--font",
+    "Nunito",
+    "--stroke-style",
+    "dashed",
+    "--role-fill",
+    "storage=cross-hatch",
+    "--save-config",
+    "settings.json",
+    "--json",
+  );
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const config = JSON.parse(readFileSync(join(cwd, "settings.json"), "utf8"));
+  assert.equal(config.style.roleFills.storage, "cross-hatch");
+  const printed = run("--config", "settings.json", "--print-config", "--json");
+  assert.equal(printed.status, 0, printed.stdout + printed.stderr);
+  assert.deepEqual(JSON.parse(printed.stdout).config, config);
+  const replay = run(
+    "--source",
+    "@startuml\nclass Database\n@enduml",
+    "--output",
+    "replay.excalidraw",
+    "--config",
+    "settings.json",
+    "--json",
+  );
+  assert.equal(replay.status, 0, replay.stdout + replay.stderr);
+  const scene = (name) =>
+    JSON.parse(readFileSync(join(cwd, name), "utf8")).elements.map(
+      ({
+        type,
+        strokeColor,
+        backgroundColor,
+        fillStyle,
+        strokeStyle,
+        roughness,
+        fontFamily,
+        roundness,
+      }) => ({
+        type,
+        strokeColor,
+        backgroundColor,
+        fillStyle,
+        strokeStyle,
+        roughness,
+        fontFamily,
+        roundness,
+      }),
+    );
+  assert.deepEqual(scene("replay.excalidraw"), scene("custom.excalidraw"));
+  assert.ok(
+    scene("custom.excalidraw").some((e) => e.fillStyle === "cross-hatch"),
+  );
+  assert.ok(scene("custom.excalidraw").some((e) => e.strokeStyle === "dashed"));
+});

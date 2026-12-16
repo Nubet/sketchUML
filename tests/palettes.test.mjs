@@ -32,3 +32,51 @@ test("palettes preserve presets and contrast on both node and canvas", () => {
     }
   }
 });
+
+import {
+  looks,
+  visualStyle,
+  schemeColors,
+  schemes,
+  texture,
+  pigment,
+} from "../src/visual.ts";
+import { classify, roles } from "../src/semantic.ts";
+test("visual styles preserve drawing choices and resolve individual role overrides", () => {
+  for (const { style } of presets) {
+    for (const name of Object.keys(looks)) {
+      const next = { ...style, ...visualStyle(name), semantic: true };
+      assert.ok(isStyle(next));
+      assert.equal(next.roughness, style.roughness);
+      assert.equal(next.fontFamily, style.fontFamily);
+    }
+    for (const scheme of schemes) {
+      const pairs = schemeColors(scheme, style.theme);
+      for (const role of roles) {
+        const [fill, stroke] = pairs[role];
+        const bg = luminance(
+          pigment(
+            { ...style, semantic: true, visual: "bold" },
+            fill,
+            stroke,
+            role,
+          ),
+        );
+        const ink = luminance(style.theme === "dark" ? "#e9ecef" : "#1e1e1e");
+        assert.ok(
+          (Math.max(ink, bg) + 0.05) / (Math.min(ink, bg) + 0.05) >= 4.5,
+          scheme + " " + role + " " + style.theme,
+        );
+      }
+    }
+  }
+  const mixed = {
+    ...presets[0].style,
+    ...visualStyle("mixed"),
+    roleFills: { external: "solid" },
+  };
+  assert.equal(texture(mixed, "storage").fillStyle, "hachure");
+  assert.equal(texture(mixed, "external").fillStyle, "solid");
+  assert.equal(classify("DESCRIPTION", "PostgreSQL"), "storage");
+  assert.equal(isStyle({ ...mixed, roleEdges: { service: "invalid" } }), false);
+});

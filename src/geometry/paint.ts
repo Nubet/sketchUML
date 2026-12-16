@@ -1,3 +1,4 @@
+import { texture, pigment } from "../visual";
 import type { RenderConfig } from "../config";
 import { classify, roleDefaults, paletteKey, type Role } from "../semantic";
 import { isControlFill } from "./shapes";
@@ -63,7 +64,29 @@ export function semanticPaint(doc: Document, config: RenderConfig) {
     const group = node.closest(".entity,.participant,.cluster");
     const fragment =
       type === "SEQUENCE" && node.matches('svg > g > rect[fill="none"]');
-    const role = fragment ? "boundary" : group && groups.get(group);
+    // Activity SVG has no entity groups. Paint only filled action/decision
+    // surfaces, preserving arrowheads and start/end control symbols.
+    let activityRole: Role | undefined;
+    if (
+      type === "ACTIVITY" &&
+      !group &&
+      fill === appearance.paper &&
+      node.matches("rect,polygon,path")
+    ) {
+      const captions: string[] = [];
+      for (
+        let next = node.nextElementSibling;
+        next?.matches("text");
+        next = next.nextElementSibling
+      )
+        captions.push(next.textContent ?? "");
+      activityRole = node.matches("polygon")
+        ? "external"
+        : classify(type, captions.join(" "));
+    }
+    const role = fragment
+      ? "boundary"
+      : (group && groups.get(group)) || activityRole;
     if (!role) return {};
     const [backgroundColor, strokeColor] = palette[role];
     if (fragment || group?.matches(".cluster")) {
@@ -82,10 +105,20 @@ export function semanticPaint(doc: Document, config: RenderConfig) {
       return node.matches("line") && appearance.surfaceInk
         ? { strokeColor: appearance.surfaceInk }
         : {};
+    const { fillStyle, edges } = texture(style, role);
     return {
+      ...((style.visual || style.roleEdges?.[role]) &&
+      node.matches("rect") &&
+      Number(node.getAttribute("rx")) < 10 &&
+      fill === appearance.paper
+        ? { roundness: edges === "round" ? { type: 3 } : null }
+        : {}),
       strokeColor,
       ...(fill === appearance.paper
-        ? { backgroundColor, fillStyle: style.fillStyle }
+        ? {
+            backgroundColor: pigment(style, backgroundColor, strokeColor, role),
+            fillStyle,
+          }
         : {}),
     };
   };

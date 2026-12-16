@@ -1,3 +1,4 @@
+import { pigment } from "../visual";
 import { semanticPaint } from "./paint";
 import { ROUNDNESS, ROUGHNESS } from "@excalidraw/common";
 import type { RenderConfig } from "../config";
@@ -87,7 +88,7 @@ export function adapt(
     )
       return {};
     return {
-      backgroundColor: style.backgroundColor,
+      backgroundColor: pigment(style, style.backgroundColor, style.strokeColor),
       fillStyle: style.fillStyle,
       strokeStyle: style.strokeStyle,
       ...(type === "rectangle" &&

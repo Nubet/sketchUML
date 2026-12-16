@@ -1,3 +1,5 @@
+import { looks, type Look } from "./visual.ts";
+import { roles, type Role } from "./semantic.ts";
 import { validPalette, type RolePalette } from "./semantic.ts";
 import {
   applyDarkModeFilter,
@@ -33,6 +35,9 @@ export const widths = Object.values(STROKE_WIDTH);
 export const palette: readonly string[] = Object.values(COLOR_PALETTE).flat();
 type Value<T> = T[keyof T];
 export interface DiagramStyle {
+  visual?: Look;
+  roleFills?: Partial<Record<Role, (typeof fills)[number]>>;
+  roleEdges?: Partial<Record<Role, (typeof edges)[number]>>;
   routing?: "auto" | "polyline";
   paperInk?: boolean;
   semantic?: boolean;
@@ -91,6 +96,20 @@ export function isStyle(value: unknown): value is DiagramStyle {
   if (!value || typeof value !== "object") return false;
   const s = value as DiagramStyle;
   return (
+    (s.visual === undefined ||
+      (typeof s.visual === "string" && Object.hasOwn(looks, s.visual))) &&
+    [s.roleFills, s.roleEdges].every(
+      (map, i) =>
+        map === undefined ||
+        (!!map &&
+          typeof map === "object" &&
+          !Array.isArray(map) &&
+          Object.entries(map).every(
+            ([role, v]) =>
+              roles.includes(role as Role) &&
+              (i ? edges : fills).some((x) => x === v),
+          )),
+    ) &&
     (s.routing === undefined ||
       s.routing === "auto" ||
       s.routing === "polyline") &&
@@ -125,6 +144,21 @@ export function displayColor(style: DiagramStyle, color: string) {
   return style.theme === THEME.DARK && color !== "transparent"
     ? applyDarkModeFilter(color)
     : color;
+}
+export function roleColoring(
+  style: DiagramStyle,
+  enabled: boolean,
+): DiagramStyle {
+  if (!enabled) return { ...style, semantic: false };
+  // Uniform schemes also set neutral ink and canvas. Start role mode with
+  // neutral defaults, retaining the selected role palette and shape controls.
+  return {
+    ...style,
+    semantic: true,
+    strokeColor: defaultPreset.style.strokeColor,
+    backgroundColor: defaultPreset.style.backgroundColor,
+    canvasColor: defaultPreset.style.canvasColor,
+  };
 }
 export function renderConfig(
   style: DiagramStyle,
