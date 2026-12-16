@@ -2,3 +2,6 @@
 public/vs/
 next-env.d.ts
 *.tsbuildinfo
+
+/public/renderer/
+/out/

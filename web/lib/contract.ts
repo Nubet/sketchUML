@@ -6,7 +6,12 @@ export type Settings = {
   style: DiagramStyle;
 };
 export type RenderInput = Settings & { source: string };
-export type Result = { reused: boolean; svg: string; png: string; ms: number };
+export type Result = {
+  reused: boolean;
+  svg: string;
+  ms: number;
+  export: (format: "svg" | "png") => Promise<Blob>;
+};
 export type Failure = { error: string; line?: number };
 export type Example = { name: string; source: string };
 export { maxBytes } from "../../src/plantuml/source";
