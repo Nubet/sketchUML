@@ -65,7 +65,7 @@ export function labels(
   const segments = strokes.flatMap((s) =>
     s.points.slice(1).map((b, i) => ({ a: s.points[i], b, node: s.node })),
   );
-  return Array.from(doc.querySelectorAll("text"))
+  const elements = Array.from(doc.querySelectorAll("text"))
     .filter(
       (node) => !node.closest('defs,[display="none"],[visibility="hidden"]'),
     )
@@ -160,6 +160,49 @@ export function labels(
         strokeColor: appearance.ink,
       };
     });
+  return { elements, occupied };
+}
+
+// A long message may span several participants. Break only dashed vertical
+// lifelines under the measured glyphs, leaving message endpoints intact.
+export function clearLifelines(strokes: Stroke[], boxes: Box[]) {
+  return strokes.flatMap((stroke) => {
+    const [a, b] = stroke.points;
+    if (
+      !stroke.dashed ||
+      stroke.points.length !== 2 ||
+      a.x !== b.x ||
+      !stroke.node.closest(".participant-lifeline")
+    )
+      return [stroke];
+    let start = Math.min(a.y, b.y);
+    const end = Math.max(a.y, b.y);
+    const parts: Stroke[] = [];
+    const append = (bottom: number) => {
+      if (bottom > start)
+        parts.push({
+          ...stroke,
+          points: [
+            { x: a.x, y: start },
+            { x: a.x, y: bottom },
+          ],
+        });
+    };
+    for (const box of boxes
+      .filter(
+        (box) =>
+          box.left < a.x &&
+          box.right > a.x &&
+          box.top < end &&
+          box.bottom > start,
+      )
+      .sort((a, b) => a.top - b.top)) {
+      append(box.top);
+      start = Math.max(start, box.bottom);
+    }
+    append(end);
+    return parts;
+  });
 }
 
 // Keep captions close to their original anchor. A guard may need to

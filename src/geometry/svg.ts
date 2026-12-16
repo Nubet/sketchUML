@@ -3,7 +3,7 @@ import { ROUNDNESS, ROUGHNESS } from "@excalidraw/common";
 import type { RenderConfig } from "../config";
 import { readGeometry, isControlFill, type Shape, type Stroke } from "./shapes";
 import { connect } from "./relations";
-import { labels } from "./text";
+import { labels, clearLifelines } from "./text";
 import { curveKnots } from "./curve";
 import { transform } from "./points";
 
@@ -89,6 +89,10 @@ export function adapt(svg: string, preset: RenderConfig) {
     };
   }
   const paint = semanticPaint(doc, preset);
+  const { elements, occupied } = labels(doc, strokes, shapes, preset);
+  const visibleStrokes = preset.style?.hierarchy
+    ? clearLifelines(strokes, occupied)
+    : strokes;
   const ordered = [
     ...shapes.map(({ node, activation, ...shape }) => ({
       node,
@@ -115,7 +119,7 @@ export function adapt(svg: string, preset: RenderConfig) {
         ...paint(node, shape.backgroundColor),
       },
     })),
-    ...strokes.map((stroke) => ({
+    ...visibleStrokes.map((stroke) => ({
       node: stroke.node,
       element: {
         ...line(stroke, preset),
@@ -131,10 +135,8 @@ export function adapt(svg: string, preset: RenderConfig) {
         ? -1
         : 1,
   );
-  return [
-    ...ordered.map((entry) => entry.element),
-    ...labels(doc, strokes, shapes, preset),
-  ].map((element) =>
-    preset.style ? { opacity: preset.style.opacity, ...element } : element,
+  return [...ordered.map((entry) => entry.element), ...elements].map(
+    (element) =>
+      preset.style ? { opacity: preset.style.opacity, ...element } : element,
   );
 }
