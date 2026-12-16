@@ -70,8 +70,13 @@ strong {
   font-weight: 720;
   gap: 9px;
 }
-strong svg {
-  color: var(--accent);
+strong img {
+  width: auto;
+  height: 38px;
+  flex: none;
+}
+.dark strong img {
+  filter: brightness(0) invert(1);
 }
 i {
   height: 19px;
@@ -411,8 +416,8 @@ output {
     font-size: 16px;
     gap: 4px;
   }
-  strong svg {
-    width: 22px;
+  strong img {
+    height: 30px;
   }
   summary,
   button,
@@ -516,8 +521,8 @@ kbd {
   header strong {
     font-size: 14px;
   }
-  header strong svg {
-    width: 18px;
+  header strong img {
+    height: 28px;
   }
 }
 @media (max-width: 370px) {
@@ -525,8 +530,8 @@ kbd {
     font-size: 0;
     gap: 0;
   }
-  header strong svg {
-    width: 24px;
+  header strong img {
+    height: 32px;
   }
   header .menu.right {
     min-width: 0;
