@@ -69,7 +69,11 @@ export function smoothRoute(d: string, points: Point[], tolerance: number) {
   );
 }
 
-export function subpaths(d: string, matrix: DOMMatrix, tolerance: number) {
+export function subpaths(
+  d: string,
+  matrix: import("./points").Matrix,
+  tolerance: number,
+) {
   const paths: Point[][] = [];
   let points: Point[] = [];
   for (const { key, data } of normalize(absolutize(parsePath(d)))) {

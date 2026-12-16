@@ -16,7 +16,7 @@ function line(
     style.roughness === ROUGHNESS.cartoonist &&
     !marker &&
     fill === "transparent" &&
-    node instanceof SVGPathElement &&
+    node.localName === "path" &&
     node.closest(".link")
       ? curveKnots(
           node.getAttribute("d") ?? "",
@@ -49,8 +49,16 @@ function line(
   };
 }
 
-export function adapt(svg: string, preset: RenderConfig) {
-  const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+export type GeometryEnvironment = {
+  parseSvg: (svg: string) => Document;
+  measure: Pick<CanvasRenderingContext2D, "font" | "measureText">;
+};
+export function adapt(
+  svg: string,
+  preset: RenderConfig,
+  environment: GeometryEnvironment,
+) {
+  const doc = environment.parseSvg(svg);
   if (
     doc.querySelector(
       "parsererror,image,use,foreignObject,script,clipPath,mask",
@@ -90,7 +98,13 @@ export function adapt(svg: string, preset: RenderConfig) {
     };
   }
   const paint = semanticPaint(doc, preset);
-  const { elements, occupied } = labels(doc, strokes, shapes, preset);
+  const { elements, occupied } = labels(
+    doc,
+    strokes,
+    shapes,
+    preset,
+    environment.measure,
+  );
   if (preset.style?.routing === "auto")
     simplifyRoutes(strokes, shapes, occupied, preset.layout.clearance);
   const visibleStrokes = preset.style?.hierarchy
@@ -131,12 +145,7 @@ export function adapt(svg: string, preset: RenderConfig) {
     })),
   ];
   ordered.sort((a, b) =>
-    a.node === b.node
-      ? 0
-      : a.node.compareDocumentPosition(b.node) &
-          Node.DOCUMENT_POSITION_FOLLOWING
-        ? -1
-        : 1,
+    a.node === b.node ? 0 : a.node.compareDocumentPosition(b.node) & 4 ? -1 : 1,
   );
   return [...ordered.map((entry) => entry.element), ...elements].map(
     (element) =>

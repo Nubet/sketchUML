@@ -27,6 +27,7 @@ type Props = {
   change: (patch: Partial<RenderInput>) => void;
   result?: Result;
   copy: () => void;
+  exportError: (message: string) => void;
 };
 export default function Toolbar({
   examples,
@@ -36,6 +37,7 @@ export default function Toolbar({
   change,
   result,
   copy,
+  exportError,
 }: Props) {
   return (
     <header>
@@ -122,9 +124,17 @@ export default function Toolbar({
             <button
               key={f}
               disabled={!result}
-              onClick={() => {
-                if (result) download(result, f);
+              onClick={async () => {
                 closeMenus();
+                try {
+                  if (result) await download(result, f);
+                } catch (error) {
+                  exportError(
+                    error instanceof Error
+                      ? error.message
+                      : "Unable to export diagram",
+                  );
+                }
               }}
             >
               {f === "png" ? <ImageIcon /> : <FileCode2 />}Download{" "}

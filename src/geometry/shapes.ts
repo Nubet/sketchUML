@@ -46,7 +46,7 @@ export function readGeometry(
     const fill = node.getAttribute("fill") ?? node.style.fill;
     // PlantUML emits an activation in a sibling group after the lifeline.
     const activation =
-      node instanceof SVGRectElement &&
+      node.localName === "rect" &&
       doc.documentElement.getAttribute("data-diagram-type") === "SEQUENCE" &&
       (node.closest(".participant-lifeline") !== null ||
         (node.parentElement?.previousElementSibling?.matches(
@@ -72,7 +72,7 @@ export function readGeometry(
         dashed: Boolean(dash && dash !== "none"),
       });
     const entity = node.closest(".entity");
-    if (node instanceof SVGPathElement) {
+    if (node.localName === "path") {
       const paths = subpaths(
         node.getAttribute("d") ?? "",
         matrix,
@@ -88,22 +88,26 @@ export function readGeometry(
           path.push(path[0]);
         add(path, color);
       }
-    } else if (node instanceof SVGLineElement)
+    } else if (node.localName === "line")
       add([point(n("x1"), n("y1")), point(n("x2"), n("y2"))]);
-    else if (
-      node instanceof SVGPolygonElement ||
-      node instanceof SVGPolylineElement
-    ) {
-      const points = Array.from(node.points, (p) => point(p.x, p.y));
+    else if (node.localName === "polygon" || node.localName === "polyline") {
+      const points = (node.getAttribute("points") ?? "")
+        .trim()
+        .split(/[\s,]+/)
+        .map((value) => Math.fround(Number(value)))
+        .reduce<{ x: number; y: number }[]>((out, n, i, values) => {
+          if (i % 2 === 0) out.push(point(n, values[i + 1]));
+          return out;
+        }, []);
       if (points.length < 2) continue;
       if (
-        node instanceof SVGPolygonElement &&
+        node.localName === "polygon" &&
         distance(points[0], points[points.length - 1]) > 0.001
       )
         points.push(points[0]);
       add(points, color);
     } else {
-      const box = node instanceof SVGRectElement;
+      const box = node.localName === "rect";
       const rx = box ? n("width") / 2 : n("r") || n("rx"),
         ry = box ? n("height") / 2 : n("r") || n("ry");
       const cx = box ? n("x") + rx : n("cx"),

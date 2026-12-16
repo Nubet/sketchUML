@@ -1,0 +1,1002 @@
+{
+  "activity-backup": {
+    "labels": [
+      "Copy database",
+      "Copy objects",
+      "Verify"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "activity-cancel": {
+    "labels": [
+      "Cancel",
+      "Dispatch",
+      "Expired?",
+      "yes"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "activity-fraud": {
+    "labels": [
+      "Accept",
+      "Block",
+      "High risk?",
+      "Verified?",
+      "no",
+      "yes"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "activity-login": {
+    "labels": [
+      "Invalid?",
+      "Request password",
+      "yes"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "activity-orders": {
+    "labels": [
+      "Available?",
+      "Notify buyer",
+      "Reserve stock",
+      "Validate cart",
+      "no",
+      "yes"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "activity-payment": {
+    "labels": [
+      "Sprawdź płatność",
+      "oraz kwotę zamówienia"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "activity-queue": {
+    "labels": [
+      "Pending?",
+      "Process message",
+      "no",
+      "yes"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "activity-review": {
+    "labels": [
+      "Developer",
+      "Review changes",
+      "Reviewer",
+      "Submit patch"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "activity-routing": {
+    "labels": [
+      "CSV",
+      "Format?",
+      "JSON",
+      "Parse JSON",
+      "Read rows"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "activity-shipping": {
+    "labels": [
+      "Pack goods",
+      "Print label",
+      "Warehouse"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "class-audit": {
+    "labels": [
+      "Event",
+      "GDPR audit",
+      "Retain for 90 days",
+      "«immutable»"
+    ],
+    "entities": 2,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "class-catalog": {
+    "labels": [
+      "Availability",
+      "Catalog",
+      "IN_STOCK",
+      "Product",
+      "SOLD_OUT",
+      "Shop"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "class-checkout": {
+    "labels": [
+      "Cart",
+      "Coupon",
+      "Price",
+      "Product"
+    ],
+    "entities": 4,
+    "relations": 5,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "class-gateway": {
+    "labels": [
+      "BankGateway",
+      "PaymentPort"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "class-identity": {
+    "labels": [
+      "Account",
+      "Employee"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "class-invoice": {
+    "labels": [
+      "1",
+      "1..*",
+      "Invoice",
+      "InvoiceLine",
+      "items"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "class-localization": {
+    "labels": [
+      "Płatność",
+      "Zamówienie",
+      "kwota: Decimal",
+      "w PLN",
+      "zapłać",
+      "złóż(): Boolean"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "class-repository": {
+    "labels": [
+      "Customer",
+      "Repository",
+      "T",
+      "find(id: UUID): T"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "class-team": {
+    "labels": [
+      "Department",
+      "Engineer"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "class-tree": {
+    "labels": [
+      "*",
+      "0..1",
+      "Folder",
+      "children"
+    ],
+    "entities": 1,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "component-api": {
+    "labels": [
+      "API",
+      "HTTPS",
+      "Web"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "component-contracts": {
+    "labels": [
+      "Authentication service",
+      "Identity provider",
+      "OAuth",
+      "«service»"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "component-events": {
+    "labels": [
+      "Notifier",
+      "Worker",
+      "queue",
+      "«broker»"
+    ],
+    "entities": 3,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "component-layers": {
+    "labels": [
+      "Core",
+      "Gateway",
+      "Orders",
+      "Platform",
+      "Users"
+    ],
+    "entities": 3,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "component-legacy": {
+    "labels": [
+      "Adapter",
+      "Legacy ERP"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "component-locale": {
+    "labels": [
+      "Panel",
+      "Płatności",
+      "Złóż zamówienie",
+      "w walucie klienta"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "component-mesh": {
+    "labels": [
+      "Billing",
+      "Cart",
+      "Gateway",
+      "Inventory"
+    ],
+    "entities": 4,
+    "relations": 5,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "component-monitor": {
+    "labels": [
+      "30 days retention",
+      "App",
+      "Metrics"
+    ],
+    "entities": 3,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "component-ports": {
+    "labels": [
+      "Bank",
+      "Checkout",
+      "Payment API"
+    ],
+    "entities": 3,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "component-storage": {
+    "labels": [
+      "Catalog",
+      "Product store"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "deployment-broker": {
+    "labels": [
+      "Consumer",
+      "Kafka",
+      "Producer"
+    ],
+    "entities": 3,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "deployment-cluster": {
+    "labels": [
+      "Cluster",
+      "Region",
+      "Worker",
+      "app.jar"
+    ],
+    "entities": 1,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "deployment-devices": {
+    "labels": [
+      "Application server",
+      "Mobile device",
+      "REST",
+      "«device»"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "deployment-edge": {
+    "labels": [
+      "Edge",
+      "Origin",
+      "proxy.jar"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "deployment-files": {
+    "labels": [
+      "Releases",
+      "manifest.json",
+      "server.zip"
+    ],
+    "entities": 2,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "deployment-firewall": {
+    "labels": [
+      "Backend",
+      "DMZ",
+      "Proxy",
+      "mTLS"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "deployment-ha": {
+    "labels": [
+      "DB",
+      "LB",
+      "Primary",
+      "Replica"
+    ],
+    "entities": 4,
+    "relations": 4,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "deployment-network": {
+    "labels": [
+      "Gateway",
+      "Internet",
+      "TLS"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "deployment-poland": {
+    "labels": [
+      "Gdańsk",
+      "Kopia zapasowa",
+      "co godzinę",
+      "Łódź"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "deployment-storage": {
+    "labels": [
+      "App",
+      "PostgreSQL",
+      "TCP 5432"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "object-audit": {
+    "labels": [
+      "Immutable",
+      "UTC timestamp",
+      "event",
+      "«snapshot»"
+    ],
+    "entities": 2,
+    "relations": 0,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "object-basket": {
+    "labels": [
+      "cart",
+      "item"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "object-cache": {
+    "labels": [
+      "API",
+      "Anna",
+      "Bob",
+      "Cache",
+      "user42",
+      "user43"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "object-graph": {
+    "labels": [
+      "alice",
+      "bob",
+      "charlie"
+    ],
+    "entities": 3,
+    "relations": 3,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "object-invoice": {
+    "labels": [
+      "1",
+      "1..*",
+      "invoice",
+      "line",
+      "product"
+    ],
+    "entities": 3,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "object-orders": {
+    "labels": [
+      "Płatność",
+      "Zamówienie #42",
+      "kartą",
+      "miasto = Łódź",
+      "płatność"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "object-session": {
+    "labels": [
+      "authenticates",
+      "session",
+      "token"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "object-tenant": {
+    "labels": [
+      "Billing",
+      "Tenant",
+      "customer",
+      "invoice"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "object-tree": {
+    "labels": [
+      "leftChild",
+      "rightChild",
+      "root"
+    ],
+    "entities": 3,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "object-user": {
+    "labels": [
+      "anna : User",
+      "id = 42",
+      "name = Anna",
+      "team"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "sequence-alerts": {
+    "labels": [
+      "Email",
+      "Email",
+      "Powiadomienia",
+      "Powiadomienia",
+      "Wyślij wiadomość",
+      "Zażółć gęślą jaźń"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 1,
+    "lifelines": 2
+  },
+  "sequence-cache": {
+    "labels": [
+      "API",
+      "API",
+      "Cache",
+      "Cache",
+      "get",
+      "normalize key"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 2,
+    "lifelines": 2
+  },
+  "sequence-events": {
+    "labels": [
+      "Bus",
+      "Bus",
+      "Consumer",
+      "Consumer",
+      "Producer",
+      "Producer",
+      "deliver",
+      "publish"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 2,
+    "lifelines": 3
+  },
+  "sequence-fanout": {
+    "labels": [
+      "Queue",
+      "Queue",
+      "Search",
+      "Search",
+      "Storage",
+      "Storage",
+      "[Archive]",
+      "[Index]",
+      "index",
+      "par",
+      "save"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 2,
+    "lifelines": 3
+  },
+  "sequence-payment": {
+    "labels": [
+      "Bank",
+      "Bank",
+      "Client",
+      "Client",
+      "Ledger",
+      "Ledger",
+      "approved",
+      "authorize",
+      "debit",
+      "posted"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 4,
+    "lifelines": 3
+  },
+  "sequence-reply": {
+    "labels": [
+      "Ops",
+      "Ops",
+      "Scheduler",
+      "Scheduler",
+      "Worker",
+      "Worker",
+      "[report]",
+      "done",
+      "notify",
+      "opt",
+      "start"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 3,
+    "lifelines": 3
+  },
+  "sequence-retry": {
+    "labels": [
+      "Client",
+      "Client",
+      "Service",
+      "Service",
+      "[3 attempts]",
+      "[accepted]",
+      "[unavailable]",
+      "alt",
+      "id",
+      "loop",
+      "reserve",
+      "retry"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 3,
+    "lifelines": 2
+  },
+  "sequence-session": {
+    "labels": [
+      "Client",
+      "Client",
+      "Server",
+      "Server",
+      "Session",
+      "Session",
+      "expire",
+      "initialize",
+      "open"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 3,
+    "lifelines": 3
+  },
+  "sequence-signin": {
+    "labels": [
+      "Auth",
+      "Auth",
+      "OK",
+      "Portal",
+      "Portal",
+      "User",
+      "User",
+      "login",
+      "token",
+      "verify"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 4,
+    "lifelines": 3
+  },
+  "sequence-trace": {
+    "labels": [
+      "1",
+      "2",
+      "Backend",
+      "Backend",
+      "Browser",
+      "Browser",
+      "Edge",
+      "Edge",
+      "GET /api/customer/preferences",
+      "correlation ID",
+      "fetch preferences"
+    ],
+    "entities": 0,
+    "relations": 0,
+    "messages": 2,
+    "lifelines": 3
+  },
+  "state-account": {
+    "labels": [
+      "Active",
+      "Suspended",
+      "entry / enable access",
+      "lock",
+      "unlock"
+    ],
+    "entities": 2,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "state-checkout": {
+    "labels": [
+      "Address",
+      "Checkout",
+      "Complete",
+      "Confirm"
+    ],
+    "entities": 4,
+    "relations": 4,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "state-history": {
+    "labels": [
+      "Edit",
+      "Editor",
+      "H",
+      "Paused",
+      "View"
+    ],
+    "entities": 3,
+    "relations": 4,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "state-order": {
+    "labels": [
+      "Draft",
+      "Paid",
+      "payment"
+    ],
+    "entities": 2,
+    "relations": 3,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "state-pipeline": {
+    "labels": [
+      "Build",
+      "Done",
+      "Lint",
+      "Ready"
+    ],
+    "entities": 4,
+    "relations": 6,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "state-retry": {
+    "labels": [
+      "Offline",
+      "Online",
+      "reconnect",
+      "retry",
+      "timeout"
+    ],
+    "entities": 2,
+    "relations": 4,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "state-router": {
+    "labels": [
+      "Local",
+      "Remote",
+      "[cached]",
+      "[miss]"
+    ],
+    "entities": 3,
+    "relations": 3,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "state-session": {
+    "labels": [
+      "Closed",
+      "Connected",
+      "Listening",
+      "Sending"
+    ],
+    "entities": 4,
+    "relations": 3,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "state-shipment": {
+    "labels": [
+      "Delivered",
+      "Wysłano",
+      "odbiór",
+      "przesyłkę"
+    ],
+    "entities": 2,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "state-worker": {
+    "labels": [
+      "Busy",
+      "Idle",
+      "accept",
+      "finish"
+    ],
+    "entities": 2,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "use-case-access": {
+    "labels": [
+      "Sign in",
+      "Visitor"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "use-case-billing": {
+    "labels": [
+      "Authenticate",
+      "Billing",
+      "Customer",
+      "Pay invoice",
+      "«include»"
+    ],
+    "entities": 3,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "use-case-delivery": {
+    "labels": [
+      "Kurier",
+      "Potwierdź odbiór",
+      "przesyłki"
+    ],
+    "entities": 2,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "use-case-library": {
+    "labels": [
+      "Borrow",
+      "Find",
+      "Reader",
+      "Renew",
+      "Return"
+    ],
+    "entities": 5,
+    "relations": 4,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "use-case-refund": {
+    "labels": [
+      "Operator",
+      "Partial refund",
+      "Refund",
+      "«extend»"
+    ],
+    "entities": 3,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "use-case-reports": {
+    "labels": [
+      "Auditor",
+      "Download reconciliation report",
+      "Read only"
+    ],
+    "entities": 3,
+    "relations": 1,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "use-case-roles": {
+    "labels": [
+      "Admin",
+      "Manage permissions",
+      "User"
+    ],
+    "entities": 3,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "use-case-support": {
+    "labels": [
+      "Agent",
+      "Assign",
+      "Close",
+      "Helpdesk",
+      "Tickets"
+    ],
+    "entities": 3,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "use-case-sync": {
+    "labels": [
+      "CRM",
+      "ERP",
+      "Synchronize stock"
+    ],
+    "entities": 3,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  },
+  "use-case-transfer": {
+    "labels": [
+      "Member",
+      "Transfer funds",
+      "Validate IBAN",
+      "«include»"
+    ],
+    "entities": 3,
+    "relations": 2,
+    "messages": 0,
+    "lifelines": 0
+  }
+}

@@ -1,7 +1,7 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { openRenderer } from "../src/excalidraw/browser.mjs";
+import { openRenderer } from "../tests/helpers/browser.mjs";
 import { excalidrawPreset as preset } from "../src/config.ts";
 
 let renderer;

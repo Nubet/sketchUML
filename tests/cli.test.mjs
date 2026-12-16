@@ -7,6 +7,21 @@ import test from "node:test";
 
 const cli = join(import.meta.dirname, "../scripts/render-diagram.mjs");
 const input = "diagram source.puml";
+test("render inline source without a web application", (t) => {
+  const { run, cwd } = workspace(t);
+  const result = run(
+    "--source",
+    "@startuml\nA -> B: Inline\n@enduml",
+    "--output",
+    "inline.svg",
+    "--json",
+  );
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(
+    readFileSync(join(cwd, "inline.svg"), "utf8"),
+    />Inline<\/text>/,
+  );
+});
 
 function workspace(t) {
   const cwd = mkdtempSync(join(tmpdir(), "sketchuml-"));

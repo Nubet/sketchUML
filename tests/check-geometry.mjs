@@ -106,7 +106,9 @@ export async function checkGeometry(page, svg, scene, vector, family) {
               : ["rectangle", n("x"), n("y"), n("width"), n("height")];
           },
         ),
-        rounded: doc.querySelectorAll('rect[rx="12.5"]').length,
+        rounded: Array.from(doc.querySelectorAll("rect[rx]")).filter(
+          (node) => Number(node.getAttribute("rx")) >= 10,
+        ).length,
         loops: Array.from(doc.querySelectorAll(".message"))
           .filter(
             (g) =>

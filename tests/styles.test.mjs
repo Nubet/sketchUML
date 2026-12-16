@@ -2,7 +2,7 @@ import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { openRenderer } from "../src/excalidraw/browser.mjs";
+import { openRenderer } from "../tests/helpers/browser.mjs";
 import {
   defaultPreset,
   presets,

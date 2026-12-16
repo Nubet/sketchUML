@@ -1,9 +1,9 @@
+#!/usr/bin/env node
 import { paletteKey } from "../src/semantic.ts";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { exportDiagram, layoutDiagram } from "../src/diagram.mjs";
-import { openRenderer } from "../src/excalidraw/browser.mjs";
+import { createNodeRenderer } from "../src/runtime/node.mjs";
 import { maxBytes } from "../src/plantuml/source.ts";
 import {
   defaultPreset,
@@ -12,9 +12,9 @@ import {
   isStyle,
 } from "../src/styles.ts";
 
-import { layoutOptions } from "../src/plantuml/render.mjs";
 const help = `Usage: node scripts/render-diagram.mjs input.puml --output file.png [options]
   --output PATH    Write a .png or .svg file
+  --source TEXT    Render inline PlantUML instead of a file (use - for stdin)
   --preset ID      Drawing style (default: ${defaultPreset.id})
   --classic        Use the original monochrome layout
   --uniform        Disable role colors
@@ -53,6 +53,7 @@ function parseCommand() {
       routing: { type: "string" },
       padding: { type: "string" },
       output: { type: "string" },
+      source: { type: "string" },
       preset: { type: "string", default: defaultPreset.id },
       scale: { type: "string", default: "2" },
       transparent: { type: "boolean", default: false },
@@ -64,7 +65,12 @@ function parseCommand() {
   if (values.help || values["list-presets"]) return values;
 
   const [input] = positionals;
-  if (positionals.length !== 1 || extname(input).toLowerCase() !== ".puml")
+  if (
+    values.source === undefined
+      ? positionals.length !== 1 ||
+        (input !== "-" && extname(input).toLowerCase() !== ".puml")
+      : positionals.length !== 0
+  )
     throw Error("Expected one .puml input file. See --help.");
   const format = extname(values.output ?? "").toLowerCase();
   if (format !== ".png" && format !== ".svg")
@@ -97,10 +103,11 @@ function parseCommand() {
   }
   if (!isStyle(style))
     throw Error("Invalid palette, routing, spacing or padding. See --help.");
-  return { ...values, input, format, preset, style };
+  return { ...values, input: input ?? "<inline>", format, preset, style };
 }
 
 function readSource(input) {
+  if (input === "-") return readFileSync(0, "utf8");
   const file = statSync(input);
   if (!file.isFile() || file.size > maxBytes)
     throw Error("Expected a regular file of at most 32 KiB.");
@@ -108,18 +115,10 @@ function readSource(input) {
 }
 
 async function render(source, { style, scale, transparent }) {
-  const svg = await layoutDiagram(source, layoutOptions(style));
-  const renderer = await openRenderer();
-  try {
-    return await exportDiagram(renderer, svg, {
-      source,
-      style,
-      scale: Number(scale),
-      transparent,
-    });
-  } finally {
-    await renderer.close();
-  }
+  const renderer = await createNodeRenderer();
+  const input = { source, style, scale: Number(scale), transparent };
+  const { scene } = await renderer.prepare(input);
+  return { renderer, input, scene };
 }
 
 async function main() {
@@ -134,14 +133,18 @@ async function main() {
     }
 
     code = "INPUT_ERROR";
-    const source = readSource(command.input);
+    const source = command.source ?? readSource(command.input);
     code = "RENDER_ERROR";
-    const result = await render(source, command);
+    const { renderer, input, scene } = await render(source, command);
     const png = command.format === ".png";
-    const data = png ? Buffer.from(result.png, "base64") : result.svg;
+    const result = await renderer.export(scene, input, png ? "png" : "svg");
+    const data = png ? Buffer.from(await result.arrayBuffer()) : result;
     const size = png
       ? { width: data.readUInt32BE(16), height: data.readUInt32BE(20) }
-      : result.svgSize;
+      : {
+          width: Number(/\bwidth="([\d.]+)"/.exec(result)?.[1]),
+          height: Number(/\bheight="([\d.]+)"/.exec(result)?.[1]),
+        };
 
     code = "OUTPUT_ERROR";
     const output = resolve(command.output);

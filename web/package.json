@@ -4,8 +4,9 @@
   "scripts": {
     "dev": "next dev -H 127.0.0.1",
     "build": "next build",
-    "start": "next start -H 127.0.0.1",
-    "postinstall": "node scripts/monaco.mjs"
+    "postinstall": "node scripts/monaco.mjs",
+    "predev": "node scripts/renderer.mjs",
+    "prebuild": "node scripts/renderer.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

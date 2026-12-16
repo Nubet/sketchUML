@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { openRenderer } from "../src/excalidraw/browser.mjs";
+import { openRenderer } from "../tests/helpers/browser.mjs";
 import { presets, renderConfig } from "../src/styles.ts";
 
 let renderer;

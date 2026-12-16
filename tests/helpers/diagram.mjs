@@ -1,6 +1,6 @@
-import { preparePlantUml, plantUml } from "./plantuml/render.mjs";
-import { sourceError } from "./plantuml/source.ts";
-import { renderConfig } from "./styles.ts";
+import { preparePlantUml, plantUml } from "./jvm.mjs";
+import { sourceError } from "../../src/plantuml/source.ts";
+import { renderConfig } from "../../src/styles.ts";
 
 export async function layoutDiagram(source, options) {
   const issue = sourceError(source);

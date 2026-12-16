@@ -1,21 +1,55 @@
 # SketchUML
 
-Render a PlantUML file as a hand-drawn PNG or standalone SVG. The CLI uses
-headless Google Chrome for Excalidraw export. It needs no web server or `web/` install.
+Render PlantUML as a hand-drawn PNG or standalone SVG through one shared engine.
+CLI runs locally in Node.js; Web renders entirely in the user's browser.
+Neither requires Java, native Graphviz, Chrome, a rendering server or an API.
 
 ## First render
 
-Install Node.js (tested on 22.22.2), Java (tested on OpenJDK 25), Google Chrome
-and Graphviz (`dot` for graph layouts). From the root of this checkout:
+Install Node.js 24.16 or newer. From the root of this checkout:
 
 ```sh
 npm ci
 npm run render:diagram -- examples/sequence/source.puml --output .cache/sequence.png
 ```
 
-The first render downloads PlantUML from Maven Central into `.cache/plantuml.jar`.
-The renderer verifies its SHA-256 digest. For offline use, install dependencies
-and run the first render before disconnecting.
+The official TeaVM PlantUML engine, Viz.js WASM, native Canvas and fonts are
+installed by npm. Rendering works offline after installation, including the
+first render. No local HTTP server or `web/` installation is needed for CLI.
+The Node adapter bundles Excalidraw into `.cache/runtime/` at startup because
+the installed package includes browser CSS imports; this directory must be writable.
+
+Inline input and standard input are also supported:
+
+```sh
+node scripts/render-diagram.mjs --source '@startuml
+Alice -> Bob: Hello
+@enduml' --output diagram.svg
+cat diagram.puml | node scripts/render-diagram.mjs - --output diagram.png
+```
+
+The local `sketchuml` executable is declared through `package.json.bin` for
+linked installations. This repository has not been published as an npm package.
+
+## Web and Vercel
+
+```sh
+npm ci
+npm ci --prefix web
+npm run dev:web
+```
+
+For deployment, run `npm run build:web`. The output is **`web/out/`**, a static
+site with locally hosted Monaco, renderer code, WASM and font resources.
+`vercel.json` configures installation, build and output from the repository root;
+import the repository into Vercel with the root directory set to `.`.
+No functions, environment secrets or backend are required. No deployment is
+performed by the build command.
+
+Layout runs in a Web Worker. The current layout and scene are reused when
+possible; changing export scale or transparency reuses the scene. The preview
+uses SVG; PNG is created only on download or copy. Source is never sent to a
+remote renderer. Aborted edits cannot replace the latest preview.
 
 ## Render from any project
 
@@ -38,10 +72,24 @@ success. On failure it writes to stderr and exits nonzero. Use `--help` for flag
   Inline definitions; preprocessing and external resources are disabled.
 - For syntax errors, check the reported line and the preceding statement.
   For oversized exports, reduce scale or split the diagram. For launch errors,
-  check `java -version`, `dot -V` and the Google Chrome installation.
+  check the Node version, npm dependencies and write access to `.cache/runtime/`.
 
-`npm run render` regenerates repository examples. Use `npm run render:diagram`
-for individual files. Run `npm test` and `npm run typecheck` to verify changes.
+`npm run render` regenerates reviewed repository examples through the historical
+JVM/Chrome development helper, which still needs those tools. Use
+`npm run render:diagram` for the production CLI.
+
+## Verification
+
+`npm run test:all` runs lint, formatting, types, unit/regression tests, the
+80-diagram Node corpus, the static browser application and SVG/PNG visual
+checks. Browser regression tests require Chrome as a development tool; the
+historical semantic regression tests also use Java. Neither is required by
+the production CLI or static deployment. `npm run test:corpus` exercises the
+new Node renderer, including offline export, without Java.
+
+`npm run benchmark` summarizes measurements captured by the runtime tests in
+`tests/runtime/report.json`. See [ARCHITECTURE.md](ARCHITECTURE.md) for runtime
+choices, compatibility results, baseline provenance and limitations.
 
 ## Semantic styling
 

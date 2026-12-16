@@ -14,9 +14,9 @@ import {
   renderConfig,
   isStyle,
 } from "../src/styles.ts";
-import { layoutOptions } from "../src/plantuml/render.mjs";
-import { layoutDiagram } from "../src/diagram.mjs";
-import { openRenderer } from "../src/excalidraw/browser.mjs";
+import { layoutOptions } from "../tests/helpers/jvm.mjs";
+import { layoutDiagram } from "../tests/helpers/diagram.mjs";
+import { openRenderer } from "../tests/helpers/browser.mjs";
 
 test("UML declarations and diagram context resolve ambiguous labels", () => {
   for (const [type, name, declaration, expected] of [

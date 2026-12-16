@@ -1,9 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
-import { openRenderer } from "../src/excalidraw/browser.mjs";
+import { openRenderer } from "../tests/helpers/browser.mjs";
 import { presets, renderConfig, defaultPreset } from "../src/styles.ts";
-import { preparePlantUml, plantUml } from "../src/plantuml/render.mjs";
+import { preparePlantUml, plantUml } from "../tests/helpers/jvm.mjs";
 
 await preparePlantUml();
 const dir = ".cache/presets";

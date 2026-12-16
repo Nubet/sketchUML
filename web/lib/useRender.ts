@@ -1,5 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RenderInput, Failure, Result } from "./contract";
+let runtime:
+  | Promise<{
+      render: (input: RenderInput, signal?: AbortSignal) => Promise<Result>;
+    }>
+  | undefined;
+function loadRenderer() {
+  const url = "/renderer/index.js";
+  return (runtime ??= import(
+    /* webpackIgnore: true */ /* turbopackIgnore: true */ url
+  ).catch((error) => {
+    runtime = undefined;
+    throw error;
+  }));
+}
 export function useRender(input: RenderInput | null) {
   const [manual, refresh] = useState(0);
   const previous = useRef(0);
@@ -17,19 +31,21 @@ export function useRender(input: RenderInput | null) {
     const timeout = setTimeout(
       async () => {
         try {
-          const response = await fetch("/api/render", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(input),
-            signal: controller.signal,
-          });
-          const data: Result | Failure = await response.json();
           if (controller.signal.aborted) return;
-          if ("error" in data) setFailure(data);
-          else setLast({ input, result: data });
-        } catch {
+          const renderer = await loadRenderer();
+          if (controller.signal.aborted) return;
+          const data = await renderer.render(input, controller.signal);
+          if (controller.signal.aborted) return;
+          setLast({ input, result: data });
+        } catch (error) {
           if (!controller.signal.aborted)
-            setFailure({ error: "Cannot reach the renderer. Try again." });
+            setFailure({
+              error:
+                error instanceof Error
+                  ? error.message
+                  : "Unable to render diagram.",
+              line: (error as Failure)?.line,
+            });
         } finally {
           if (!controller.signal.aborted) setPending(false);
         }
