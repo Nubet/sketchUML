@@ -7,6 +7,7 @@ export function semanticPaint(doc: Document, config: RenderConfig) {
   const type = doc.documentElement.getAttribute("data-diagram-type") ?? "";
   const palette = {
     ...roleDefaults(style?.theme),
+    ...(style?.paperInk ? { boundary: roleDefaults("light").boundary } : {}),
     ...style?.[paletteKey(style?.theme)],
   };
   const groups = new Map<Element, Role>();
@@ -40,9 +41,11 @@ export function semanticPaint(doc: Document, config: RenderConfig) {
         '[style*="stroke-dasharray"],[stroke-dasharray]',
       );
       const strokeColor = failed
-        ? palette.error[1]
+        ? style.paperInk
+          ? roleDefaults("light").error[1]
+          : palette.error[1]
         : dashed
-          ? style.theme === "dark"
+          ? style.theme === "dark" && !style.paperInk
             ? "#a4aab0"
             : "#495057"
           : appearance.ink;
@@ -75,7 +78,10 @@ export function semanticPaint(doc: Document, config: RenderConfig) {
       };
     }
     // Preserve class badges, their glyphs and compartment dividers.
-    if (type === "CLASS" && !node.matches("rect")) return {};
+    if (type === "CLASS" && !node.matches("rect"))
+      return node.matches("line") && appearance.surfaceInk
+        ? { strokeColor: appearance.surfaceInk }
+        : {};
     return {
       strokeColor,
       ...(fill === appearance.paper

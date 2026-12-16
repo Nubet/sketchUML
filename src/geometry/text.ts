@@ -17,6 +17,13 @@ function overlaps(a: Box, b: Box) {
   );
 }
 
+function onSurface(node: SVGTextElement) {
+  const owner = node.closest(".entity,.participant");
+  if (!owner) return false;
+  if (owner.querySelector("rect")) return true;
+  if (owner.matches(".participant")) return false;
+  return !(owner.querySelector("ellipse") && owner.querySelector("path"));
+}
 function textScale(node: SVGTextElement, size: number) {
   if (node.closest(".cluster")) return size * 1.25;
   if (node.closest(".link,.message")) return Math.max(14, size * 0.85);
@@ -133,7 +140,11 @@ export function labels(
         text,
         fontSize,
         angle,
-        strokeColor: appearance.ink,
+        // Actors and database participants have captions outside the symbol.
+        strokeColor:
+          appearance.surfaceInk && onSurface(node)
+            ? appearance.surfaceInk
+            : appearance.ink,
       };
     });
   return { elements, occupied };

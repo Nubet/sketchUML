@@ -72,6 +72,7 @@ Excalidraw's Open Color shades and dark mode filter. Custom pairs are final
 display colors for the selected theme. In Advanced Settings ? Colors, choose
 Diagram theme to edit each palette independently. The app theme is separate.
 
+- For white pages, use `--preset artist-dark --transparent --paper-ink` to keep dark role fills with dark external labels and arrows.
 - `--uniform` disables role colors. `--classic` restores the original preset and layout.
 - `--flat-text` restores the original font sizing. Hierarchy uses 125% for group
   headings, 100% for names, 90% for members and 85% for arrow labels with a 14 px floor.

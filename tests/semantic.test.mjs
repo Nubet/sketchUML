@@ -154,4 +154,18 @@ test("dark role overrides are isolated and exported exactly once", async (t) => 
   const light = await renderer.prepareScene(input("light"));
   assert.ok(light.some((e) => e.backgroundColor === "#abcdef"));
   assert.equal(renderConfig(style, 1, true).export.background, false);
+  const paper = await renderer.prepareScene({
+    svg,
+    preset: {
+      ...renderConfig({ ...style, paperInk: true }, 1, true),
+      sourceLines: source.split(/\r?\n/),
+    },
+  });
+  assert.ok(paper.some((e) => e.backgroundColor === darkRoleColors.service[0]));
+  assert.ok(
+    paper.some((e) => e.text === "REST + JWT" && e.strokeColor === "#1e1e1e"),
+  );
+  assert.ok(
+    paper.some((e) => e.text === "Audio engine" && e.strokeColor === "#d3d3d3"),
+  );
 });

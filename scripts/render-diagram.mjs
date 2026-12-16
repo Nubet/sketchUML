@@ -24,6 +24,7 @@ const help = `Usage: node scripts/render-diagram.mjs input.puml --output file.pn
   --routing MODE   auto or polyline
   --padding PX     Outer margin from 0 to 128
   --scale 1|2|3    PNG scale (default: 2)
+  --paper-ink      Dark role fills with readable ink on transparent white-page exports
   --transparent    Omit the canvas background
   --json           Print a single JSON result or error to stdout
   --list-presets   Print available preset IDs
@@ -43,6 +44,7 @@ function parseCommand() {
     args,
     allowPositionals: true,
     options: {
+      "paper-ink": { type: "boolean" },
       classic: { type: "boolean" },
       uniform: { type: "boolean" },
       "flat-text": { type: "boolean" },
@@ -86,6 +88,13 @@ function parseCommand() {
   if (values.spacing !== undefined) style.spacing = values.spacing;
   if (values.routing !== undefined) style.routing = values.routing;
   if (values.padding !== undefined) style.padding = Number(values.padding);
+  if (values["paper-ink"]) {
+    if (!values.transparent || style.theme !== "dark" || !style.semantic)
+      throw Error(
+        "--paper-ink requires --transparent and a semantic dark preset.",
+      );
+    style.paperInk = true;
+  }
   if (!isStyle(style))
     throw Error("Invalid palette, routing, spacing or padding. See --help.");
   return { ...values, input, format, preset, style };

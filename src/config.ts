@@ -5,6 +5,7 @@ export interface RenderConfig {
   style?: import("./styles").DiagramStyle;
   layout: { scale: number; curveTolerance: number; clearance: number };
   appearance: {
+    surfaceInk?: string;
     ink: string;
     paper: string;
     activation: string;

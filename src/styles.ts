@@ -34,6 +34,7 @@ export const palette: readonly string[] = Object.values(COLOR_PALETTE).flat();
 type Value<T> = T[keyof T];
 export interface DiagramStyle {
   routing?: "auto" | "polyline";
+  paperInk?: boolean;
   semantic?: boolean;
   rolePalette?: RolePalette;
   darkRolePalette?: RolePalette;
@@ -93,6 +94,7 @@ export function isStyle(value: unknown): value is DiagramStyle {
     (s.routing === undefined ||
       s.routing === "auto" ||
       s.routing === "polyline") &&
+    (s.paperInk === undefined || typeof s.paperInk === "boolean") &&
     (s.semantic === undefined || typeof s.semantic === "boolean") &&
     (s.hierarchy === undefined || typeof s.hierarchy === "boolean") &&
     (s.darkRolePalette === undefined || validPalette(s.darkRolePalette)) &&
@@ -133,7 +135,9 @@ export function renderConfig(
   // Role pairs already contain final display colors. Convert neutral surfaces
   // once here so both export formats can paint the same scene without a filter.
   const color = (value: string) =>
-    style.semantic ? displayColor(style, value) : value;
+    style.semantic && !style.paperInk ? displayColor(style, value) : value;
+  if (style.paperInk)
+    config.appearance.surfaceInk = displayColor(style, style.strokeColor);
   config.style = { ...style, backgroundColor: color(style.backgroundColor) };
   config.appearance.paper = color(config.appearance.paper);
   config.appearance.activation = color(config.appearance.activation);
