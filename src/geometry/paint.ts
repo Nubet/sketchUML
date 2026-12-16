@@ -1,0 +1,76 @@
+import type { RenderConfig } from "../config";
+import { classify, roleColors, type Role } from "../semantic";
+import { isControlFill } from "./shapes";
+
+export function semanticPaint(doc: Document, config: RenderConfig) {
+  const { style, appearance, sourceLines } = config;
+  const type = doc.documentElement.getAttribute("data-diagram-type") ?? "";
+  const palette = { ...roleColors, ...style?.rolePalette };
+  const groups = new Map<Element, Role>();
+  if (style?.semantic) {
+    for (const group of doc.querySelectorAll(".entity,.participant,.cluster")) {
+      const declaration =
+        sourceLines?.[Number(group.getAttribute("data-source-line"))];
+      const name = group.querySelector("text")?.textContent ?? "";
+      groups.set(
+        group,
+        group.matches(".cluster")
+          ? "boundary"
+          : classify(type, name, declaration),
+      );
+    }
+  }
+  return (node: SVGElement, fill: string, marker = false) => {
+    if (!style?.semantic || (isControlFill(node) && !marker)) return {};
+    const link = node.closest(".link,.message");
+    if (link) {
+      const target = doc.getElementById(
+        link.getAttribute("data-entity-2") ?? "",
+      );
+      const failed =
+        (target && groups.get(target) === "error") ||
+        /\b(error|failed|rejected|denied)\b/i.test(link.textContent ?? "");
+      const dashed = link.querySelector(
+        '[style*="stroke-dasharray"],[stroke-dasharray]',
+      );
+      const strokeColor = failed
+        ? palette.error[1]
+        : dashed
+          ? "#495057"
+          : appearance.ink;
+      return {
+        strokeColor,
+        ...(fill === appearance.ink ? { backgroundColor: strokeColor } : {}),
+        ...(dashed && !marker
+          ? { strokeWidth: Math.max(1, appearance.stroke * 0.75) }
+          : {}),
+        roughness: marker
+          ? appearance.markerRoughness
+          : Math.min(0.75, appearance.roughness),
+      };
+    }
+    const group = node.closest(".entity,.participant,.cluster");
+    const fragment =
+      type === "SEQUENCE" && node.matches('svg > g > rect[fill="none"]');
+    const role = fragment ? "boundary" : group && groups.get(group);
+    if (!role) return {};
+    const [backgroundColor, strokeColor] = palette[role];
+    if (role === "boundary") {
+      const frame = node.matches("rect,path,polygon");
+      return {
+        strokeColor,
+        strokeWidth: appearance.detail,
+        opacity: Math.round(style.opacity * (fragment ? 0.42 : 0.68)),
+        ...(frame ? { backgroundColor, fillStyle: "solid" } : {}),
+      };
+    }
+    // Preserve class badges, their glyphs and compartment dividers.
+    if (type === "CLASS" && !node.matches("rect")) return {};
+    return {
+      strokeColor,
+      ...(fill === appearance.paper
+        ? { backgroundColor, fillStyle: style.fillStyle }
+        : {}),
+    };
+  };
+}

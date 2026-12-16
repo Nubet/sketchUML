@@ -1,3 +1,4 @@
+import { semanticPaint } from "./paint";
 import { ROUNDNESS, ROUGHNESS } from "@excalidraw/common";
 import type { RenderConfig } from "../config";
 import { readGeometry, isControlFill, type Shape, type Stroke } from "./shapes";
@@ -87,6 +88,7 @@ export function adapt(svg: string, preset: RenderConfig) {
         : {}),
     };
   }
+  const paint = semanticPaint(doc, preset);
   const ordered = [
     ...shapes.map(({ node, activation, ...shape }) => ({
       node,
@@ -110,11 +112,15 @@ export function adapt(svg: string, preset: RenderConfig) {
             : 1),
         strokeColor: appearance.ink,
         ...surface({ node, activation, ...shape }),
+        ...paint(node, shape.backgroundColor),
       },
     })),
     ...strokes.map((stroke) => ({
       node: stroke.node,
-      element: line(stroke, preset),
+      element: {
+        ...line(stroke, preset),
+        ...paint(stroke.node, stroke.fill, stroke.marker),
+      },
     })),
   ];
   ordered.sort((a, b) =>
@@ -129,6 +135,6 @@ export function adapt(svg: string, preset: RenderConfig) {
     ...ordered.map((entry) => entry.element),
     ...labels(doc, strokes, shapes, preset),
   ].map((element) =>
-    preset.style ? { ...element, opacity: preset.style.opacity } : element,
+    preset.style ? { opacity: preset.style.opacity, ...element } : element,
   );
 }

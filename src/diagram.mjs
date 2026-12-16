@@ -32,9 +32,10 @@ export async function layoutDiagram(source) {
 export async function exportDiagram(
   renderer,
   svg,
-  { style, scale, transparent },
+  { style, scale, transparent, source },
 ) {
   const preset = renderConfig(style, scale, transparent);
+  if (style.semantic) preset.sourceLines = source?.split(/\r?\n/);
   const result = await renderer.render({ svg, preset, maxPixels: 16000000 });
   if (Buffer.byteLength(result.svg) + result.png.length > 12000000)
     throw Error(

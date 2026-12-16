@@ -67,7 +67,8 @@ async function render(source, { preset, scale, transparent }) {
   const renderer = await openRenderer();
   try {
     return await exportDiagram(renderer, svg, {
-      style: preset.style,
+      source,
+      style: { ...preset.style, semantic: true, hierarchy: true },
       scale: Number(scale),
       transparent,
     });
