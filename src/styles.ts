@@ -1,3 +1,4 @@
+import { validPalette, type RolePalette } from "./semantic.ts";
 import {
   COLOR_PALETTE,
   DEFAULT_ELEMENT_PROPS,
@@ -31,6 +32,11 @@ export const widths = Object.values(STROKE_WIDTH);
 export const palette: readonly string[] = Object.values(COLOR_PALETTE).flat();
 type Value<T> = T[keyof T];
 export interface DiagramStyle {
+  semantic?: boolean;
+  rolePalette?: RolePalette;
+  hierarchy?: boolean;
+  spacing?: "compact" | "normal" | "wide";
+  padding?: number;
   roughness: Value<typeof drawings>;
   theme: Value<typeof themes>;
   fillStyle: (typeof fills)[number];
@@ -74,6 +80,13 @@ export function isStyle(value: unknown): value is DiagramStyle {
   if (!value || typeof value !== "object") return false;
   const s = value as DiagramStyle;
   return (
+    (s.semantic === undefined || typeof s.semantic === "boolean") &&
+    (s.hierarchy === undefined || typeof s.hierarchy === "boolean") &&
+    (s.rolePalette === undefined || validPalette(s.rolePalette)) &&
+    (s.spacing === undefined ||
+      ["compact", "normal", "wide"].includes(s.spacing)) &&
+    (s.padding === undefined ||
+      (Number.isInteger(s.padding) && s.padding >= 0 && s.padding <= 128)) &&
     Object.values(drawings).includes(s.roughness) &&
     Object.values(themes).includes(s.theme) &&
     fills.includes(s.fillStyle) &&
