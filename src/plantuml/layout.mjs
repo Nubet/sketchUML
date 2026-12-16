@@ -59,8 +59,10 @@ export function createLayoutEngine(engine) {
             try {
               const result = JSON.parse(json);
               if (!result.valid)
-            throw Object.assign(
-              Error(`PlantUML syntax error. Check line ${Math.max(1, (result.errorLineNumber ?? 1) - (settings ? settings.split("\n").length : 1))}. ${result.errorMessage ?? "Invalid PlantUML source"}`),
+                throw Object.assign(
+                  Error(
+                    `PlantUML syntax error. Check line ${Math.max(1, (result.errorLineNumber ?? 1) - (settings ? settings.split("\n").length : 1))}. ${result.errorMessage ?? "Invalid PlantUML source"}`,
+                  ),
                   {
                     code: "PLANTUML_SYNTAX_ERROR",
                     line: result.errorLineNumber
@@ -72,10 +74,16 @@ export function createLayoutEngine(engine) {
                       : undefined,
                   },
                 );
-              const svg = result.svg.replace(
-                "<svg ",
-                `<svg data-diagram-type="${types[result.diagramType] ?? "UNKNOWN"}" `,
-              );
+              const svg = result.svg
+                .replace(
+                  /data-source-line="(\d+)"/g,
+                  (_, line) =>
+                    `data-source-line="${Math.max(0, Number(line) - (settings ? settings.split("\n").length : 1))}"`,
+                )
+                .replace(
+                  "<svg ",
+                  `<svg data-diagram-type="${types[result.diagramType] ?? "UNKNOWN"}" `,
+                );
               if (
                 svg.length > 1000000 ||
                 (svg.match(/<(?:text|rect|path|polygon|line|ellipse)\b/g) ?? [])
