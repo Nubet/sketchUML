@@ -8,6 +8,7 @@ import type { RenderConfig } from "../config";
 import { transform } from "./points";
 import type { Stroke, Shape } from "./shapes";
 
+import { labelIdentity } from "../elements/overrides";
 import { crosses, type Box } from "./routing";
 
 function overlaps(a: Box, b: Box) {
@@ -41,10 +42,11 @@ export function labels(
   doc: Document,
   strokes: Stroke[],
   shapes: Shape[],
-  { layout, appearance, style }: RenderConfig,
+  { layout, appearance, style, elementOverrides }: RenderConfig,
   measure: Pick<CanvasRenderingContext2D, "font" | "measureText">,
 ) {
   const occupied: Box[] = [];
+  const occurrences = new Map<string, number>();
   const segments = strokes.flatMap((s) =>
     s.points.slice(1).map((b, i) => ({ a: s.points[i], b, node: s.node })),
   );
@@ -53,14 +55,17 @@ export function labels(
       (node) => !node.closest('defs,[display="none"],[visibility="hidden"]'),
     )
     .map((node) => {
+      const elementKey = labelIdentity(node, occurrences);
+      const patch = elementOverrides?.elements[elementKey];
       const matrix = transform(node, layout.scale);
       const text = (node.textContent ?? "").replaceAll("\u00a0", " ");
       const sourceSize = Number(node.getAttribute("font-size")) || 14;
-      const fontSize = style?.hierarchy
+      const baseFontSize = style?.hierarchy
         ? textScale(node, appearance.fontSize)
         : sourceSize >= 14
           ? appearance.fontSize
           : appearance.captionSize;
+      const fontSize = patch?.fontSize ?? baseFontSize;
       const fontFamily = style?.fontFamily ?? FONT_FAMILY.Excalifont;
       measure.font = fontSize + "px " + getFontFamilyString({ fontFamily });
       const metrics = measure.measureText(text);
@@ -134,6 +139,14 @@ export function labels(
       occupied.push(position);
       return {
         type: "text",
+        customData: {
+          elementKey,
+          baseFontSize,
+          baseColor:
+            appearance.surfaceInk && onSurface(node)
+              ? appearance.surfaceInk
+              : appearance.ink,
+        },
         fontFamily,
         x: x + position.left - box.left,
         y: y + position.top - box.top,
@@ -142,9 +155,10 @@ export function labels(
         angle,
         // Actors and database participants have captions outside the symbol.
         strokeColor:
-          appearance.surfaceInk && onSurface(node)
+          patch?.color ??
+          (appearance.surfaceInk && onSurface(node)
             ? appearance.surfaceInk
-            : appearance.ink,
+            : appearance.ink),
       };
     });
   return { elements, occupied };
