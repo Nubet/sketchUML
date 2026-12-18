@@ -348,6 +348,7 @@ export default function Workspace({
             key={documentKey}
             svg={last?.result.svg}
             labels={last?.result.labels ?? []}
+            warnings={last?.result.warnings ?? []}
             overrides={settings.overrides}
             disabled={!ready}
             onOverrides={(overrides) => change({ overrides })}

@@ -464,3 +464,28 @@
     max-height: 48%;
   }
 }
+
+.editable-diagram {
+  position: relative;
+}
+.editing-text .drag {
+  right: 300px;
+  overflow: hidden;
+}
+.editing-text .zoom {
+  left: calc((100% - 300px) / 2);
+}
+@media (max-width: 600px) {
+  .editing-text .drag {
+    right: 0;
+    bottom: 340px;
+  }
+  .editing-text .zoom {
+    left: 50%;
+  }
+  .text-inspector {
+    bottom: 52px;
+    max-height: 270px;
+    width: calc(100% - 16px);
+  }
+}

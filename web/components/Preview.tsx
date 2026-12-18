@@ -7,6 +7,7 @@ import { useViewport } from "../lib/useViewport";
 export default function Preview({
   svg,
   labels,
+  warnings,
   overrides,
   onOverrides,
   disabled,
@@ -15,6 +16,7 @@ export default function Preview({
 }: {
   svg?: string;
   labels: TextLabel[];
+  warnings: string[];
   overrides?: ElementOverrides;
   onOverrides: (value: ElementOverrides) => void;
   disabled: boolean;
@@ -43,12 +45,6 @@ export default function Preview({
   useEffect(() => {
     const sync = () => setFull(document.fullscreenElement === area.current);
     document.addEventListener("fullscreenchange", sync);
-    useEffect(() => {
-      const texts = area.current?.querySelectorAll(".editable-diagram text");
-      texts?.forEach((text, i) => {
-        text.classList.toggle("selected-text", labels[i]?.id === selected);
-      });
-    }, [svg, labels, selected, editing]);
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
   useEffect(() => {
@@ -59,12 +55,20 @@ export default function Preview({
     return () => URL.revokeObjectURL(u);
   }, [svg]);
 
+  useEffect(() => {
+    const texts = area.current?.querySelectorAll(".editable-diagram text");
+    texts?.forEach((text, i) => {
+      text.classList.toggle("selected-text", labels[i]?.id === selected);
+    });
+  }, [svg, labels, selected, editing]);
+
   return (
     <div
       ref={area}
       data-theme={diagramTheme}
       className={[
         "canvas",
+        editing ? "editing-text" : "",
         transparent ? "checker" : "",
         expanded ? "expanded" : "",
       ].join(" ")}
@@ -164,6 +168,7 @@ export default function Preview({
       {editing && (
         <TextInspector
           labels={labels}
+          warnings={warnings}
           selected={selected}
           select={select}
           overrides={overrides}

@@ -7,6 +7,7 @@ import {
 } from "../../src/elements/overrides";
 export default function TextInspector({
   labels,
+  warnings,
   selected,
   select,
   overrides,
@@ -14,6 +15,7 @@ export default function TextInspector({
   disabled,
 }: {
   labels: TextLabel[];
+  warnings: string[];
   selected: string;
   select: (id: string) => void;
   overrides?: ElementOverrides;
@@ -190,6 +192,12 @@ export default function TextInspector({
           }}
         />
       </details>
+      {warnings.length > 0 && (
+        <p role="status">
+          {warnings.length} saved edit(s) no longer match this diagram. Load a
+          matching source or reset unused edits.
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
     </aside>
   );
