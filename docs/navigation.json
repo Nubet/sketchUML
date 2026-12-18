@@ -142,6 +142,12 @@
       "group": "Styling"
     },
     {
+      "slug": "text-editing",
+      "title": "Edit individual text labels",
+      "file": "text-editing.md",
+      "group": "Styling"
+    },
+    {
       "slug": "export",
       "file": "export.md",
       "title": "Export and transparency",

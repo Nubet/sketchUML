@@ -1,4 +1,5 @@
 "use client";
+import { validateOverrides } from "../../src/elements/overrides";
 import { useEffect, useRef, useState } from "react";
 import {
   CodeXml,
@@ -98,8 +99,10 @@ export default function Workspace({
           presets.some((p) => p.id === saved.presetId) &&
           [1, 2, 3].includes(saved.scale) &&
           typeof saved.transparent === "boolean"
-        )
+        ) {
+          if (saved.overrides) validateOverrides(saved.overrides);
           settings = { ...saved, style: { ...defaults.style, ...saved.style } };
+        }
       } catch {
         /* Ignore incomplete settings from an older client. */
       }
@@ -344,6 +347,12 @@ export default function Workspace({
           <Preview
             key={documentKey}
             svg={last?.result.svg}
+            labels={last?.result.labels ?? []}
+            warnings={last?.result.warnings ?? []}
+            overrides={settings.overrides}
+            disabled={!ready}
+            pending={pending}
+            onOverrides={(overrides) => change({ overrides })}
             transparent={last?.input.transparent}
             diagramTheme={last?.input.style.theme}
           />

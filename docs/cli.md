@@ -313,3 +313,15 @@ node scripts/render-diagram.mjs --list-options --json
 ```
 
 Read `options.colors`. Transparent is accepted only for shape background among the three color fields. Use [custom role pairs](palettes.md) for arbitrary six-digit hex colors. See [configuration](configuration.md) for precedence and [JSON results](responses.md) for failure handling.
+
+## Individual text edits
+
+### --list-elements
+
+List text labels and their IDs without writing an output. Add --json for automation.
+
+### --overrides
+
+Load a versioned JSON file with per-label color and fontSize overrides. Sizes range from 8 to 96. Colors use six-digit hex values.
+
+See [text editing](text-editing.md) for a complete example.

@@ -4,6 +4,7 @@ import {
   getCommonBounds,
 } from "@excalidraw/excalidraw";
 import { adapt } from "../geometry/svg.ts";
+import { validateOverrides } from "../elements/overrides.ts";
 import { seedSequence } from "../config.ts";
 import { renderConfig } from "../styles.ts";
 // Package outlines define the outer frame. Measure it with the base stroke
@@ -27,12 +28,29 @@ function packageFrame(elements, preset) {
 export function createScene(svg, input, environment) {
   const preset = renderConfig(input.style, 1, input.transparent);
   if (input.style.semantic) preset.sourceLines = input.source.split(/\r?\n/);
+  if (input.overrides) {
+    validateOverrides(input.overrides);
+    preset.elementOverrides = input.overrides;
+  }
   const skeletons = adapt(svg, preset, environment);
   const elements = convertToExcalidrawElements(skeletons).map((element, i) => ({
     ...element,
     seed: seedSequence.start + i * seedSequence.step,
   }));
-  return { data: { elements, files: {} }, preset };
+  const labels = elements
+    .filter((e) => e.type === "text")
+    .map((e) => ({
+      id: e.customData.elementKey,
+      text: e.text,
+      color: e.strokeColor,
+      fontSize: e.fontSize,
+      baseFontSize: e.customData.baseFontSize,
+      baseColor: e.customData.baseColor,
+    }));
+  const warnings = Object.keys(input.overrides?.elements ?? {})
+    .filter((id) => !labels.some((e) => e.id === id))
+    .map((id) => "Unmatched text override: " + id);
+  return { labels, warnings, data: { elements, files: {} }, preset };
 }
 export async function exportDiagramScene(scene, input, type, environment) {
   const { data, preset } = scene;

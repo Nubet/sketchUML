@@ -15,7 +15,11 @@ export function createPipeline({ layout, scene, exportScene }) {
           layoutKey = key;
         }
         signal?.throwIfAborted();
-        const nextSceneKey = JSON.stringify([key, input.style]);
+        const nextSceneKey = JSON.stringify([
+          key,
+          input.style,
+          input.overrides,
+        ]);
         if (sceneKey !== nextSceneKey) {
           currentScene = await scene(layoutSvg, input);
           sceneKey = nextSceneKey;
