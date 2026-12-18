@@ -12,7 +12,11 @@ You can change a label's color and size after generating a diagram. These edits 
 
 ## In the editor
 
-Choose **Edit text** in the preview and click a label, or select it from the inspector. Pick a color or enter a size from 8 to 96 px. Press Enter or leave the size field to apply it. Use Undo edit, Reset this label or Reset all text to return to earlier settings. Choose Done editing to return to normal preview navigation.
+Choose **Edit text** and click a label in the preview, or pick one from the numbered list. A dot marks labels you've edited.
+
+Choose a swatch, open the color picker or enter a hex color. Adjust the size with **+** and **?** or type a value from 8 to 96 px. Press Enter or leave the field to apply a typed value.
+
+Use **Undo edit** to reverse the last change or **Reset this label** to restore the selected label. Open **Manage edits** to save, load or reset all edits. Press Escape or choose **Done editing** to leave the editor.
 
 Save edits downloads a JSON file that can be loaded in the editor or passed to the CLI. Keep the PlantUML source with that file. Normal workspace autosave includes text edits.
 

@@ -81,7 +81,28 @@ try {
   );
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Preview", exact: true }).click();
+  const selected = page.locator(".editable-diagram text.selected-text");
+  await page.getByRole("button", { name: "Increase font size" }).click();
+  await page.getByRole("button", { name: "Use #1971c2" }).click();
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector(".editable-diagram text.selected-text")
+        ?.getAttribute("fill") === "#1971c2",
+  );
+  assert.equal(await selected.getAttribute("font-size"), "21px");
   await page.screenshot({ path: ".cache/text-editor-mobile.png" });
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Edit text", exact: true }).click();
+  await page.getByRole("button", { name: "Undo edit" }).click();
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll(".editable-diagram text")).some(
+      (t) =>
+        t.textContent.includes("Orders API") &&
+        t.getAttribute("fill") === "#1e1e1e" &&
+        t.getAttribute("font-size") === "21px",
+    ),
+  );
   assert.deepEqual(errors, []);
   console.log(
     "Passed click selection, measured size, color, undo, reset and mobile layout.",

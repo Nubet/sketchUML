@@ -2,7 +2,15 @@ import TextInspector from "./TextInspector";
 import type { TextLabel } from "../lib/contract";
 import type { ElementOverrides } from "../../src/elements/overrides";
 import { useEffect, useRef, useState } from "react";
-import { Minus, Plus, Scan, Maximize, Minimize } from "lucide-react";
+import {
+  Type,
+  Check,
+  Minus,
+  Plus,
+  Scan,
+  Maximize,
+  Minimize,
+} from "lucide-react";
 import { useViewport } from "../lib/useViewport";
 export default function Preview({
   svg,
@@ -32,6 +40,20 @@ export default function Preview({
   const { surface, handlers, size, setSize, zoom, view, adjust, reset } =
     useViewport();
   const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (!editing) return;
+    function exitEditing(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (
+        event.target === document.body ||
+        area.current?.contains(event.target as Node)
+      ) {
+        setEditing(false);
+      }
+    }
+    document.addEventListener("keydown", exitEditing);
+    return () => document.removeEventListener("keydown", exitEditing);
+  }, [editing]);
   const maximized = full || expanded;
   async function toggle() {
     if (expanded) return setExpanded(false);
@@ -163,18 +185,21 @@ export default function Preview({
         disabled={!svg}
         onClick={() => setEditing(!editing)}
       >
+        {editing ? <Check /> : <Type />}
         {editing ? "Done editing" : "Edit text"}
       </button>
-      {editing && (
-        <TextInspector
-          labels={labels}
-          warnings={warnings}
-          selected={selected}
-          select={select}
-          overrides={overrides}
-          change={onOverrides}
-          disabled={disabled}
-        />
+      {svg && (
+        <div hidden={!editing}>
+          <TextInspector
+            labels={labels}
+            warnings={warnings}
+            selected={selected}
+            select={select}
+            overrides={overrides}
+            change={onOverrides}
+            disabled={disabled}
+          />
+        </div>
       )}
       <div className="zoom">
         <button title="Zoom out (-)" onClick={() => adjust(1 / 1.2)}>
