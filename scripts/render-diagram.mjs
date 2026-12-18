@@ -3,12 +3,15 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { createNodeRenderer } from "../src/runtime/node.mjs";
+import { validateOverrides } from "../src/elements/overrides.ts";
 import { maxBytes } from "../src/plantuml/source.ts";
 import { defaultPreset, presets } from "../src/styles.ts";
 import { looks, schemes } from "../src/visual.ts";
 import { choices, styleOptions, resolveOptions } from "./diagram-options.mjs";
 
 const help = `Usage: node scripts/render-diagram.mjs input.puml --output file.png [options]
+  --list-elements  List addressable text labels without exporting
+  --overrides FILE  Apply versioned per-label text color and size overrides
   --output PATH    Write a .png, .svg or .excalidraw file
   --source TEXT    Render inline PlantUML instead of a file (use - for stdin)
   --preset ID      Drawing style (default: ${defaultPreset.id})
@@ -68,6 +71,8 @@ function parseCommand() {
     allowPositionals: true,
     options: {
       ...styleOptions,
+      "list-elements": { type: "boolean" },
+      overrides: { type: "string" },
       "paper-ink": { type: "boolean" },
       visual: { type: "string" },
       scheme: { type: "string" },
@@ -101,8 +106,16 @@ function parseCommand() {
       : positionals.length !== 0
   )
     throw Error("Expected one .puml input file. See --help.");
+  if (values.overrides) {
+    const overrides = JSON.parse(readFileSync(values.overrides, "utf8"));
+    validateOverrides(overrides);
+    values.overrides = overrides;
+  }
   const format = extname(values.output ?? "").toLowerCase();
-  if (![".png", ".svg", ".excalidraw"].includes(format))
+  if (
+    !values["list-elements"] &&
+    ![".png", ".svg", ".excalidraw"].includes(format)
+  )
     throw Error("Specify --output with a .png, .svg or .excalidraw extension.");
   return { ...values, ...settings, input: input ?? "<inline>", format };
 }
@@ -115,9 +128,9 @@ function readSource(input) {
   return readFileSync(input, "utf8");
 }
 
-async function render(source, { style, scale, transparent }) {
+async function render(source, { style, scale, transparent, overrides }) {
   const renderer = await createNodeRenderer();
-  const input = { source, style, scale: Number(scale), transparent };
+  const input = { source, style, scale: Number(scale), transparent, overrides };
   const { scene } = await renderer.prepare(input);
   return { renderer, input, scene };
 }
@@ -148,6 +161,11 @@ async function main() {
     const source = command.source ?? readSource(command.input);
     code = "RENDER_ERROR";
     const { renderer, input, scene } = await render(source, command);
+    if (command["list-elements"])
+      return report(
+        { elements: scene.labels, warnings: scene.warnings },
+        JSON.stringify(scene.labels, null, 2),
+      );
     const png = command.format === ".png";
     const result = await renderer.export(scene, input, command.format.slice(1));
     const data = png ? Buffer.from(await result.arrayBuffer()) : result;
@@ -177,7 +195,7 @@ async function main() {
         preset: command.preset.id,
         ...size,
         durationMs: Math.round(performance.now() - start),
-        warnings: [],
+        warnings: scene.warnings,
       },
       output,
     );
