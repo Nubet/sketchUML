@@ -351,6 +351,7 @@ export default function Workspace({
             warnings={last?.result.warnings ?? []}
             overrides={settings.overrides}
             disabled={!ready}
+            pending={pending}
             onOverrides={(overrides) => change({ overrides })}
             transparent={last?.input.transparent}
             diagramTheme={last?.input.style.theme}

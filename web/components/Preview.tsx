@@ -19,6 +19,7 @@ export default function Preview({
   overrides,
   onOverrides,
   disabled,
+  pending,
   transparent,
   diagramTheme,
 }: {
@@ -28,6 +29,7 @@ export default function Preview({
   overrides?: ElementOverrides;
   onOverrides: (value: ElementOverrides) => void;
   disabled: boolean;
+  pending: boolean;
   transparent?: boolean;
   diagramTheme?: string;
 }) {
@@ -199,6 +201,7 @@ export default function Preview({
             overrides={overrides}
             change={onOverrides}
             disabled={disabled}
+            pending={pending}
           />
         </div>
       )}

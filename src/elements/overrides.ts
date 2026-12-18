@@ -29,7 +29,10 @@ export function validateOverrides(
       Object.keys(patch).some((k) => !["color", "fontSize"].includes(k))
     )
       throw Error("Invalid text override: " + id);
-    if (patch.color !== undefined && (typeof patch.color !== "string" || !/^#[a-f0-9]{6}$/i.test(patch.color)))
+    if (
+      patch.color !== undefined &&
+      (typeof patch.color !== "string" || !/^#[a-f0-9]{6}$/i.test(patch.color))
+    )
       throw Error("Text color must be a six-digit hex value");
     if (
       patch.fontSize !== undefined &&

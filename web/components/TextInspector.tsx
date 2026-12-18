@@ -21,6 +21,7 @@ export default function TextInspector({
   overrides,
   change,
   disabled,
+  pending,
 }: {
   labels: TextLabel[];
   warnings: string[];
@@ -29,6 +30,7 @@ export default function TextInspector({
   overrides?: ElementOverrides;
   change: (value: ElementOverrides) => void;
   disabled: boolean;
+  pending: boolean;
 }) {
   const history = useRef<ElementOverrides[]>([]);
   const [error, setError] = useState("");
@@ -81,7 +83,7 @@ export default function TextInspector({
         <button
           aria-label="Undo edit"
           title="Undo edit"
-          disabled={disabled || !history.current.length}
+          disabled={pending || !history.current.length}
           onClick={() => {
             const last = history.current.pop();
             if (last) change(last);
@@ -92,7 +94,7 @@ export default function TextInspector({
         <button
           aria-label="Reset this label"
           title="Reset this label"
-          disabled={disabled || !label || !overrides?.elements[label.id]}
+          disabled={pending || !label || !overrides?.elements[label.id]}
           onClick={() => {
             if (!label) return;
             const elements = { ...overrides?.elements };
@@ -249,7 +251,7 @@ export default function TextInspector({
           >
             Save edits
           </button>
-          <button disabled={disabled} onClick={() => file.current?.click()}>
+          <button disabled={pending} onClick={() => file.current?.click()}>
             Load edits
           </button>
           <input
@@ -275,7 +277,7 @@ export default function TextInspector({
             }}
           />
           <button
-            disabled={disabled || !count}
+            disabled={pending || !count}
             onClick={() => apply({ version: 1, elements: {} })}
           >
             Reset all text
