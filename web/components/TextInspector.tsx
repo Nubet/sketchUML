@@ -37,6 +37,13 @@ export default function TextInspector({
   const count = Object.keys(overrides?.elements ?? {}).length;
   const size = label?.fontSize ?? 20;
   function apply(next: ElementOverrides) {
+    try {
+      validateOverrides(next);
+      setError("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid edits");
+      return;
+    }
     if (history.current.length >= 50) history.current.shift();
     history.current.push(overrides ?? { version: 1, elements: {} });
     change(next);
