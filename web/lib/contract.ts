@@ -1,5 +1,14 @@
 import type { DiagramStyle } from "../../src/styles";
+export type TextLabel = {
+  id: string;
+  text: string;
+  color: string;
+  fontSize: number;
+  baseFontSize: number;
+  baseColor: string;
+};
 export type Settings = {
+  overrides?: import("../../src/elements/overrides").ElementOverrides;
   transparent: boolean;
   scale: 1 | 2 | 3;
   presetId: string;
@@ -7,6 +16,8 @@ export type Settings = {
 };
 export type RenderInput = Settings & { source: string };
 export type Result = {
+  labels: TextLabel[];
+  warnings: string[];
   reused: boolean;
   svg: string;
   ms: number;

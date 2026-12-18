@@ -47,9 +47,19 @@ export function labelIdentity(node: Element, occurrences: Map<string, number>) {
     : owner
       ? "entity"
       : "diagram";
-  const identity=(element:Element|null)=>element?.getAttribute("data-qualified-name")||element?.getAttribute("data-entity-uid")||element?.getAttribute("id")||"label";
- const endpoint=(attribute:string)=>identity(node.ownerDocument.getElementById(owner?.getAttribute(attribute)??""));
- const key=kind==="relation"?endpoint("data-entity-1")+"->"+endpoint("data-entity-2"):identity(owner);
+  const identity = (element: Element | null) =>
+    element?.getAttribute("data-qualified-name") ||
+    element?.getAttribute("data-entity-uid") ||
+    element?.getAttribute("id") ||
+    "label";
+  const endpoint = (attribute: string) =>
+    identity(
+      node.ownerDocument.getElementById(owner?.getAttribute(attribute) ?? ""),
+    );
+  const key =
+    kind === "relation"
+      ? endpoint("data-entity-1") + "->" + endpoint("data-entity-2")
+      : identity(owner);
   const base =
     kind + ":" + key + ":" + encodeURIComponent(node.textContent ?? "");
   const n = occurrences.get(base) ?? 0;

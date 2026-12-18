@@ -344,3 +344,123 @@
   text-align: center;
   font-size: 12px;
 }
+
+.edit-text-toggle {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  z-index: 2;
+}
+.text-inspector {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 272px;
+  max-height: calc(100% - 78px);
+  overflow: auto;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 6px 24px #0001;
+  z-index: 3;
+  font-size: 13px;
+}
+.inspector-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.inspector-heading span {
+  color: var(--sub);
+  font-size: 11px;
+}
+.text-inspector p,
+.text-inspector small {
+  color: var(--sub);
+  line-height: 1.55;
+}
+.text-inspector p {
+  margin: 10px 0 16px;
+}
+.text-inspector label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.text-inspector select {
+  width: 100%;
+}
+.text-inspector input[type="number"] {
+  width: 70px;
+}
+.text-inspector input,
+.text-inspector select {
+  background: var(--canvas);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 6px;
+  border-radius: 5px;
+}
+.text-inspector input[type="color"] {
+  width: 36px;
+  height: 30px;
+  padding: 2px;
+}
+.text-inspector fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.text-inspector button {
+  border: 1px solid var(--border);
+  margin-top: 10px;
+}
+.text-inspector small {
+  display: block;
+}
+.inspector-actions {
+  display: flex;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  margin: 14px 0;
+}
+.text-inspector summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+.editable-diagram {
+  position: absolute;
+  transform-origin: center;
+  flex-shrink: 0;
+}
+.editable-diagram svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.editable-diagram text {
+  cursor: pointer;
+  pointer-events: all;
+}
+.editable-diagram text:hover,
+.editable-diagram .selected-text {
+  paint-order: stroke;
+  stroke: #b9a7ff;
+  stroke-width: 3px;
+  stroke-opacity: 0.6;
+}
+@media (max-width: 600px) {
+  .text-inspector {
+    top: auto;
+    bottom: 55px;
+    right: 8px;
+    width: min(272px, calc(100% - 16px));
+    max-height: 48%;
+  }
+}

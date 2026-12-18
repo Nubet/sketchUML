@@ -1,15 +1,28 @@
+import TextInspector from "./TextInspector";
+import type { TextLabel } from "../lib/contract";
+import type { ElementOverrides } from "../../src/elements/overrides";
 import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, Scan, Maximize, Minimize } from "lucide-react";
 import { useViewport } from "../lib/useViewport";
 export default function Preview({
   svg,
+  labels,
+  overrides,
+  onOverrides,
+  disabled,
   transparent,
   diagramTheme,
 }: {
   svg?: string;
+  labels: TextLabel[];
+  overrides?: ElementOverrides;
+  onOverrides: (value: ElementOverrides) => void;
+  disabled: boolean;
   transparent?: boolean;
   diagramTheme?: string;
 }) {
+  const [editing, setEditing] = useState(false);
+  const [selected, select] = useState("");
   const area = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   const [url, setUrl] = useState("");
@@ -30,6 +43,12 @@ export default function Preview({
   useEffect(() => {
     const sync = () => setFull(document.fullscreenElement === area.current);
     document.addEventListener("fullscreenchange", sync);
+    useEffect(() => {
+      const texts = area.current?.querySelectorAll(".editable-diagram text");
+      texts?.forEach((text, i) => {
+        text.classList.toggle("selected-text", labels[i]?.id === selected);
+      });
+    }, [svg, labels, selected, editing]);
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
   useEffect(() => {
@@ -50,6 +69,12 @@ export default function Preview({
         expanded ? "expanded" : "",
       ].join(" ")}
       onKeyDown={(e) => {
+        if (
+          (e.target as HTMLElement).closest(
+            "input,select,textarea,button,aside",
+          )
+        )
+          return;
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         switch (e.key.toLowerCase()) {
           case "+":
@@ -85,7 +110,29 @@ export default function Preview({
         aria-label="Diagram preview. Plus and minus to zoom, 0 to fit, 1 for actual size, F for fullscreen."
         {...handlers}
       >
-        {url ? (
+        {editing && svg ? (
+          <div
+            className="editable-diagram"
+            style={{
+              width: size.w * zoom,
+              height: size.h * zoom,
+              transform: "translate(" + view.x + "px," + view.y + "px)",
+            }}
+            onPointerDown={(e) => {
+              if ((e.target as Element).closest("text")) e.stopPropagation();
+            }}
+            onClick={(e) => {
+              const target = (e.target as Element).closest("text");
+              if (!target) return;
+              const texts = Array.from(
+                e.currentTarget.querySelectorAll("text"),
+              );
+              const label = labels[texts.indexOf(target as SVGTextElement)];
+              if (label) select(label.id);
+            }}
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+        ) : url ? (
           <img
             alt="Rendered UML diagram"
             draggable={false}
@@ -106,6 +153,24 @@ export default function Preview({
           <span>Waiting for diagram</span>
         )}
       </div>
+      <button
+        className="edit-text-toggle"
+        aria-pressed={editing}
+        disabled={!svg}
+        onClick={() => setEditing(!editing)}
+      >
+        {editing ? "Done editing" : "Edit text"}
+      </button>
+      {editing && (
+        <TextInspector
+          labels={labels}
+          selected={selected}
+          select={select}
+          overrides={overrides}
+          change={onOverrides}
+          disabled={disabled}
+        />
+      )}
       <div className="zoom">
         <button title="Zoom out (-)" onClick={() => adjust(1 / 1.2)}>
           <Minus />

@@ -65,6 +65,8 @@ export async function render(input, signal) {
   signal?.throwIfAborted();
   return {
     svg,
+    labels: scene.labels,
+    warnings: scene.warnings,
     reused,
     ms: Math.round(performance.now() - start),
     export: async (format) =>
