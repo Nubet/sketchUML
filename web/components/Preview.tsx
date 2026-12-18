@@ -120,6 +120,7 @@ export default function Preview({
             toggle();
             break;
           case "escape":
+            setEditing(false);
             setExpanded(false);
             break;
           default:
