@@ -25,7 +25,7 @@ const output = join(mkdtempSync(join(tmpdir(), "orders-")), "orders.png")
 function render(source) {
   const run = spawnSync(process.execPath, [
     "scripts/render-diagram.mjs", "--source", source,
-    "--output", output, "--json"
+    "--output", output, "--force", "--json"
   ], { encoding: "utf8", timeout: 30000 })
   if (run.error) throw run.error
   if (!run.stdout) throw Error(run.stderr || "No renderer response")

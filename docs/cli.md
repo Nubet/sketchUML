@@ -325,3 +325,15 @@ List text labels and their IDs without writing an output. Add --json for automat
 Load a versioned JSON file with per-label color and fontSize overrides. Sizes range from 8 to 96. Colors use six-digit hex values.
 
 See [text editing](text-editing.md) for a complete example.
+
+### --check
+
+Validate source, layout and scene without exporting. Export-specific limits are checked during export. Cannot be combined with `--output`, `--save-config`, `--force` or `--list-elements`.
+
+### --strict
+
+Fail before export if the diagram has warnings. JSON failures include the warnings and `WARNINGS_AS_ERRORS`.
+
+### --force
+
+Allow replacement of existing output and saved configuration files. Short form is `-f`. Without this option, existing destinations cause `OUTPUT_EXISTS`. Source and output paths must differ. Each replacement uses a temporary file and rename. Separate diagram and configuration writes are not a transaction.
