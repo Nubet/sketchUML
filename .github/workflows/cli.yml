@@ -19,7 +19,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
-      - run: node --test tests/cli-arguments.test.mjs tests/cli-output.test.mjs tests/cli.test.mjs
+      - run: node --test tests/cli-arguments.test.mjs tests/cli-input.test.mjs tests/cli-output.test.mjs tests/cli-source-identity.test.mjs tests/cli.test.mjs tests/pending-work.test.mjs
       - run: npm run test:package
   quality:
     runs-on: ubuntu-latest
