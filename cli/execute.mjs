@@ -1,6 +1,10 @@
 import { createReporter } from "./report.mjs";
 import { planOutputs, writeOutput } from "./output.mjs";
-import { createNodeRenderer } from "../src/runtime/node.mjs";
+import { readFileSync } from "node:fs";
+async function createNodeRenderer() {
+  const runtime = await import("../src/runtime/node.mjs");
+  return runtime.createNodeRenderer();
+}
 import { presets } from "../src/styles.ts";
 import { choices } from "./options.mjs";
 import { help } from "./help.mjs";
@@ -27,6 +31,12 @@ export async function execute(
   let code = "INVALID_ARGUMENTS";
   try {
     const command = parseCommand(args);
+    if (command.version) {
+      const { version } = JSON.parse(
+        readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+      );
+      return report({ version }, version);
+    }
     if (command.help) return report({ help }, help);
     if (command["list-presets"]) {
       const ids = presets.map(({ id }) => id);

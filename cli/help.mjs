@@ -1,6 +1,6 @@
 import { defaultPreset } from "../src/styles.ts";
 import { looks, schemes } from "../src/visual.ts";
-export const help = `Usage: node scripts/render-diagram.mjs input.puml --output file.png [options]
+export const help = `Usage: sketchuml input.puml --output file.png [options]
   --list-elements  List addressable text labels without exporting
   --overrides FILE  Apply versioned per-label text color and size overrides
   --check          Validate source, layout and scene without exporting
@@ -42,7 +42,12 @@ export const help = `Usage: node scripts/render-diagram.mjs input.puml --output 
   --hierarchy MODE  on or off
   --background MODE  opaque or transparent (also overrides config)
   --role-fill ROLE=FILL / --role-edges ROLE=EDGES  Repeat per role
-  --help           Show this help
+  --version, -v    Print the installed version
+  --help, -h       Show this help
+
+Examples:
+  sketchuml diagram.puml -o diagram.svg --json
+  sketchuml - --check --json
 
 Precedence: preset defaults < config style < visual < explicit style flags.
 Scheme uses the final theme; role overrides apply last. Paths use current directory.

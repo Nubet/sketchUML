@@ -337,3 +337,7 @@ Fail before export if the diagram has warnings. JSON failures include the warnin
 ### --force
 
 Allow replacement of existing output and saved configuration files. Short form is `-f`. Without this option, existing destinations cause `OUTPUT_EXISTS`. Source and output paths must differ. Each replacement uses a temporary file and rename. Separate diagram and configuration writes are not a transaction.
+
+### --version
+
+Print the installed version. Short form is `-v`. Use `--json` for structured output.

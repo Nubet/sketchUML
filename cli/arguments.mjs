@@ -31,7 +31,8 @@ export function parseCommand(args) {
       transparent: { type: "boolean" },
       json: { type: "boolean" },
       "list-presets": { type: "boolean" },
-      help: { type: "boolean" },
+      version: { type: "boolean", short: "v" },
+      help: { type: "boolean", short: "h" },
     },
   });
   if (
@@ -40,6 +41,7 @@ export function parseCommand(args) {
       values["save-config"] !== undefined ||
       values["list-elements"] ||
       values.force ||
+      values.version ||
       values.help ||
       values["list-presets"] ||
       values["list-options"] ||
@@ -48,7 +50,12 @@ export function parseCommand(args) {
     throw Error(
       "--check cannot be combined with output, save-config, list-elements or force.",
     );
-  if (values.help || values["list-presets"] || values["list-options"])
+  if (
+    values.version ||
+    values.help ||
+    values["list-presets"] ||
+    values["list-options"]
+  )
     return values;
   const settings = resolveOptions(values);
   if (values["print-config"]) return { ...values, ...settings };
