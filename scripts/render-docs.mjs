@@ -6,6 +6,7 @@ function render(name, source, ...flags) {
     [
       "scripts/render-diagram.mjs",
       source,
+      "--force",
       "--output",
       "web/public/diagrams/" + name + ".png",
       ...flags,

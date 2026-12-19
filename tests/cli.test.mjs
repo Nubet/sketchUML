@@ -102,7 +102,7 @@ test("report input errors without replacing an earlier export", (t) => {
   const output = "previous.png";
   writeFileSync(join(cwd, output), "original");
   function fails(pattern, ...options) {
-    const result = run(input, "--output", output, ...options);
+    const result = run(input, "--output", output, "--force", ...options);
     assert.equal(result.status, 1);
     assert.match(result.stderr, pattern);
     assert.equal(readFileSync(join(cwd, output), "utf8"), "original");

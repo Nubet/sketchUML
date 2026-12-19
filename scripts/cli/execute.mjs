@@ -1,5 +1,5 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
+import { planOutputs, writeOutput } from "./output.mjs";
 import { createNodeRenderer } from "../../src/runtime/node.mjs";
 import { presets } from "../../src/styles.ts";
 import { choices } from "../diagram-options.mjs";
@@ -53,6 +53,8 @@ export async function execute(
 
     code = "INPUT_ERROR";
     const source = command.source ?? readSource(command.input);
+    code = "OUTPUT_ERROR";
+    const outputs = planOutputs(command);
     code = "RENDER_ERROR";
     const { renderer, input, scene } = await render(
       source,
@@ -79,13 +81,18 @@ export async function execute(
 
     code = "OUTPUT_ERROR";
     const output = resolve(command.output);
-    mkdirSync(dirname(output), { recursive: true });
-    writeFileSync(output, data);
+    writeOutput(output, data, command.force);
     if (command["save-config"]) {
       const target = resolve(command["save-config"]);
-      mkdirSync(dirname(target), { recursive: true });
-      writeFileSync(target, JSON.stringify(config, null, 2) + "\n");
+      writeOutput(
+        target,
+        JSON.stringify(config, null, 2) + "\n",
+        command.force,
+      );
     }
+    if (!json)
+      for (const path of outputs.overwrites)
+        console.error(`SketchUML: replacing ${path}`);
     report(
       {
         source: command.input,
@@ -100,8 +107,7 @@ export async function execute(
   } catch (error) {
     process.exitCode = 1;
     if (!json) return console.error(`SketchUML: ${error.message}`);
-    if (["INVALID_SOURCE", "PLANTUML_SYNTAX_ERROR"].includes(error.code))
-      code = error.code;
+    if (error.code && !/^E[A-Z]+$/.test(error.code)) code = error.code;
     console.log(
       JSON.stringify({
         success: false,
