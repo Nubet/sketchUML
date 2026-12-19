@@ -8,6 +8,7 @@ import * as engine from "@plantuml/mcp-js/engine.js";
 import * as viz from "@viz-js/viz";
 import { createLayoutEngine } from "../plantuml/layout.mjs";
 import { createPipeline } from "../pipeline.mjs";
+import { withPendingWork } from "./pending-work.mjs";
 
 let initialization;
 async function initialize() {
@@ -81,11 +82,15 @@ async function initialize() {
   return { ...scene, geometry, environment };
 }
 export async function createNodeRenderer() {
-  const runtime = await (initialization ??= initialize());
-  return createPipeline({
+  const runtime = await (initialization ??= withPendingWork(initialize));
+  const pipeline = createPipeline({
     layout: createLayoutEngine(engine),
     scene: (svg, input) => runtime.createScene(svg, input, runtime.geometry),
     exportScene: (scene, input, format) =>
       runtime.exportDiagramScene(scene, input, format, runtime.environment),
   });
+  return {
+    prepare: (...args) => withPendingWork(() => pipeline.prepare(...args)),
+    export: (...args) => withPendingWork(() => pipeline.export(...args)),
+  };
 }
