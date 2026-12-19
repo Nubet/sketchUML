@@ -12,7 +12,7 @@ Existing output and saved configuration files require `--force` (`-f`). Source a
 
 `--check` rejects `--output`, `--save-config`, `--force` and `--list-elements`. `--strict` fails before export when the scene contains warnings. Exit status is 0 for success and 1 for failure.
 
-Warnings are structured objects with `code`, `severity`, `message` and optional `elementId` or `line`. Current codes are `UNMATCHED_OVERRIDE` and `EMPTY_DIAGRAM`. CLI and browser share these objects. Additional codes should be introduced alongside actual detection and regression tests.
+Warnings are structured objects with `code`, `severity`, `message` and optional `elementId` or `line`. Scene diagnostic codes are `UNMATCHED_OVERRIDE` and `EMPTY_DIAGRAM`; CLI and browser share these objects. The CLI also reports `OUTPUT_OVERWRITE` after intentional replacement and `OUTPUT_CLEANUP_FAILED` when a complete output was published but its temporary file could not be removed. Cleanup warnings identify the leftover file and do not turn a successful publication into a failure. Additional codes should be introduced alongside actual detection and regression tests.
 
 Human-readable warnings go to stderr. JSON mode emits a single object on stdout, including warnings on strict failures. Error codes include `OUTPUT_EXISTS`, `OUTPUT_CONFLICT` and `WARNINGS_AS_ERRORS`.
 
