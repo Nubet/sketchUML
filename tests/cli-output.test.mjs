@@ -139,6 +139,38 @@ test("exclusive publication preserves a concurrently created destination", (t) =
   }
 });
 
+test("temporary cleanup failures preserve publication and the original write error", (t) => {
+  const directory = mkdtempSync(join(temporaryDirectory, "sketchuml-cleanup-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const output = join(directory, "diagram.svg");
+  const cleanup = t.mock.method(fs, "unlinkSync", () => {
+    throw Object.assign(new Error("Cleanup denied"), { code: "EACCES" });
+  });
+  syncBuiltinESMExports();
+  try {
+    const result = writeOutput(output, "complete", false);
+    assert.equal(result.replaced, false);
+    assert.equal(readFileSync(output, "utf8"), "complete");
+    assert.equal(result.warnings[0].code, "OUTPUT_CLEANUP_FAILED");
+    assert.match(result.warnings[0].message, /Cleanup denied/);
+    assert.match(result.warnings[0].message, /\.sketchuml-.*\.tmp/);
+    const failure = Object.assign(new Error("Disk full"), { code: "ENOSPC" });
+    const write = t.mock.method(fs, "writeFileSync", () => {
+      throw failure;
+    });
+    syncBuiltinESMExports();
+    try {
+      assert.throws(() => writeOutput(output, "new", false), failure);
+      assert.equal(readFileSync(output, "utf8"), "complete");
+    } finally {
+      write.mock.restore();
+    }
+  } finally {
+    cleanup.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
+
 test("unsupported hard links use exclusive copying without overwriting", (t) => {
   const directory = mkdtempSync(join(temporaryDirectory, "sketchuml-copy-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));

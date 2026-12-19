@@ -128,6 +128,7 @@ export function writeOutput(path, data, force, validate = () => {}) {
   if (!force) {
     const temporary = join(dirname(path), `.sketchuml-${randomUUID()}.tmp`);
     const fd = openSync(temporary, "wx");
+    const result = { replaced: false, path, warnings: [] };
     try {
       try {
         writeFileSync(fd, data);
@@ -151,7 +152,7 @@ export function writeOutput(path, data, force, validate = () => {}) {
         // a newly created destination if the copy fails. It is not atomic.
         copyFileSync(temporary, path, constants.COPYFILE_EXCL);
       }
-      return { replaced: false, path };
+      return result;
     } catch (error) {
       if (error.code === "EEXIST")
         throw failure(
@@ -160,7 +161,15 @@ export function writeOutput(path, data, force, validate = () => {}) {
         );
       throw error;
     } finally {
-      unlinkSync(temporary);
+      try {
+        unlinkSync(temporary);
+      } catch (error) {
+        result.warnings.push({
+          code: "OUTPUT_CLEANUP_FAILED",
+          severity: "warning",
+          message: `Could not remove temporary file ${temporary}: ${error.message}`,
+        });
+      }
     }
   }
   const temporary = join(dirname(path), `.sketchuml-${randomUUID()}.tmp`);

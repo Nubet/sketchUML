@@ -124,8 +124,11 @@ export async function execute(
     const overwrites = writes
       .filter((write) => write.replaced)
       .map((write) => write.path);
-    if (!reporter.json)
+    const cleanupWarnings = writes.flatMap((write) => write.warnings ?? []);
+    if (!reporter.json) {
       for (const path of overwrites) warn(`replacing ${path}`);
+      for (const warning of cleanupWarnings) warn(warning.message);
+    }
     report(
       {
         source: command.input,
@@ -135,6 +138,7 @@ export async function execute(
         durationMs: Math.round(performance.now() - start),
         warnings: [
           ...scene.warnings,
+          ...cleanupWarnings,
           ...overwrites.map((path) => ({
             code: "OUTPUT_OVERWRITE",
             severity: "warning",
