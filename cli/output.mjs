@@ -9,6 +9,8 @@ import {
   chmodSync,
   openSync,
   closeSync,
+  mkdtempSync,
+  rmdirSync,
 } from "node:fs";
 import { dirname, resolve, join, basename } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -35,7 +37,33 @@ export function planOutputs(command) {
     command.source === undefined && command.input !== "-"
       ? realpathSync.native(command.input)
       : undefined;
-  if (new Set(paths).size !== paths.length || paths.includes(source))
+  const caseModes = new Map();
+  const key = (path) => {
+    if (existsSync(path)) {
+      const stat = statSync(path);
+      return `${stat.dev}:${stat.ino}`;
+    }
+    const parent = dirname(path);
+    let insensitive = caseModes.get(parent);
+    if (insensitive === undefined) {
+      let ancestor = parent;
+      while (!existsSync(ancestor)) ancestor = dirname(ancestor);
+      const probe = mkdtempSync(join(ancestor, ".sketchuml-Case-"));
+      try {
+        insensitive = existsSync(join(ancestor, basename(probe).toLowerCase()));
+      } finally {
+        rmdirSync(probe);
+      }
+      caseModes.set(parent, insensitive);
+    }
+    const name = basename(path);
+    return `${key(parent)}/${insensitive ? name.toLowerCase() : name}`;
+  };
+  const keys = paths.map(key);
+  if (
+    new Set(keys).size !== keys.length ||
+    (source && keys.includes(key(source)))
+  )
     throw failure(
       "OUTPUT_CONFLICT",
       "Output paths must differ from each other and the source.",

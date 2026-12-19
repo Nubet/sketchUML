@@ -15,6 +15,27 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { planOutputs, guardOutputs, writeOutput } from "../cli/output.mjs";
 
+test("missing destination aliases respect filesystem case sensitivity", (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "sketchuml-case-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const input = join(directory, "source.puml");
+  writeFileSync(input, "source");
+  const probe = join(directory, "CaseProbe");
+  writeFileSync(probe, "probe");
+  const insensitive = fs.existsSync(join(directory, "caseprobe"));
+  for (const suffix of ["diagram.svg", "missing/nested/diagram.svg"]) {
+    const command = {
+      input,
+      output: join(directory, suffix),
+      "save-config": join(directory, suffix.toUpperCase()),
+      force: true,
+    };
+    if (insensitive)
+      assert.throws(() => planOutputs(command), { code: "OUTPUT_CONFLICT" });
+    else assert.ok(planOutputs(command).config);
+  }
+});
+
 test("write guards reject destinations redirected to the source", (t) => {
   const directory = mkdtempSync(join(tmpdir(), "sketchuml-guard-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
