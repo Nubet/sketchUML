@@ -1,6 +1,6 @@
 ---
 title: "CLI reference"
-description: "Start with a file, an output path and the smallest set of style flags you need. Run from the checkout or call the script by absolute path."
+description: "Start with a file, an output path and the smallest set of style flags you need. Run sketchuml from any directory after installation."
 created: 2026-12-16
 updated: 2026-12-16
 status: published
@@ -8,10 +8,10 @@ status: published
 
 # CLI reference
 
-Start with a file, an output path and the smallest set of style flags you need. Run from the checkout or call the script by absolute path.
+Start with a file, an output path and the smallest set of style flags you need. Run sketchuml from any directory after installation.
 
 ```sh
-node scripts/render-diagram.mjs docs/orders.puml --output orders.svg --visual crosshatch --scheme classic --font "Comic Shanns"
+sketchuml docs/orders.puml --output orders.svg --visual crosshatch --scheme classic --font "Comic Shanns"
 ```
 
 Append the fragments below to a render command. Replace existing arguments instead of repeating them, except for role overrides. Boolean switches take no value. Discovery and print-config work without a diagram. Defaults assume Artist Light without a configuration file.
@@ -22,7 +22,7 @@ Append the fragments below to a render command. Replace existing arguments inste
 
 ### --output
 
-Required for rendering. The extension selects .png, .svg or .excalidraw. Missing directories are created. Existing files are replaced.
+Required for rendering. The extension selects .png, .svg or .excalidraw. Missing directories are created. Existing files require --force.
 
 `--output orders.svg`
 
