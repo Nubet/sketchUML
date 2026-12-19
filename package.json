@@ -7,9 +7,7 @@
     "@napi-rs/canvas": "1.2.1",
     "@plantuml/mcp-js": "0.2.4",
     "@viz-js/viz": "3.32.0",
-    "esbuild": "0.28.2",
     "linkedom": "0.18.15",
-    "path-data-parser": "0.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -34,11 +32,10 @@
     "dev:web": "npm run dev --prefix web",
     "benchmark": "node scripts/benchmark-report.mjs",
     "build:scene": "node scripts/build-scene.mjs",
-    "prepare": "npm run build:scene",
+    "prepare": "npm run build:cli",
     "pretest": "npm run build:scene",
     "prerender:diagram": "npm run build:scene",
-    "build:cli": "node scripts/build-cli.mjs",
-    "prepack": "npm run build:cli"
+    "build:cli": "node scripts/build-cli.mjs"
   },
   "overrides": {
     "nanoid": "5.1.16"
@@ -49,7 +46,9 @@
     "oxlint": "1.98.0",
     "playwright-core": "1.66.0",
     "prettier": "3.10.3",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "esbuild": "0.28.2",
+    "path-data-parser": "0.1.0"
   },
   "bin": {
     "sketchuml": "dist/cli.mjs"

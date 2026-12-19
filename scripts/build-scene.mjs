@@ -8,6 +8,8 @@ await build({
     resolveDir: root,
   },
   bundle: true,
+  minify: true,
+  legalComments: "eof",
   format: "esm",
   platform: "node",
   outfile: resolve(root, "dist/scene.mjs"),
