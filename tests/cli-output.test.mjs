@@ -1,4 +1,6 @@
 import test from "node:test";
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import assert from "node:assert/strict";
 import {
   mkdtempSync,
@@ -12,6 +14,34 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { planOutputs, writeOutput } from "../cli/output.mjs";
+
+test("failed exclusive writes remove partial files and close their descriptor", (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "sketchuml-partial-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const output = join(directory, "diagram.svg");
+  const originalWrite = fs.writeFileSync;
+  const failure = Object.assign(new Error("Disk full"), { code: "ENOSPC" });
+  let descriptor;
+  const mock = t.mock.method(fs, "writeFileSync", (fd) => {
+    descriptor = fd;
+    originalWrite(fd, "partial");
+    throw failure;
+  });
+  syncBuiltinESMExports();
+  try {
+    assert.throws(() => writeOutput(output, "complete", false), failure);
+    assert.equal(fs.existsSync(output), false);
+    assert.throws(() => fs.fstatSync(descriptor), { code: "EBADF" });
+  } finally {
+    mock.mock.restore();
+    syncBuiltinESMExports();
+  }
+  writeFileSync(output, "existing");
+  assert.throws(() => writeOutput(output, "new", false), {
+    code: "OUTPUT_EXISTS",
+  });
+  assert.equal(readFileSync(output, "utf8"), "existing");
+});
 
 test("output policy protects source, config and concurrent writes", (t) => {
   const directory = mkdtempSync(join(tmpdir(), "sketchuml-output-"));

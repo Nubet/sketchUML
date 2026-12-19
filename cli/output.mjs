@@ -7,6 +7,8 @@ import {
   unlinkSync,
   statSync,
   chmodSync,
+  openSync,
+  closeSync,
 } from "node:fs";
 import { dirname, resolve, join, basename } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -49,14 +51,25 @@ export function planOutputs(command) {
 export function writeOutput(path, data, force) {
   mkdirSync(dirname(path), { recursive: true });
   if (!force) {
+    let fd;
     try {
-      writeFileSync(path, data, { flag: "wx" });
+      fd = openSync(path, "wx");
     } catch (error) {
       if (error.code === "EEXIST")
         throw failure(
           "OUTPUT_EXISTS",
           `File already exists: ${path}. Use --force to replace it.`,
         );
+      throw error;
+    }
+    try {
+      try {
+        writeFileSync(fd, data);
+      } finally {
+        closeSync(fd);
+      }
+    } catch (error) {
+      unlinkSync(path);
       throw error;
     }
     return { replaced: false, path };
