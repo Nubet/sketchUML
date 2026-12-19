@@ -7,7 +7,8 @@ export const help = `Usage: sketchuml input.puml --output file.png [options]
   --strict         Fail on diagram warnings before exporting
   --force, -f      Replace existing output and config files
   --output, -o PATH    Write a .png, .svg or .excalidraw file
-  --source TEXT    Render inline PlantUML instead of a file (use - for stdin)
+  --source TEXT    Render inline PlantUML instead of a file
+                   Read stdin using positional - (sketchuml - -o diagram.svg)
   --preset ID      Drawing style (default: ${defaultPreset.id})
   --visual NAME    ${Object.keys(looks).join(", ")}
   --scheme NAME    ${schemes.join(", ")}
