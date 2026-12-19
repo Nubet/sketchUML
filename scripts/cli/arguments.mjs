@@ -34,6 +34,20 @@ export function parseCommand(args) {
       help: { type: "boolean" },
     },
   });
+  if (
+    values.check &&
+    (values.output !== undefined ||
+      values["save-config"] !== undefined ||
+      values["list-elements"] ||
+      values.force ||
+      values.help ||
+      values["list-presets"] ||
+      values["list-options"] ||
+      values["print-config"])
+  )
+    throw Error(
+      "--check cannot be combined with output, save-config, list-elements or force.",
+    );
   if (values.help || values["list-presets"] || values["list-options"])
     return values;
   const settings = resolveOptions(values);
@@ -47,16 +61,6 @@ export function parseCommand(args) {
       : positionals.length !== 0
   )
     throw Error("Expected one .puml input file. See --help.");
-  if (
-    values.check &&
-    (values.output ||
-      values["save-config"] ||
-      values["list-elements"] ||
-      values.force)
-  )
-    throw Error(
-      "--check cannot be combined with output, save-config, list-elements or force.",
-    );
   if (values.overrides) {
     const overrides = JSON.parse(readFileSync(values.overrides, "utf8"));
     validateOverrides(overrides);
