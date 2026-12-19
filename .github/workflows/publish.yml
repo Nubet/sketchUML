@@ -1,0 +1,97 @@
+name: Publish to npm
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing stable version tag (for example v0.1.0)
+        required: true
+        type: string
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Validate release tag
+        shell: bash
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo 'Expected a stable version tag such as v0.1.0.' >&2
+            exit 1
+          fi
+
+      - name: Checkout tagged code
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify tag belongs to main
+        run: git merge-base --is-ancestor HEAD origin/main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "24.16.0"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Update npm CLI
+        run: npm install --global npm@11.19.1
+
+      - name: Verify package version
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+          if (process.env.RELEASE_TAG !== `v${pkg.version}`) {
+            throw new Error('Release tag must match package.json version.');
+          }
+          if (pkg.private) throw new Error('Cannot publish a private package.');
+          NODE
+
+      - name: Install dependencies and build CLI
+        run: npm ci
+
+      - name: Install web dependencies for shared checks
+        run: npm ci --prefix web
+
+      - name: Check code quality
+        run: |
+          npm run lint
+          npm run format:check
+          npm run typecheck
+
+      - name: Test code
+        run: npm test
+
+      - name: Test packed local and global installations
+        run: npm run test:package
+
+      - name: Publish to npm through OIDC
+        run: npm publish --access public --provenance
+
+      - name: Create GitHub Release after publication
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

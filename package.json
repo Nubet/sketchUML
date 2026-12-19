@@ -1,6 +1,10 @@
 {
   "name": "sketchuml",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nubet/sketchUML.git"
+  },
   "dependencies": {
     "@excalidraw/common": "0.18.0-0d9da45",
     "@excalidraw/excalidraw": "0.18.0-0d9da45",
