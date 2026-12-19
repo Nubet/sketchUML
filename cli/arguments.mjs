@@ -50,6 +50,9 @@ export function parseCommand(args) {
     throw Error(
       "--check cannot be combined with output, save-config, list-elements or force.",
     );
+  for (const option of ["config", "overrides", "save-config"])
+    if (values[option] === "")
+      throw Error(`--${option} requires a nonempty file path.`);
   if (
     values.version ||
     values.help ||
