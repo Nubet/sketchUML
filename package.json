@@ -33,7 +33,11 @@
     "test:runtime": "npm run test:corpus && npm run test:browser",
     "build:web": "npm run build --prefix web",
     "dev:web": "npm run dev --prefix web",
-    "benchmark": "node scripts/benchmark-report.mjs"
+    "benchmark": "node scripts/benchmark-report.mjs",
+    "build:scene": "node scripts/build-scene.mjs",
+    "prepare": "npm run build:scene",
+    "pretest": "npm run build:scene",
+    "prerender:diagram": "npm run build:scene"
   },
   "overrides": {
     "nanoid": "5.1.16"

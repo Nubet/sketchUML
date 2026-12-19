@@ -8,3 +8,5 @@ inspo-code/
 node_modules/
 .cache/
 notes/
+/dist/
+/*.tgz

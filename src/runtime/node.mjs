@@ -1,9 +1,8 @@
-import { build } from "esbuild";
 import { createCanvas, GlobalFonts, Image, Path2D } from "@napi-rs/canvas";
 import { DOMParser, parseHTML } from "linkedom";
-import { readFileSync, mkdirSync, globSync } from "node:fs";
+import { readFileSync, globSync } from "node:fs";
 import { resolve, basename } from "node:path";
-import { pathToFileURL } from "node:url";
+
 import * as engine from "@plantuml/mcp-js/engine.js";
 import * as viz from "@viz-js/viz";
 import { createLayoutEngine } from "../plantuml/layout.mjs";
@@ -35,29 +34,9 @@ async function initialize() {
       throw Error("Unable to register font: " + file);
     }
   }
-  const directory = resolve(root, ".cache/runtime");
-  mkdirSync(directory, { recursive: true });
-  const bundle = resolve(directory, "scene.mjs");
-  await build({
-    stdin: {
-      contents:
-        'export * from "./src/excalidraw/scene.js"; export {Fonts,setCustomTextMetricsProvider} from "@excalidraw/excalidraw";',
-      resolveDir: root,
-    },
-    bundle: true,
-    format: "esm",
-    platform: "node",
-    outfile: bundle,
-    loader: { ".css": "empty" },
-    define: {
-      "process.env.NODE_ENV": '"production"',
-      setTimeout: "runtimeTimeout",
-    },
-    banner: {
-      js: "const runtimeTimeout = (...args) => { const timer = globalThis.setTimeout(...args); timer.unref(); return timer; };",
-    },
-  });
-  const scene = await import(pathToFileURL(bundle).href);
+  const scene = await import(
+    new URL("../../dist/scene.mjs", import.meta.url).href
+  );
   const measure = createCanvas(1, 1).getContext("2d");
   const textMetrics = {
     getLineWidth(text, font) {
