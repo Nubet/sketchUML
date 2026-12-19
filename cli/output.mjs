@@ -153,7 +153,10 @@ export function writeOutput(path, data, force, validate = () => {}) {
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
     }
-    if (previous) chmodSync(temporary, previous.mode & 0o777);
+    chmodSync(
+      temporary,
+      previous ? previous.mode & 0o777 : 0o666 & ~process.umask(),
+    );
     validate();
     renameSync(temporary, path);
     return { replaced: previous !== undefined, path };

@@ -174,6 +174,12 @@ test("forced replacement reports write-time state and preserves private modes", 
     assert.equal(statSync(output).mode & 0o777, 0o600);
   rmSync(output);
   assert.equal(writeOutput(plan.output, "created", true).replaced, false);
+  if (process.platform !== "win32") {
+    const regular = join(directory, "regular.svg");
+    writeOutput(regular, "created", false);
+    assert.equal(statSync(output).mode & 0o777, statSync(regular).mode & 0o777);
+    assert.equal(statSync(output).mode & 0o777, 0o666 & ~process.umask());
+  }
 });
 
 test(
