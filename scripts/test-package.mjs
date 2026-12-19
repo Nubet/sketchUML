@@ -94,11 +94,13 @@ try {
     "PLANTUML_SYNTAX_ERROR",
   );
   writeFileSync(join(cwd, "input.puml"), source);
-  await Promise.all(
+  const exports = await Promise.allSettled(
     ["svg", "png", "excalidraw"].map((ext) =>
       run(["input.puml", "-o", "out." + ext]),
     ),
   );
+  const failed = exports.find((result) => result.status === "rejected");
+  if (failed) throw failed.reason;
   const read = (ext) => readFileSync(join(cwd, "out." + ext));
   assert.match(read("svg").toString(), /data:font\/woff2/);
   assert.equal(read("png").toString("ascii", 1, 4), "PNG");
