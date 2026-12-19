@@ -1,0 +1,59 @@
+import { readFileSync } from "node:fs";
+import { extname } from "node:path";
+import { parseArgs } from "node:util";
+import { validateOverrides } from "../../src/elements/overrides.ts";
+import { styleOptions, resolveOptions } from "../diagram-options.mjs";
+export function parseCommand(args) {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      ...styleOptions,
+      "list-elements": { type: "boolean" },
+      overrides: { type: "string" },
+      "paper-ink": { type: "boolean" },
+      visual: { type: "string" },
+      scheme: { type: "string" },
+      classic: { type: "boolean" },
+      uniform: { type: "boolean" },
+      "flat-text": { type: "boolean" },
+      palette: { type: "string" },
+      spacing: { type: "string" },
+      routing: { type: "string" },
+      padding: { type: "string" },
+      output: { type: "string" },
+      source: { type: "string" },
+      preset: { type: "string" },
+      scale: { type: "string" },
+      transparent: { type: "boolean" },
+      json: { type: "boolean" },
+      "list-presets": { type: "boolean" },
+      help: { type: "boolean" },
+    },
+  });
+  if (values.help || values["list-presets"] || values["list-options"])
+    return values;
+  const settings = resolveOptions(values);
+  if (values["print-config"]) return { ...values, ...settings };
+
+  const [input] = positionals;
+  if (
+    values.source === undefined
+      ? positionals.length !== 1 ||
+        (input !== "-" && extname(input).toLowerCase() !== ".puml")
+      : positionals.length !== 0
+  )
+    throw Error("Expected one .puml input file. See --help.");
+  if (values.overrides) {
+    const overrides = JSON.parse(readFileSync(values.overrides, "utf8"));
+    validateOverrides(overrides);
+    values.overrides = overrides;
+  }
+  const format = extname(values.output ?? "").toLowerCase();
+  if (
+    !values["list-elements"] &&
+    ![".png", ".svg", ".excalidraw"].includes(format)
+  )
+    throw Error("Specify --output with a .png, .svg or .excalidraw extension.");
+  return { ...values, ...settings, input: input ?? "<inline>", format };
+}
