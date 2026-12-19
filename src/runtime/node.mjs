@@ -36,9 +36,7 @@ async function initialize() {
       throw Error("Unable to register font: " + file);
     }
   }
-  const scene = await import(
-    new URL("../../dist/scene.mjs", import.meta.url).href
-  );
+  const scene = await import("#scene");
   const measure = createCanvas(1, 1).getContext("2d");
   const textMetrics = {
     getLineWidth(text, font) {

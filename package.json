@@ -37,7 +37,8 @@
     "build:scene": "node scripts/build-scene.mjs",
     "prepare": "npm run build:scene",
     "pretest": "npm run build:scene",
-    "prerender:diagram": "npm run build:scene"
+    "prerender:diagram": "npm run build:scene",
+    "build:cli": "node scripts/build-cli.mjs"
   },
   "overrides": {
     "nanoid": "5.1.16"
@@ -55,5 +56,8 @@
   },
   "engines": {
     "node": ">=24.16.0"
+  },
+  "imports": {
+    "#scene": "./dist/scene.mjs"
   }
 }
