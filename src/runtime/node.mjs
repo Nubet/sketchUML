@@ -3,12 +3,12 @@ import { DOMParser, parseHTML } from "linkedom";
 import { readFileSync, globSync } from "node:fs";
 import { resolve, basename } from "node:path";
 
+import { fileURLToPath } from "node:url";
 import * as engine from "@plantuml/mcp-js/engine.js";
 import * as viz from "@viz-js/viz";
 import { createLayoutEngine } from "../plantuml/layout.mjs";
 import { createPipeline } from "../pipeline.mjs";
 
-const root = resolve(import.meta.dirname, "../..");
 let initialization;
 async function initialize() {
   const { document, Element, HTMLElement } = parseHTML(
@@ -19,16 +19,18 @@ async function initialize() {
   globalThis.Element ??= Element;
   globalThis.HTMLElement ??= HTMLElement;
   globalThis.window ??= { devicePixelRatio: 1 };
-  const fonts = resolve(
-    root,
-    "node_modules/@excalidraw/excalidraw/dist/prod/fonts",
+  const fonts = fileURLToPath(
+    new URL("./fonts/", import.meta.resolve("@excalidraw/excalidraw")),
   );
   const names = {
     ComicShanns: "Comic Shanns",
     Lilita: "Lilita One",
     Liberation: "Liberation Sans",
   };
-  for (const file of globSync(fonts.replaceAll("\\", "/") + "/*/*.woff2")) {
+  const files = globSync("*/*.woff2", { cwd: fonts });
+  if (!files.length) throw Error("Missing Excalidraw fonts");
+  for (const relative of files) {
+    const file = resolve(fonts, relative);
     const family = basename(resolve(file, ".."));
     if (!GlobalFonts.registerFromPath(file, names[family] ?? family)) {
       throw Error("Unable to register font: " + file);
