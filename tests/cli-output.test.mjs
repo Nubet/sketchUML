@@ -236,7 +236,15 @@ test(
     const actual = join(directory, "actual");
     mkdirSync(join(actual, "sub"), { recursive: true });
     const link = join(directory, "link");
-    symlinkSync(join(actual, "sub"), link, "dir");
+    try {
+      symlinkSync(join(actual, "sub"), link, "dir");
+    } catch (error) {
+      if (error.code === "EPERM") {
+        t.skip("Symlink creation unavailable");
+        return;
+      }
+      throw error;
+    }
     const input = join(actual, "source.puml");
     writeFileSync(input, "source");
     const traversal = link + "/../";
