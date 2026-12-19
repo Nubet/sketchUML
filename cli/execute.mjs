@@ -55,10 +55,15 @@ export async function execute(
       return report({ config }, JSON.stringify(config, null, 2));
 
     code = "INPUT_ERROR";
-    const source = command.source ?? readSource(command.input);
+    let sourceIdentity;
+    const source =
+      command.source ??
+      readSource(command.input, (identity) => (sourceIdentity = identity));
     code = "OUTPUT_ERROR";
     const outputs =
-      command.check || command["list-elements"] ? {} : planOutputs(command);
+      command.check || command["list-elements"]
+        ? {}
+        : planOutputs(command, sourceIdentity);
     code = "RENDER_ERROR";
     const { renderer, input, scene } = await render(
       source,
@@ -103,7 +108,7 @@ export async function execute(
 
     code = "OUTPUT_ERROR";
     const output = outputs.output;
-    const validate = guardOutputs(command, outputs);
+    const validate = guardOutputs(command, outputs, sourceIdentity);
     const writes = [writeOutput(output, data, command.force, validate)];
     if (command["save-config"]) {
       const target = outputs.config;

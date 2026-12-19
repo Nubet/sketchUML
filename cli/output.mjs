@@ -32,7 +32,7 @@ function identity(path) {
 function failure(code, message) {
   return Object.assign(new Error(message), { code });
 }
-export function planOutputs(command) {
+export function planOutputs(command, sourceIdentity) {
   const paths = [command.output, command["save-config"]]
     .filter(Boolean)
     .map(identity);
@@ -63,9 +63,13 @@ export function planOutputs(command) {
     return `${key(parent)}/${insensitive ? name.toLowerCase() : name}`;
   };
   const keys = paths.map(key);
+  const sourceKey = source && key(source);
+  const readKey =
+    sourceIdentity && `${sourceIdentity.dev}:${sourceIdentity.ino}`;
   if (
     new Set(keys).size !== keys.length ||
-    (source && keys.includes(key(source)))
+    (source && keys.includes(sourceKey)) ||
+    (readKey && (sourceKey !== readKey || keys.includes(readKey)))
   )
     throw failure(
       "OUTPUT_CONFLICT",
@@ -82,7 +86,7 @@ export function planOutputs(command) {
     config: command["save-config"] ? paths[1] : undefined,
   };
 }
-export function guardOutputs(command, original) {
+export function guardOutputs(command, original, sourceIdentity) {
   const targets = [original.output, original.config].filter(Boolean);
   const changed = () => {
     throw failure(
@@ -91,7 +95,7 @@ export function guardOutputs(command, original) {
     );
   };
   const validate = () => {
-    const current = planOutputs({ ...command, force: true });
+    const current = planOutputs({ ...command, force: true }, sourceIdentity);
     if (
       current.output !== original.output ||
       current.config !== original.config

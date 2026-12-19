@@ -1,6 +1,6 @@
 import { constants, openSync, closeSync, fstatSync, readSync } from "node:fs";
 import { maxBytes } from "../src/plantuml/source.ts";
-export function readSource(input) {
+export function readSource(input, onIdentity = () => {}) {
   const fd =
     input === "-"
       ? 0
@@ -10,6 +10,7 @@ export function readSource(input) {
       const file = fstatSync(fd);
       if (!file.isFile() || file.size > maxBytes)
         throw Error("Expected a regular file of at most 32 KiB.");
+      onIdentity({ dev: file.dev, ino: file.ino });
     }
     const buffer = Buffer.alloc(maxBytes + 1);
     let length = 0;
