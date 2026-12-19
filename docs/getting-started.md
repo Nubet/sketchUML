@@ -53,7 +53,11 @@ npm run render:diagram -- hello.puml --output hello.svg
 npm run render:diagram -- hello.puml --output hello.excalidraw
 ```
 
-SVG is a standalone vector export; Excalidraw output can be opened in Excalidraw for editing. PNG defaults to scale 2. Missing output directories are created and existing output files are replaced.
+SVG is a standalone vector export; Excalidraw output can be opened in Excalidraw for editing. PNG defaults to scale 2. Missing output directories are created. Existing output files are protected; use `--force` for an intentional rerender:
+
+```sh
+npm run render:diagram -- hello.puml --output hello.svg --force
+```
 
 ## Calling from another repository
 

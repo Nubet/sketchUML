@@ -20,4 +20,6 @@ The CLI entry point delegates to command execution. Argument parsing, input read
 
 Replacement planning and writing use the same canonical destination, including existing symlink targets. Existing source identities are resolved directly by the filesystem before lexical normalization. Replacement temporary files start with mode `0600`; existing POSIX permission bits are copied before rename. Ownership, extended ACLs and other filesystem metadata are not copied. The writer samples destination existence immediately before rename for overwrite reporting; concurrent changes during the rename window are not locked.
 
+On POSIX, `--force` explicitly authorizes replacing the directory entry: a writable parent directory can allow replacement even when the existing file is read-only. File write protection alone therefore does not block forced regeneration, including `scripts/render-docs.mjs`, which opts into `--force`. Use directory permissions to restrict replacement.
+
 Check mode also rejects help, discovery and print-config modes, including explicitly empty output options, so a successful check invocation always prepares a diagram.
