@@ -155,3 +155,49 @@ test("linked destination parents produce the path used by the writer", (t) => {
   writeOutput(plan.output, "diagram", true);
   assert.equal(readFileSync(output, "utf8"), "diagram");
 });
+
+test(
+  "destinations preserve symlink traversal for existing and missing files",
+  {
+    skip: process.platform === "win32" ? "POSIX symlink traversal" : false,
+  },
+  (t) => {
+    const directory = mkdtempSync(join(tmpdir(), "sketchuml-traversal-"));
+    t.after(() => rmSync(directory, { recursive: true, force: true }));
+    const actual = join(directory, "actual");
+    mkdirSync(join(actual, "sub"), { recursive: true });
+    const link = join(directory, "link");
+    symlinkSync(join(actual, "sub"), link, "dir");
+    const input = join(actual, "source.puml");
+    writeFileSync(input, "source");
+    const traversal = link + "/../";
+    assert.throws(
+      () =>
+        planOutputs({ input, output: traversal + "source.puml", force: true }),
+      { code: "OUTPUT_CONFLICT" },
+    );
+    for (const suffix of ["existing.svg", "new.svg", "missing/nested.svg"]) {
+      const expected = join(actual, suffix);
+      if (suffix === "existing.svg") writeFileSync(expected, "previous");
+      const output = traversal + suffix;
+      const config = traversal + "config/" + suffix + ".json";
+      const plan = planOutputs({
+        input,
+        output,
+        "save-config": config,
+        force: true,
+      });
+      assert.equal(plan.output, expected);
+      assert.equal(plan.config, join(actual, "config", suffix + ".json"));
+      assert.throws(
+        () =>
+          planOutputs({ input, output, "save-config": expected, force: true }),
+        { code: "OUTPUT_CONFLICT" },
+      );
+      writeOutput(plan.output, "diagram", true);
+      writeOutput(plan.config, "{}", false);
+      assert.equal(readFileSync(output, "utf8"), "diagram");
+      assert.equal(readFileSync(config, "utf8"), "{}");
+    }
+  },
+);

@@ -14,12 +14,15 @@ import { dirname, resolve, join, basename } from "node:path";
 import { randomUUID } from "node:crypto";
 
 function identity(path) {
-  const absolute = resolve(path);
-  if (existsSync(absolute)) return realpathSync(absolute);
-  const parent = dirname(absolute);
-  return parent === absolute
-    ? absolute
-    : join(identity(parent), basename(absolute));
+  try {
+    return realpathSync.native(path);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    const parent = dirname(path);
+    if (parent === path) throw error;
+    // Resolve links in the existing ancestor before normalizing the suffix.
+    return resolve(identity(parent), basename(path));
+  }
 }
 function failure(code, message) {
   return Object.assign(new Error(message), { code });
