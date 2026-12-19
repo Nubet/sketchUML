@@ -25,7 +25,7 @@ export default function Preview({
 }: {
   svg?: string;
   labels: TextLabel[];
-  warnings: string[];
+  warnings: import("../../src/diagnostics.ts").Diagnostic[];
   overrides?: ElementOverrides;
   onOverrides: (value: ElementOverrides) => void;
   disabled: boolean;

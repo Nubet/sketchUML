@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -24,7 +30,7 @@ test("render inline source without a web application", (t) => {
 });
 
 function workspace(t) {
-  const cwd = mkdtempSync(join(tmpdir(), "sketchuml-"));
+  const cwd = mkdtempSync(join(realpathSync.native(tmpdir()), "sketchuml-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const run = (...args) =>
     spawnSync(process.execPath, [cli, ...args], {
@@ -102,7 +108,7 @@ test("report input errors without replacing an earlier export", (t) => {
   const output = "previous.png";
   writeFileSync(join(cwd, output), "original");
   function fails(pattern, ...options) {
-    const result = run(input, "--output", output, ...options);
+    const result = run(input, "--output", output, "--force", ...options);
     assert.equal(result.status, 1);
     assert.match(result.stderr, pattern);
     assert.equal(readFileSync(join(cwd, output), "utf8"), "original");
@@ -211,4 +217,52 @@ test("partial config uses visual defaults while explicit shape fields survive", 
     ...resolve({ visual }),
     ...overrides,
   });
+});
+
+test("protect outputs and validate diagrams without export", (t) => {
+  const { cwd, run } = workspace(t);
+  const source = "@startuml\nA -> B: Hello\n@enduml";
+  writeFileSync(join(cwd, "existing.svg"), "previous");
+  const blocked = run("--source", source, "-o", "existing.svg", "--json");
+  assert.equal(JSON.parse(blocked.stdout).error.code, "OUTPUT_EXISTS");
+  assert.equal(readFileSync(join(cwd, "existing.svg"), "utf8"), "previous");
+  const forced = run(
+    "--source",
+    source,
+    "-o",
+    "existing.svg",
+    "--force",
+    "--json",
+  );
+  assert.equal(forced.status, 0, forced.stdout);
+  const checked = run("--source", source, "--check", "--json");
+  assert.equal(checked.status, 0, checked.stdout);
+  assert.equal(JSON.parse(checked.stdout).mode, "check");
+  writeFileSync(
+    join(cwd, "edits.json"),
+    JSON.stringify({ version: 1, elements: { missing: { color: "#1971c2" } } }),
+  );
+  const warning = run(
+    "--source",
+    source,
+    "--check",
+    "--overrides",
+    "edits.json",
+    "--json",
+  );
+  assert.equal(warning.status, 0, warning.stdout);
+  assert.equal(
+    JSON.parse(warning.stdout).warnings[0].code,
+    "UNMATCHED_OVERRIDE",
+  );
+  const strict = run(
+    "--source",
+    source,
+    "--overrides",
+    "edits.json",
+    "--strict",
+    "--check",
+    "--json",
+  );
+  assert.equal(JSON.parse(strict.stdout).error.code, "WARNINGS_AS_ERRORS");
 });

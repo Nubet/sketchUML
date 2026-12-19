@@ -1,6 +1,5 @@
 {
   "name": "sketchuml",
-  "private": true,
   "type": "module",
   "dependencies": {
     "@excalidraw/common": "0.18.0-0d9da45",
@@ -8,17 +7,15 @@
     "@napi-rs/canvas": "1.2.1",
     "@plantuml/mcp-js": "0.2.4",
     "@viz-js/viz": "3.32.0",
-    "esbuild": "0.28.2",
     "linkedom": "0.18.15",
-    "path-data-parser": "0.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "scripts": {
-    "lint": "oxlint --deny-warnings src scripts tests web/app web/components web/lib web/scripts",
+    "lint": "oxlint --deny-warnings src cli scripts tests web/app web/components web/lib web/scripts",
     "lint:fix": "npm run lint -- --fix",
-    "format": "prettier --write \"{src,scripts,tests,web/{app,components,lib,scripts}}/**/*.{js,mjs,ts,tsx}\"",
-    "format:check": "prettier --check \"{src,scripts,tests,web/{app,components,lib,scripts}}/**/*.{js,mjs,ts,tsx}\"",
+    "format": "prettier --write \"{src,cli,scripts,tests,web/{app,components,lib,scripts}}/**/*.{js,mjs,ts,tsx}\"",
+    "format:check": "prettier --check \"{src,cli,scripts,tests,web/{app,components,lib,scripts}}/**/*.{js,mjs,ts,tsx}\"",
     "test:docs": "npm run build:web && node scripts/test-docs.mjs",
     "test:corpus": "node scripts/test-node-runtime.mjs",
     "test:all": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:runtime && npm run test:visual",
@@ -33,7 +30,13 @@
     "test:runtime": "npm run test:corpus && npm run test:browser",
     "build:web": "npm run build --prefix web",
     "dev:web": "npm run dev --prefix web",
-    "benchmark": "node scripts/benchmark-report.mjs"
+    "benchmark": "node scripts/benchmark-report.mjs",
+    "build:scene": "node scripts/build-scene.mjs",
+    "prepare": "npm run build:cli",
+    "pretest": "npm run build:scene",
+    "prerender:diagram": "npm run build:scene",
+    "build:cli": "node scripts/build-cli.mjs",
+    "test:package": "node scripts/test-package.mjs"
   },
   "overrides": {
     "nanoid": "5.1.16"
@@ -44,12 +47,23 @@
     "oxlint": "1.98.0",
     "playwright-core": "1.66.0",
     "prettier": "3.10.3",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "esbuild": "0.28.2",
+    "path-data-parser": "0.1.0"
   },
   "bin": {
-    "sketchuml": "scripts/render-diagram.mjs"
+    "sketchuml": "dist/cli.mjs"
   },
   "engines": {
     "node": ">=24.16.0"
-  }
+  },
+  "imports": {
+    "#scene": "./dist/scene.mjs"
+  },
+  "version": "0.1.0",
+  "description": "Render PlantUML locally as hand-drawn PNG, SVG or editable Excalidraw diagrams.",
+  "files": [
+    "dist/cli.mjs",
+    "dist/scene.mjs"
+  ]
 }

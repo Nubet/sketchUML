@@ -33,7 +33,7 @@ For the interactive editor, also run `npm ci --prefix web` and `npm run dev:web`
 npm run render:diagram -- examples/sequence/source.puml --output .cache/sequence.png
 ```
 
-Dependencies include the TeaVM PlantUML engine, Viz.js WASM, Canvas and fonts. Once installed, the CLI works offline without Java, Chrome, a native Graphviz installation, a frontend build or a local server. Make sure the renderer can write to `.cache/runtime/`.
+Dependencies include the TeaVM PlantUML engine, Viz.js WASM, Canvas and fonts. Once installed, the CLI works offline without Java, Chrome, a native Graphviz installation, a frontend build or a local server. The renderer loads its prebuilt scene from `dist/scene.mjs` and does not write to the installation directory. `npm ci` builds the scene; after updating a checkout with dependencies already installed, run `npm run build:cli` before invoking Node directly.
 
 ![Payment verification rendered by the first command](/diagrams/sequence.png)
 
@@ -53,7 +53,11 @@ npm run render:diagram -- hello.puml --output hello.svg
 npm run render:diagram -- hello.puml --output hello.excalidraw
 ```
 
-SVG is a standalone vector export; Excalidraw output can be opened in Excalidraw for editing. PNG defaults to scale 2. Missing output directories are created and existing output files are replaced.
+SVG is a standalone vector export; Excalidraw output can be opened in Excalidraw for editing. PNG defaults to scale 2. Missing output directories are created. Existing output files are protected; use `--force` for an intentional rerender:
+
+```sh
+npm run render:diagram -- hello.puml --output hello.svg --force
+```
 
 ## Calling from another repository
 

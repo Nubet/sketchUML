@@ -1,35 +1,55 @@
 # SketchUML
 
-Render PlantUML as a hand-drawn PNG or standalone SVG through one shared engine.
+Render PlantUML as a hand-drawn PNG, standalone SVG or editable Excalidraw scene through one shared engine.
 CLI runs locally in Node.js; Web renders entirely in the user's browser.
 Neither requires Java, native Graphviz, Chrome, a rendering server or an API.
 
-## First render
+## Install the CLI
 
-Install Node.js 24.16 or newer. From the root of this checkout:
+Use Node.js 24.16 or newer. Until the first registry release, install the
+archive from the directory containing it. No checkout is needed to use it.
+
+```sh
+npm install -g ./sketchuml-0.1.0.tgz
+sketchuml --version
+sketchuml diagram.puml -o diagram.svg
+sketchuml diagram.puml -o diagram.png --preset architect-dark
+sketchuml diagram.puml -o diagram.excalidraw
+```
+
+After publication, use `npm install -g sketchuml` or run once with
+`npx sketchuml diagram.puml -o diagram.svg`. For a project dependency,
+run `npm install -D sketchuml` and use `npm exec -- sketchuml --help`.
+Keep npm optional dependencies enabled for the platform-specific Canvas binary.
+Rendering works offline after installation.
+
+## Automation
+
+```sh
+sketchuml --list-options --json
+sketchuml diagram.puml --check --strict --json
+sketchuml diagram.puml -o out/diagram.svg --json
+cat diagram.puml | sketchuml - -o out/diagram.png --json
+```
+
+Use a file or stdin for multiline source on Windows. In PowerShell, pipe
+`Get-Content -Raw diagram.puml` to `sketchuml - --check --json`.
+When invoking Node directly, pass the whole diagram as one argument to
+`--source`. Existing files require `--force`. Use `--help` for all flags.
+
+## Build from a checkout
 
 ```sh
 npm ci
 npm run render:diagram -- examples/sequence/source.puml --output .cache/sequence.png
+npm run build:cli
+npm run test:package
+npm pack
 ```
 
-The official TeaVM PlantUML engine, Viz.js WASM, native Canvas and fonts are
-installed by npm. Rendering works offline after installation, including the
-first render. No local HTTP server or `web/` installation is needed for CLI.
-The Node adapter bundles Excalidraw into `.cache/runtime/` at startup because
-the installed package includes browser CSS imports; this directory must be writable.
-
-Inline input and standard input are also supported:
-
-```sh
-node scripts/render-diagram.mjs --source '@startuml
-Alice -> Bob: Hello
-@enduml' --output diagram.svg
-cat diagram.puml | node scripts/render-diagram.mjs - --output diagram.png
-```
-
-The local `sketchuml` executable is declared through `package.json.bin` for
-linked installations. This repository has not been published as an npm package.
+The prepare script builds the CLI and scene during installation and packing.
+Run the build again after changing the renderer. The package test installs
+the archive in temporary local and global directories.
 
 ## Web and Vercel
 
@@ -51,18 +71,10 @@ possible; changing export scale or transparency reuses the scene. The preview
 uses SVG; PNG is created only on download or copy. Source is never sent to a
 remote renderer. Aborted edits cannot replace the latest preview.
 
-## Render from any project
-
-Set `SKETCHUML_HOME` to the absolute path of this checkout. From your project:
-
-```sh
-node "$SKETCHUML_HOME/scripts/render-diagram.mjs" --list-presets
-node "$SKETCHUML_HOME/scripts/render-diagram.mjs" docs/orders.puml \
-  --output docs/orders.svg --preset architect-dark --transparent
-```
+## File handling
 
 Paths are relative to the calling directory. The CLI creates missing output
-directories, replaces the specified output and prints its absolute path on
+directories, protects existing files by default and prints its absolute path on
 success. On failure it writes to stderr and exits nonzero. Use `--help` for flags.
 
 - `--preset`: `architect-light`, `artist-light` (default), `cartoonist-light`,
@@ -72,7 +84,7 @@ success. On failure it writes to stderr and exits nonzero. Use `--help` for flag
   Inline definitions; preprocessing and external resources are disabled.
 - For syntax errors, check the reported line and the preceding statement.
   For oversized exports, reduce scale or split the diagram. For launch errors,
-  check the Node version, npm dependencies and write access to `.cache/runtime/`.
+  check the Node version, npm dependencies and the installed Canvas binary.
 
 `npm run render` regenerates reviewed repository examples through the historical
 JVM/Chrome development helper, which still needs those tools. Use
@@ -143,12 +155,12 @@ Parse stdout as one JSON object. With npm, use `npm run --silent render:diagram 
 before the arguments to suppress npm's script banner.
 
 - Exit 0: `success: true`, `source` and `output` as supplied, `preset`, `width`,
-  `height`, `durationMs` and `warnings` (currently empty). PNG dimensions are
+  `height`, `durationMs` and `warnings`. PNG dimensions are
   pixels after scaling; SVG dimensions are unscaled and may be fractional.
   `--list-presets` and `--help` return `presets` and `help` respectively instead.
 - Exit 1: `success: false` and an `error` with `code`, `message` and, when
   available, a one-based `line`. Branch on `INVALID_ARGUMENTS`, `INPUT_ERROR`,
-  `INVALID_SOURCE`, `PLANTUML_SYNTAX_ERROR`, `RENDER_ERROR` or `OUTPUT_ERROR`.
+  `INVALID_SOURCE`, `PLANTUML_SYNTAX_ERROR`, `RENDER_ERROR` or `OUTPUT_ERROR`. File conflicts report `OUTPUT_EXISTS` or `OUTPUT_CONFLICT`. Strict mode can return `WARNINGS_AS_ERRORS`.
 
 ## Claude Code
 

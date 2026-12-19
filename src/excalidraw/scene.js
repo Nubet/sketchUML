@@ -49,7 +49,18 @@ export function createScene(svg, input, environment) {
     }));
   const warnings = Object.keys(input.overrides?.elements ?? {})
     .filter((id) => !labels.some((e) => e.id === id))
-    .map((id) => "Unmatched text override: " + id);
+    .map((id) => ({
+      code: "UNMATCHED_OVERRIDE",
+      severity: "warning",
+      message: "Unmatched text override: " + id,
+      elementId: id,
+    }));
+  if (elements.length === 0)
+    warnings.push({
+      code: "EMPTY_DIAGRAM",
+      severity: "warning",
+      message: "Diagram has no visible elements.",
+    });
   return { labels, warnings, data: { elements, files: {} }, preset };
 }
 export async function exportDiagramScene(scene, input, type, environment) {
