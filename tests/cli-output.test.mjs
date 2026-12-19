@@ -15,8 +15,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { planOutputs, guardOutputs, writeOutput } from "../cli/output.mjs";
 
+// Match the CLI's canonical paths when the OS temp directory uses an alias.
+const temporaryDirectory = fs.realpathSync.native(tmpdir());
+
 test("missing destination aliases respect filesystem case sensitivity", (t) => {
-  const directory = mkdtempSync(join(tmpdir(), "sketchuml-case-"));
+  const directory = mkdtempSync(join(temporaryDirectory, "sketchuml-case-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const input = join(directory, "source.puml");
   writeFileSync(input, "source");
@@ -37,7 +40,7 @@ test("missing destination aliases respect filesystem case sensitivity", (t) => {
 });
 
 test("write guards reject destinations redirected to the source", (t) => {
-  const directory = mkdtempSync(join(tmpdir(), "sketchuml-guard-"));
+  const directory = mkdtempSync(join(temporaryDirectory, "sketchuml-guard-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const original = join(directory, "original");
   const redirected = join(directory, "redirected");
@@ -85,7 +88,7 @@ test("write guards reject destinations redirected to the source", (t) => {
 });
 
 test("failed exclusive writes remove partial files and close their descriptor", (t) => {
-  const directory = mkdtempSync(join(tmpdir(), "sketchuml-partial-"));
+  const directory = mkdtempSync(join(temporaryDirectory, "sketchuml-partial-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const output = join(directory, "diagram.svg");
   const originalWrite = fs.writeFileSync;
@@ -114,7 +117,7 @@ test("failed exclusive writes remove partial files and close their descriptor", 
 });
 
 test("exclusive publication preserves a concurrently created destination", (t) => {
-  const directory = mkdtempSync(join(tmpdir(), "sketchuml-publish-"));
+  const directory = mkdtempSync(join(temporaryDirectory, "sketchuml-publish-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const output = join(directory, "diagram.svg");
   const originalLink = fs.linkSync;
@@ -137,7 +140,7 @@ test("exclusive publication preserves a concurrently created destination", (t) =
 });
 
 test("unsupported hard links use exclusive copying without overwriting", (t) => {
-  const directory = mkdtempSync(join(tmpdir(), "sketchuml-copy-"));
+  const directory = mkdtempSync(join(temporaryDirectory, "sketchuml-copy-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const output = join(directory, "diagram.svg");
   let linkError = "ENOTSUP";
@@ -173,7 +176,7 @@ test("unsupported hard links use exclusive copying without overwriting", (t) => 
 });
 
 test("output policy protects source, config and concurrent writes", (t) => {
-  const directory = mkdtempSync(join(tmpdir(), "sketchuml-output-"));
+  const directory = mkdtempSync(join(temporaryDirectory, "sketchuml-output-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const input = join(directory, "source.puml");
   const output = join(directory, "diagram.svg");
@@ -198,7 +201,7 @@ test("output policy protects source, config and concurrent writes", (t) => {
 });
 
 test("forced replacement reports write-time state and preserves private modes", (t) => {
-  const directory = mkdtempSync(join(tmpdir(), "sketchuml-mode-"));
+  const directory = mkdtempSync(join(temporaryDirectory, "sketchuml-mode-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const input = join(directory, "source.puml");
   const output = join(directory, "result.svg");
@@ -227,7 +230,7 @@ test(
         : false,
   },
   (t) => {
-    const directory = mkdtempSync(join(tmpdir(), "sketchuml-link-"));
+    const directory = mkdtempSync(join(temporaryDirectory, "sketchuml-link-"));
     t.after(() => rmSync(directory, { recursive: true, force: true }));
     const actual = join(directory, "actual");
     mkdirSync(join(actual, "sub"), { recursive: true });
@@ -264,7 +267,7 @@ test(
 );
 
 test("linked destination parents produce the path used by the writer", (t) => {
-  const directory = mkdtempSync(join(tmpdir(), "sketchuml-parent-"));
+  const directory = mkdtempSync(join(temporaryDirectory, "sketchuml-parent-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const actual = join(directory, "actual");
   mkdirSync(actual);
@@ -297,7 +300,9 @@ test(
     skip: process.platform === "win32" ? "POSIX symlink traversal" : false,
   },
   (t) => {
-    const directory = mkdtempSync(join(tmpdir(), "sketchuml-traversal-"));
+    const directory = mkdtempSync(
+      join(temporaryDirectory, "sketchuml-traversal-"),
+    );
     t.after(() => rmSync(directory, { recursive: true, force: true }));
     const actual = join(directory, "actual");
     mkdirSync(join(actual, "sub"), { recursive: true });

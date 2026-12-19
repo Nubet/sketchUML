@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -24,7 +30,7 @@ test("render inline source without a web application", (t) => {
 });
 
 function workspace(t) {
-  const cwd = mkdtempSync(join(tmpdir(), "sketchuml-"));
+  const cwd = mkdtempSync(join(realpathSync.native(tmpdir()), "sketchuml-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const run = (...args) =>
     spawnSync(process.execPath, [cli, ...args], {
