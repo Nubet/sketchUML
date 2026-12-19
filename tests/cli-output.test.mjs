@@ -100,6 +100,7 @@ test("failed exclusive writes remove partial files and close their descriptor", 
   try {
     assert.throws(() => writeOutput(output, "complete", false), failure);
     assert.equal(fs.existsSync(output), false);
+    assert.deepEqual(fs.readdirSync(directory), []);
     assert.throws(() => fs.fstatSync(descriptor), { code: "EBADF" });
   } finally {
     mock.mock.restore();
@@ -110,6 +111,29 @@ test("failed exclusive writes remove partial files and close their descriptor", 
     code: "OUTPUT_EXISTS",
   });
   assert.equal(readFileSync(output, "utf8"), "existing");
+});
+
+test("exclusive publication preserves a concurrently created destination", (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "sketchuml-publish-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const output = join(directory, "diagram.svg");
+  const originalLink = fs.linkSync;
+  const mock = t.mock.method(fs, "linkSync", (temporary, target) => {
+    assert.equal(readFileSync(temporary, "utf8"), "complete");
+    writeFileSync(target, "concurrent");
+    originalLink(temporary, target);
+  });
+  syncBuiltinESMExports();
+  try {
+    assert.throws(() => writeOutput(output, "complete", false), {
+      code: "OUTPUT_EXISTS",
+    });
+    assert.equal(readFileSync(output, "utf8"), "concurrent");
+    assert.deepEqual(fs.readdirSync(directory), ["diagram.svg"]);
+  } finally {
+    mock.mock.restore();
+    syncBuiltinESMExports();
+  }
 });
 
 test("output policy protects source, config and concurrent writes", (t) => {

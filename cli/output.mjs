@@ -9,6 +9,7 @@ import {
   chmodSync,
   openSync,
   closeSync,
+  linkSync,
   mkdtempSync,
   rmdirSync,
 } from "node:fs";
@@ -119,9 +120,19 @@ export function writeOutput(path, data, force, validate = () => {}) {
   mkdirSync(dirname(path), { recursive: true });
   validate();
   if (!force) {
-    let fd;
+    const temporary = join(dirname(path), `.sketchuml-${randomUUID()}.tmp`);
+    const fd = openSync(temporary, "wx");
     try {
-      fd = openSync(path, "wx");
+      try {
+        writeFileSync(fd, data);
+      } finally {
+        closeSync(fd);
+      }
+      validate();
+      // Creating a hard link publishes the complete file without replacing a
+      // destination created by another process. Both names share a directory.
+      linkSync(temporary, path);
+      return { replaced: false, path };
     } catch (error) {
       if (error.code === "EEXIST")
         throw failure(
@@ -129,18 +140,9 @@ export function writeOutput(path, data, force, validate = () => {}) {
           `File already exists: ${path}. Use --force to replace it.`,
         );
       throw error;
+    } finally {
+      unlinkSync(temporary);
     }
-    try {
-      try {
-        writeFileSync(fd, data);
-      } finally {
-        closeSync(fd);
-      }
-    } catch (error) {
-      unlinkSync(path);
-      throw error;
-    }
-    return { replaced: false, path };
   }
   const temporary = join(dirname(path), `.sketchuml-${randomUUID()}.tmp`);
   try {
