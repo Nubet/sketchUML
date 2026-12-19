@@ -1,6 +1,6 @@
 # CLI validation and output policy
 
-Use `--check` to validate PlantUML, generate layout and prepare the Excalidraw scene without exporting a diagram. It accepts a file, stdin (`-`) or inline `--source`. Runtime initialization may populate `.cache/runtime/`. Export-specific limits, including raster dimensions, are checked during export.
+Use `--check` to validate PlantUML, generate layout and prepare the Excalidraw scene without exporting a diagram. It accepts a file, stdin (`-`) or inline `--source`. The runtime loads the prebuilt scene without writing a runtime cache. Export-specific limits, including raster dimensions, are checked during export.
 
 ```sh
 npm run --silent render:diagram -- diagram.puml --check --json
