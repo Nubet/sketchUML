@@ -35,3 +35,30 @@ test("file and stdin reads enforce the UTF-8 byte limit", (t) => {
     }
   }
 });
+
+test(
+  "named pipes are rejected without waiting for a writer",
+  {
+    skip: process.platform === "win32" ? "POSIX FIFO test" : false,
+  },
+  (t) => {
+    const directory = mkdtempSync(join(tmpdir(), "sketchuml-fifo-"));
+    t.after(() => rmSync(directory, { recursive: true, force: true }));
+    const file = join(directory, "source.puml");
+    const setup = spawnSync("mkfifo", [file], { encoding: "utf8" });
+    assert.equal(setup.status, 0, setup.stderr);
+    const inputModule = new URL("../cli/input.mjs", import.meta.url).href;
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        `import { readSource } from ${JSON.stringify(inputModule)}; readSource(${JSON.stringify(file)});`,
+      ],
+      { encoding: "utf8", timeout: 5000 },
+    );
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /regular file/);
+  },
+);

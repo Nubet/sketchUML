@@ -1,7 +1,10 @@
-import { openSync, closeSync, fstatSync, readSync } from "node:fs";
+import { constants, openSync, closeSync, fstatSync, readSync } from "node:fs";
 import { maxBytes } from "../src/plantuml/source.ts";
 export function readSource(input) {
-  const fd = input === "-" ? 0 : openSync(input, "r");
+  const fd =
+    input === "-"
+      ? 0
+      : openSync(input, constants.O_RDONLY | constants.O_NONBLOCK);
   try {
     if (input !== "-") {
       const file = fstatSync(fd);
