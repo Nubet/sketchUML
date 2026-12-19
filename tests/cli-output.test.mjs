@@ -136,6 +136,42 @@ test("exclusive publication preserves a concurrently created destination", (t) =
   }
 });
 
+test("unsupported hard links use exclusive copying without overwriting", (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "sketchuml-copy-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const output = join(directory, "diagram.svg");
+  let linkError = "ENOTSUP";
+  let concurrent = false;
+  const mock = t.mock.method(fs, "linkSync", () => {
+    if (concurrent) writeFileSync(output, "concurrent");
+    throw Object.assign(new Error(linkError), { code: linkError });
+  });
+  syncBuiltinESMExports();
+  try {
+    for (const code of ["ENOTSUP", "EOPNOTSUPP", "ENOSYS", "EXDEV", "EPERM"]) {
+      linkError = code;
+      assert.equal(writeOutput(output, "complete", false).replaced, false);
+      assert.equal(readFileSync(output, "utf8"), "complete");
+      assert.deepEqual(fs.readdirSync(directory), ["diagram.svg"]);
+      rmSync(output);
+    }
+    concurrent = true;
+    assert.throws(() => writeOutput(output, "new", false), {
+      code: "OUTPUT_EXISTS",
+    });
+    assert.equal(readFileSync(output, "utf8"), "concurrent");
+    assert.deepEqual(fs.readdirSync(directory), ["diagram.svg"]);
+    concurrent = false;
+    rmSync(output);
+    linkError = "EIO";
+    assert.throws(() => writeOutput(output, "new", false), { code: "EIO" });
+    assert.deepEqual(fs.readdirSync(directory), []);
+  } finally {
+    mock.mock.restore();
+    syncBuiltinESMExports();
+  }
+});
+
 test("output policy protects source, config and concurrent writes", (t) => {
   const directory = mkdtempSync(join(tmpdir(), "sketchuml-output-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));

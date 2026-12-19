@@ -10,6 +10,8 @@ import {
   openSync,
   closeSync,
   linkSync,
+  copyFileSync,
+  constants,
   mkdtempSync,
   rmdirSync,
 } from "node:fs";
@@ -131,7 +133,20 @@ export function writeOutput(path, data, force, validate = () => {}) {
       validate();
       // Creating a hard link publishes the complete file without replacing a
       // destination created by another process. Both names share a directory.
-      linkSync(temporary, path);
+      try {
+        linkSync(temporary, path);
+      } catch (error) {
+        if (
+          !["ENOTSUP", "EOPNOTSUPP", "ENOSYS", "EXDEV", "EPERM"].includes(
+            error.code,
+          )
+        )
+          throw error;
+        validate();
+        // Node's exclusive copy refuses existing targets and attempts to remove
+        // a newly created destination if the copy fails. It is not atomic.
+        copyFileSync(temporary, path, constants.COPYFILE_EXCL);
+      }
       return { replaced: false, path };
     } catch (error) {
       if (error.code === "EEXIST")
