@@ -27,13 +27,15 @@ function npm(dir, ...args) {
 const source = "@startuml\nAlice -> Bob: Hello\n@enduml";
 async function run(args, input = source, status = 0) {
   const bin = win ? prefix : join(prefix, "bin");
+  const executable = join(bin, win ? "sketchuml.cmd" : "sketchuml");
+  assert.ok(existsSync(executable), `Missing global CLI shim: ${executable}`);
   const env = {
     ...process.env,
     PATH: bin + delimiter + process.env.PATH,
     NODE_OPTIONS: "--require=./offline.cjs",
   };
   const child = spawn(
-    win ? "cmd.exe" : "sketchuml",
+    win ? "cmd.exe" : executable,
     win
       ? ["/d", "/c", "sketchuml.cmd", ...args, "--json"]
       : [...args, "--json"],
