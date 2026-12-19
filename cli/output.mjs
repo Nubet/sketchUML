@@ -51,8 +51,45 @@ export function planOutputs(command) {
     config: command["save-config"] ? paths[1] : undefined,
   };
 }
-export function writeOutput(path, data, force) {
+export function guardOutputs(command, original) {
+  const targets = [original.output, original.config].filter(Boolean);
+  const changed = () => {
+    throw failure(
+      "OUTPUT_CONFLICT",
+      "Output destination changed during rendering.",
+    );
+  };
+  const validate = () => {
+    const current = planOutputs({ ...command, force: true });
+    if (
+      current.output !== original.output ||
+      current.config !== original.config
+    )
+      changed();
+    for (const target of targets) if (identity(target) !== target) changed();
+  };
+  validate();
+  const parents = targets.map((target) => {
+    const path = dirname(target);
+    mkdirSync(path, { recursive: true });
+    return { path, canonical: identity(path), stat: statSync(path) };
+  });
+  return () => {
+    validate();
+    for (const parent of parents) {
+      const current = statSync(parent.path);
+      if (
+        identity(parent.path) !== parent.canonical ||
+        current.dev !== parent.stat.dev ||
+        current.ino !== parent.stat.ino
+      )
+        changed();
+    }
+  };
+}
+export function writeOutput(path, data, force, validate = () => {}) {
   mkdirSync(dirname(path), { recursive: true });
+  validate();
   if (!force) {
     let fd;
     try {
@@ -87,6 +124,7 @@ export function writeOutput(path, data, force) {
       if (error.code !== "ENOENT") throw error;
     }
     if (previous) chmodSync(temporary, previous.mode & 0o777);
+    validate();
     renameSync(temporary, path);
     return { replaced: previous !== undefined, path };
   } finally {

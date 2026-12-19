@@ -13,7 +13,55 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { planOutputs, writeOutput } from "../cli/output.mjs";
+import { planOutputs, guardOutputs, writeOutput } from "../cli/output.mjs";
+
+test("write guards reject destinations redirected to the source", (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "sketchuml-guard-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const original = join(directory, "original");
+  const redirected = join(directory, "redirected");
+  mkdirSync(original);
+  mkdirSync(redirected);
+  const link = join(directory, "link");
+  try {
+    symlinkSync(
+      original,
+      link,
+      process.platform === "win32" ? "junction" : "dir",
+    );
+  } catch (error) {
+    if (error.code === "EPERM") return t.skip("Symlinks unavailable");
+    throw error;
+  }
+  const input = join(redirected, "diagram.svg");
+  writeFileSync(input, "source");
+  for (const option of ["output", "save-config"]) {
+    const command = {
+      input,
+      output: join(directory, "out.svg"),
+      force: true,
+      [option]: join(link, "diagram.svg"),
+    };
+    const plan = planOutputs(command);
+    const validate = guardOutputs(command, plan);
+    rmSync(link);
+    symlinkSync(
+      redirected,
+      link,
+      process.platform === "win32" ? "junction" : "dir",
+    );
+    assert.throws(() => writeOutput(plan.output, "new", true, validate), {
+      code: "OUTPUT_CONFLICT",
+    });
+    assert.equal(readFileSync(input, "utf8"), "source");
+    rmSync(link);
+    symlinkSync(
+      original,
+      link,
+      process.platform === "win32" ? "junction" : "dir",
+    );
+  }
+});
 
 test("failed exclusive writes remove partial files and close their descriptor", (t) => {
   const directory = mkdtempSync(join(tmpdir(), "sketchuml-partial-"));

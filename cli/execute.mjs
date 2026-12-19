@@ -1,5 +1,5 @@
 import { createReporter } from "./report.mjs";
-import { planOutputs, writeOutput } from "./output.mjs";
+import { planOutputs, guardOutputs, writeOutput } from "./output.mjs";
 import { readFileSync } from "node:fs";
 async function createNodeRenderer() {
   const runtime = await import("../src/runtime/node.mjs");
@@ -103,7 +103,8 @@ export async function execute(
 
     code = "OUTPUT_ERROR";
     const output = outputs.output;
-    const writes = [writeOutput(output, data, command.force)];
+    const validate = guardOutputs(command, outputs);
+    const writes = [writeOutput(output, data, command.force, validate)];
     if (command["save-config"]) {
       const target = outputs.config;
       writes.push(
@@ -111,6 +112,7 @@ export async function execute(
           target,
           JSON.stringify(config, null, 2) + "\n",
           command.force,
+          validate,
         ),
       );
     }
