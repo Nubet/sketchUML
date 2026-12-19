@@ -1,6 +1,5 @@
 {
   "name": "sketchuml",
-  "private": true,
   "type": "module",
   "dependencies": {
     "@excalidraw/common": "0.18.0-0d9da45",
@@ -38,7 +37,8 @@
     "prepare": "npm run build:scene",
     "pretest": "npm run build:scene",
     "prerender:diagram": "npm run build:scene",
-    "build:cli": "node scripts/build-cli.mjs"
+    "build:cli": "node scripts/build-cli.mjs",
+    "prepack": "npm run build:cli"
   },
   "overrides": {
     "nanoid": "5.1.16"
@@ -52,12 +52,18 @@
     "typescript": "5.9.3"
   },
   "bin": {
-    "sketchuml": "scripts/render-diagram.mjs"
+    "sketchuml": "dist/cli.mjs"
   },
   "engines": {
     "node": ">=24.16.0"
   },
   "imports": {
     "#scene": "./dist/scene.mjs"
-  }
+  },
+  "version": "0.1.0",
+  "description": "Render PlantUML locally as hand-drawn PNG, SVG or editable Excalidraw diagrams.",
+  "files": [
+    "dist/cli.mjs",
+    "dist/scene.mjs"
+  ]
 }
