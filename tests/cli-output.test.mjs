@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import {
+  mkdtempSync,
+  writeFileSync,
+  readFileSync,
+  rmSync,
+  mkdirSync,
+  symlinkSync,
+  statSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { planOutputs, writeOutput } from "../scripts/cli/output.mjs";
@@ -28,4 +36,92 @@ test("output policy protects source, config and concurrent writes", (t) => {
   assert.equal(readFileSync(output, "utf8"), "concurrent");
   writeOutput(output, "replacement", true);
   assert.equal(readFileSync(output, "utf8"), "replacement");
+});
+
+test("forced replacement reports write-time state and preserves private modes", (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "sketchuml-mode-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const input = join(directory, "source.puml");
+  const output = join(directory, "result.svg");
+  writeFileSync(input, "source");
+  const plan = planOutputs({ input, output, force: true });
+  writeFileSync(output, "concurrent", { mode: 0o600 });
+  assert.equal(writeOutput(plan.output, "replacement", true).replaced, true);
+  if (process.platform !== "win32")
+    assert.equal(statSync(output).mode & 0o777, 0o600);
+  rmSync(output);
+  assert.equal(writeOutput(plan.output, "created", true).replaced, false);
+});
+
+test(
+  "source and output planning agree on symlink targets",
+  {
+    skip:
+      process.platform === "win32"
+        ? "POSIX symlink-relative parent traversal"
+        : false,
+  },
+  (t) => {
+    const directory = mkdtempSync(join(tmpdir(), "sketchuml-link-"));
+    t.after(() => rmSync(directory, { recursive: true, force: true }));
+    const actual = join(directory, "actual");
+    mkdirSync(join(actual, "sub"), { recursive: true });
+    const link = join(directory, "link");
+    try {
+      symlinkSync(
+        join(actual, "sub"),
+        link,
+        process.platform === "win32" ? "junction" : "dir",
+      );
+    } catch (error) {
+      if (error.code === "EPERM") {
+        t.skip("Symlink creation unavailable");
+        return;
+      }
+      throw error;
+    }
+    const source = join(actual, "source.puml");
+    writeFileSync(source, "original");
+    const input = link + "/../source.puml";
+    assert.equal(readFileSync(input, "utf8"), "original");
+    assert.throws(
+      () =>
+        planOutputs({
+          input,
+          output: join(directory, "out.svg"),
+          "save-config": source,
+          force: true,
+        }),
+      { code: "OUTPUT_CONFLICT" },
+    );
+    assert.equal(readFileSync(source, "utf8"), "original");
+  },
+);
+
+test("linked destination parents produce the path used by the writer", (t) => {
+  const directory = mkdtempSync(join(tmpdir(), "sketchuml-parent-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const actual = join(directory, "actual");
+  mkdirSync(actual);
+  const link = join(directory, "link");
+  try {
+    symlinkSync(
+      actual,
+      link,
+      process.platform === "win32" ? "junction" : "dir",
+    );
+  } catch (error) {
+    if (error.code === "EPERM") {
+      t.skip("Symlink creation unavailable");
+      return;
+    }
+    throw error;
+  }
+  const input = join(directory, "source.puml");
+  writeFileSync(input, "source");
+  const output = join(link, "diagram.svg");
+  const plan = planOutputs({ input, output, force: true });
+  assert.equal(plan.output, join(actual, "diagram.svg"));
+  writeOutput(plan.output, "diagram", true);
+  assert.equal(readFileSync(output, "utf8"), "diagram");
 });

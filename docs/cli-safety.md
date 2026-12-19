@@ -17,3 +17,7 @@ Warnings are structured objects with `code`, `severity`, `message` and optional 
 Human-readable warnings go to stderr. JSON mode emits a single object on stdout, including warnings on strict failures. Error codes include `OUTPUT_EXISTS`, `OUTPUT_CONFLICT` and `WARNINGS_AS_ERRORS`.
 
 The CLI entry point delegates to command execution. Argument parsing, input reading and output policy are separate modules. Execution accepts a renderer factory for testing. Renderers return diagnostics without importing CLI flags or filesystem policy.
+
+Replacement planning and writing use the same canonical destination, including existing symlink targets. Existing source identities are resolved directly by the filesystem before lexical normalization. Replacement temporary files start with mode `0600`; existing POSIX permission bits are copied before rename. Ownership, extended ACLs and other filesystem metadata are not copied. The writer samples destination existence immediately before rename for overwrite reporting; concurrent changes during the rename window are not locked.
+
+Check mode also rejects help, discovery and print-config modes, including explicitly empty output options, so a successful check invocation always prepares a diagram.

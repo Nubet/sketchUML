@@ -5,6 +5,8 @@ import {
   writeFileSync,
   renameSync,
   unlinkSync,
+  statSync,
+  chmodSync,
 } from "node:fs";
 import { dirname, resolve, join, basename } from "node:path";
 import { randomUUID } from "node:crypto";
@@ -26,7 +28,7 @@ export function planOutputs(command) {
     .map(identity);
   const source =
     command.source === undefined && command.input !== "-"
-      ? identity(command.input)
+      ? realpathSync.native(command.input)
       : undefined;
   if (new Set(paths).size !== paths.length || paths.includes(source))
     throw failure(
@@ -39,7 +41,10 @@ export function planOutputs(command) {
       "OUTPUT_EXISTS",
       `File already exists: ${overwrites[0]}. Use --force to replace it.`,
     );
-  return { overwrites };
+  return {
+    output: paths[0],
+    config: command["save-config"] ? paths[1] : undefined,
+  };
 }
 export function writeOutput(path, data, force) {
   mkdirSync(dirname(path), { recursive: true });
@@ -54,12 +59,20 @@ export function writeOutput(path, data, force) {
         );
       throw error;
     }
-    return;
+    return { replaced: false, path };
   }
   const temporary = join(dirname(path), `.sketchuml-${randomUUID()}.tmp`);
   try {
-    writeFileSync(temporary, data, { flag: "wx" });
+    writeFileSync(temporary, data, { flag: "wx", mode: 0o600 });
+    let previous;
+    try {
+      previous = statSync(path);
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    if (previous) chmodSync(temporary, previous.mode & 0o777);
     renameSync(temporary, path);
+    return { replaced: previous !== undefined, path };
   } finally {
     if (existsSync(temporary)) unlinkSync(temporary);
   }

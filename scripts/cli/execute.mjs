@@ -1,5 +1,4 @@
 import { createReporter } from "./report.mjs";
-import { resolve } from "node:path";
 import { planOutputs, writeOutput } from "./output.mjs";
 import { createNodeRenderer } from "../../src/runtime/node.mjs";
 import { presets } from "../../src/styles.ts";
@@ -49,9 +48,7 @@ export async function execute(
     const source = command.source ?? readSource(command.input);
     code = "OUTPUT_ERROR";
     const outputs =
-      command.check || command["list-elements"]
-        ? { overwrites: [] }
-        : planOutputs(command);
+      command.check || command["list-elements"] ? {} : planOutputs(command);
     code = "RENDER_ERROR";
     const { renderer, input, scene } = await render(
       source,
@@ -95,18 +92,23 @@ export async function execute(
             };
 
     code = "OUTPUT_ERROR";
-    const output = resolve(command.output);
-    writeOutput(output, data, command.force);
+    const output = outputs.output;
+    const writes = [writeOutput(output, data, command.force)];
     if (command["save-config"]) {
-      const target = resolve(command["save-config"]);
-      writeOutput(
-        target,
-        JSON.stringify(config, null, 2) + "\n",
-        command.force,
+      const target = outputs.config;
+      writes.push(
+        writeOutput(
+          target,
+          JSON.stringify(config, null, 2) + "\n",
+          command.force,
+        ),
       );
     }
+    const overwrites = writes
+      .filter((write) => write.replaced)
+      .map((write) => write.path);
     if (!reporter.json)
-      for (const path of outputs.overwrites) warn(`replacing ${path}`);
+      for (const path of overwrites) warn(`replacing ${path}`);
     report(
       {
         source: command.input,
@@ -116,7 +118,7 @@ export async function execute(
         durationMs: Math.round(performance.now() - start),
         warnings: [
           ...scene.warnings,
-          ...outputs.overwrites.map((path) => ({
+          ...overwrites.map((path) => ({
             code: "OUTPUT_OVERWRITE",
             severity: "warning",
             message: `Replacing existing file: ${path}`,
