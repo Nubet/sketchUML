@@ -3,7 +3,7 @@ import test from "node:test";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { resolveOptions, choices } from "../scripts/diagram-options.mjs";
+import { resolveOptions, choices } from "../cli/options.mjs";
 
 test("CLI exposes every advanced style field and validates role overrides", () => {
   const { style } = resolveOptions({

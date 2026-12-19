@@ -1,5 +1,5 @@
 import { readFileSync, statSync } from "node:fs";
-import { maxBytes } from "../../src/plantuml/source.ts";
+import { maxBytes } from "../src/plantuml/source.ts";
 export function readSource(input) {
   if (input === "-") return readFileSync(0, "utf8");
   const file = statSync(input);

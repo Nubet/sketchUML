@@ -1,5 +1,5 @@
-import { defaultPreset } from "../../src/styles.ts";
-import { looks, schemes } from "../../src/visual.ts";
+import { defaultPreset } from "../src/styles.ts";
+import { looks, schemes } from "../src/visual.ts";
 export const help = `Usage: node scripts/render-diagram.mjs input.puml --output file.png [options]
   --list-elements  List addressable text labels without exporting
   --overrides FILE  Apply versioned per-label text color and size overrides

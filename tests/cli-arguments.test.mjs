@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCommand } from "../scripts/cli/arguments.mjs";
+import { parseCommand } from "../cli/arguments.mjs";
 
 test("check rejects explicitly empty destinations and nonvalidating modes", () => {
   for (const flags of [

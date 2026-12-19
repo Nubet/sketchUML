@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { choices } from "./diagram-options.mjs";
+import { choices } from "../cli/options.mjs";
 function render(name, source, ...flags) {
   execFileSync(
     process.execPath,

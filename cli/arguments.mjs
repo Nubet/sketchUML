@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
 import { parseArgs } from "node:util";
-import { validateOverrides } from "../../src/elements/overrides.ts";
-import { styleOptions, resolveOptions } from "../diagram-options.mjs";
+import { validateOverrides } from "../src/elements/overrides.ts";
+import { styleOptions, resolveOptions } from "./options.mjs";
 export function parseCommand(args) {
   const { values, positionals } = parseArgs({
     args,

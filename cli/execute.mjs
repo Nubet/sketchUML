@@ -1,8 +1,8 @@
 import { createReporter } from "./report.mjs";
 import { planOutputs, writeOutput } from "./output.mjs";
-import { createNodeRenderer } from "../../src/runtime/node.mjs";
-import { presets } from "../../src/styles.ts";
-import { choices } from "../diagram-options.mjs";
+import { createNodeRenderer } from "../src/runtime/node.mjs";
+import { presets } from "../src/styles.ts";
+import { choices } from "./options.mjs";
 import { help } from "./help.mjs";
 import { parseCommand } from "./arguments.mjs";
 import { readSource } from "./input.mjs";

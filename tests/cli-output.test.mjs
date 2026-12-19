@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { planOutputs, writeOutput } from "../scripts/cli/output.mjs";
+import { planOutputs, writeOutput } from "../cli/output.mjs";
 
 test("output policy protects source, config and concurrent writes", (t) => {
   const directory = mkdtempSync(join(tmpdir(), "sketchuml-output-"));

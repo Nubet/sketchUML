@@ -15,10 +15,10 @@
     "react-dom": "19.3.1"
   },
   "scripts": {
-    "lint": "oxlint --deny-warnings src scripts tests web/app web/components web/lib web/scripts",
+    "lint": "oxlint --deny-warnings src cli scripts tests web/app web/components web/lib web/scripts",
     "lint:fix": "npm run lint -- --fix",
-    "format": "prettier --write \"{src,scripts,tests,web/{app,components,lib,scripts}}/**/*.{js,mjs,ts,tsx}\"",
-    "format:check": "prettier --check \"{src,scripts,tests,web/{app,components,lib,scripts}}/**/*.{js,mjs,ts,tsx}\"",
+    "format": "prettier --write \"{src,cli,scripts,tests,web/{app,components,lib,scripts}}/**/*.{js,mjs,ts,tsx}\"",
+    "format:check": "prettier --check \"{src,cli,scripts,tests,web/{app,components,lib,scripts}}/**/*.{js,mjs,ts,tsx}\"",
     "test:docs": "npm run build:web && node scripts/test-docs.mjs",
     "test:corpus": "node scripts/test-node-runtime.mjs",
     "test:all": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run test:runtime && npm run test:visual",

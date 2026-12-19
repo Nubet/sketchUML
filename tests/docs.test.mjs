@@ -6,7 +6,7 @@ import navigation from "../docs/navigation.json" with { type: "json" };
 import sources from "../docs/diagram-sources.json" with { type: "json" };
 import recipes from "../docs/recipes.json" with { type: "json" };
 import variants from "../docs/looks.json" with { type: "json" };
-import { choices, resolveOptions } from "../scripts/diagram-options.mjs";
+import { choices, resolveOptions } from "../cli/options.mjs";
 import { sourceError } from "../src/plantuml/source.ts";
 
 const read = (file) => readFileSync(file, "utf8").replaceAll("\r", "");
