@@ -17,7 +17,7 @@ export type Settings = {
 export type RenderInput = Settings & { source: string };
 export type Result = {
   labels: TextLabel[];
-  warnings: string[];
+  warnings: import("../../src/diagnostics.ts").Diagnostic[];
   reused: boolean;
   svg: string;
   ms: number;

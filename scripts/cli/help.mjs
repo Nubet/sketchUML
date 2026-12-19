@@ -3,6 +3,8 @@ import { looks, schemes } from "../../src/visual.ts";
 export const help = `Usage: node scripts/render-diagram.mjs input.puml --output file.png [options]
   --list-elements  List addressable text labels without exporting
   --overrides FILE  Apply versioned per-label text color and size overrides
+  --check          Validate source, layout and scene without exporting
+  --strict         Fail on diagram warnings before exporting
   --force, -f      Replace existing output and config files
   --output, -o PATH    Write a .png, .svg or .excalidraw file
   --source TEXT    Render inline PlantUML instead of a file (use - for stdin)

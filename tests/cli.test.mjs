@@ -212,3 +212,51 @@ test("partial config uses visual defaults while explicit shape fields survive", 
     ...overrides,
   });
 });
+
+test("protect outputs and validate diagrams without export", (t) => {
+  const { cwd, run } = workspace(t);
+  const source = "@startuml\nA -> B: Hello\n@enduml";
+  writeFileSync(join(cwd, "existing.svg"), "previous");
+  const blocked = run("--source", source, "-o", "existing.svg", "--json");
+  assert.equal(JSON.parse(blocked.stdout).error.code, "OUTPUT_EXISTS");
+  assert.equal(readFileSync(join(cwd, "existing.svg"), "utf8"), "previous");
+  const forced = run(
+    "--source",
+    source,
+    "-o",
+    "existing.svg",
+    "--force",
+    "--json",
+  );
+  assert.equal(forced.status, 0, forced.stdout);
+  const checked = run("--source", source, "--check", "--json");
+  assert.equal(checked.status, 0, checked.stdout);
+  assert.equal(JSON.parse(checked.stdout).mode, "check");
+  writeFileSync(
+    join(cwd, "edits.json"),
+    JSON.stringify({ version: 1, elements: { missing: { color: "#1971c2" } } }),
+  );
+  const warning = run(
+    "--source",
+    source,
+    "--check",
+    "--overrides",
+    "edits.json",
+    "--json",
+  );
+  assert.equal(warning.status, 0, warning.stdout);
+  assert.equal(
+    JSON.parse(warning.stdout).warnings[0].code,
+    "UNMATCHED_OVERRIDE",
+  );
+  const strict = run(
+    "--source",
+    source,
+    "--overrides",
+    "edits.json",
+    "--strict",
+    "--check",
+    "--json",
+  );
+  assert.equal(JSON.parse(strict.stdout).error.code, "WARNINGS_AS_ERRORS");
+});

@@ -1,3 +1,4 @@
+import { createReporter } from "./report.mjs";
 import { resolve } from "node:path";
 import { planOutputs, writeOutput } from "./output.mjs";
 import { createNodeRenderer } from "../../src/runtime/node.mjs";
@@ -21,15 +22,8 @@ export async function execute(
   args,
   { createRenderer = createNodeRenderer } = {},
 ) {
-  // Select the error format even when argument parsing fails.
-
-  const end = args.indexOf("--");
-  const json = (end < 0 ? args : args.slice(0, end)).includes("--json");
-
-  function report(result, text) {
-    console.log(json ? JSON.stringify({ success: true, ...result }) : text);
-  }
-
+  const reporter = createReporter(args);
+  const { report, warn } = reporter;
   const start = performance.now();
   let code = "INVALID_ARGUMENTS";
   try {
@@ -54,13 +48,34 @@ export async function execute(
     code = "INPUT_ERROR";
     const source = command.source ?? readSource(command.input);
     code = "OUTPUT_ERROR";
-    const outputs = planOutputs(command);
+    const outputs =
+      command.check || command["list-elements"]
+        ? { overwrites: [] }
+        : planOutputs(command);
     code = "RENDER_ERROR";
     const { renderer, input, scene } = await render(
       source,
       command,
       createRenderer,
     );
+    if (!reporter.json)
+      for (const warning of scene.warnings)
+        warn(`[${warning.code}] ${warning.message}`);
+    if (command.strict && scene.warnings.length)
+      throw Object.assign(new Error("Diagram has warnings."), {
+        code: "WARNINGS_AS_ERRORS",
+        warnings: scene.warnings,
+      });
+    if (command.check)
+      return report(
+        {
+          mode: "check",
+          source: command.input,
+          durationMs: Math.round(performance.now() - start),
+          warnings: scene.warnings,
+        },
+        `Valid diagram: ${command.input}`,
+      );
     if (command["list-elements"])
       return report(
         { elements: scene.labels, warnings: scene.warnings },
@@ -90,9 +105,8 @@ export async function execute(
         command.force,
       );
     }
-    if (!json)
-      for (const path of outputs.overwrites)
-        console.error(`SketchUML: replacing ${path}`);
+    if (!reporter.json)
+      for (const path of outputs.overwrites) warn(`replacing ${path}`);
     report(
       {
         source: command.input,
@@ -100,19 +114,29 @@ export async function execute(
         preset: command.preset.id,
         ...size,
         durationMs: Math.round(performance.now() - start),
-        warnings: scene.warnings,
+        warnings: [
+          ...scene.warnings,
+          ...outputs.overwrites.map((path) => ({
+            code: "OUTPUT_OVERWRITE",
+            severity: "warning",
+            message: `Replacing existing file: ${path}`,
+          })),
+        ],
       },
       output,
     );
   } catch (error) {
-    process.exitCode = 1;
-    if (!json) return console.error(`SketchUML: ${error.message}`);
-    if (error.code && !/^E[A-Z]+$/.test(error.code)) code = error.code;
-    console.log(
-      JSON.stringify({
-        success: false,
-        error: { code, line: error.line, message: error.message },
-      }),
-    );
+    if (
+      [
+        "INVALID_SOURCE",
+        "PLANTUML_SYNTAX_ERROR",
+        "OUTPUT_EXISTS",
+        "OUTPUT_CONFLICT",
+        "WARNINGS_AS_ERRORS",
+      ].includes(error.code)
+    )
+      code = error.code;
+    reporter.failure(code, error);
+    return 1;
   }
 }

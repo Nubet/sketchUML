@@ -10,6 +10,8 @@ export function parseCommand(args) {
     options: {
       ...styleOptions,
       "list-elements": { type: "boolean" },
+      check: { type: "boolean" },
+      strict: { type: "boolean" },
       overrides: { type: "string" },
       "paper-ink": { type: "boolean" },
       visual: { type: "string" },
@@ -45,6 +47,16 @@ export function parseCommand(args) {
       : positionals.length !== 0
   )
     throw Error("Expected one .puml input file. See --help.");
+  if (
+    values.check &&
+    (values.output ||
+      values["save-config"] ||
+      values["list-elements"] ||
+      values.force)
+  )
+    throw Error(
+      "--check cannot be combined with output, save-config, list-elements or force.",
+    );
   if (values.overrides) {
     const overrides = JSON.parse(readFileSync(values.overrides, "utf8"));
     validateOverrides(overrides);
@@ -52,6 +64,7 @@ export function parseCommand(args) {
   }
   const format = extname(values.output ?? "").toLowerCase();
   if (
+    !values.check &&
     !values["list-elements"] &&
     ![".png", ".svg", ".excalidraw"].includes(format)
   )

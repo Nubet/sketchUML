@@ -24,7 +24,7 @@ export default function TextInspector({
   pending,
 }: {
   labels: TextLabel[];
-  warnings: string[];
+  warnings: import("../../src/diagnostics.ts").Diagnostic[];
   selected: string;
   select: (id: string) => void;
   overrides?: ElementOverrides;
@@ -286,8 +286,7 @@ export default function TextInspector({
       </details>
       {warnings.length > 0 && (
         <p role="status">
-          {warnings.length} saved edit(s) no longer match this diagram. Load a
-          matching source or reset all text.
+          {warnings.map((warning) => warning.message).join(" ")}
         </p>
       )}
       {error && <p role="alert">{error}</p>}
