@@ -12,6 +12,8 @@ export interface OrderedEntry {
 export interface TextEntry {
   node: SVGTextElement;
   element: Record<string, unknown>;
+  width: number;
+  height: number;
 }
 
 type Arrowhead =
@@ -22,6 +24,14 @@ interface Bounds {
   right: number;
   top: number;
   bottom: number;
+}
+
+let fallbackGroupCounter = 0;
+
+function createGroupPrefix(): string {
+  if (typeof globalThis.crypto?.randomUUID === "function")
+    return globalThis.crypto.randomUUID().slice(0, 8);
+  return `${++fallbackGroupCounter}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 function ownerGroup(node: Element): Element | null {
@@ -36,12 +46,15 @@ function isActorEntity(owner: Element): boolean {
     owner.querySelector("path") !== null
   );
 }
+
 function ownerKey(owner: Element): string | undefined {
-  return (
-    owner.getAttribute("id") ||
-    owner.getAttribute("data-entity-uid") ||
-    undefined
-  );
+  const id = owner.getAttribute("id");
+  if (id) return id;
+  const uid = owner.getAttribute("data-entity-uid");
+  if (!uid) return undefined;
+  if (owner.matches(".participant-tail")) return `${uid}-tail`;
+  if (owner.matches(".participant-head")) return `${uid}-head`;
+  return uid;
 }
 
 function toArrowhead(meta: MarkerMeta): Arrowhead {
@@ -94,17 +107,50 @@ function joinSegments(segments: Point[][]): Point[] | null {
 }
 
 function snapOrthogonal(points: Point[]): Point[] | null {
-  const snapped = points.map((p) => ({ ...p }));
-  for (let i = 1; i < snapped.length; i++) {
-    const prev = snapped[i - 1];
-    const curr = snapped[i];
+  const result: Point[] = [{ ...points[0] }];
+  for (let i = 1; i < points.length; i++) {
+    const prev = result.at(-1)!;
+    const curr = { ...points[i] };
     const dx = Math.abs(curr.x - prev.x);
     const dy = Math.abs(curr.y - prev.y);
-    if (dx <= 1 && dy > 1) curr.x = prev.x;
-    else if (dy <= 1 && dx > 1) curr.y = prev.y;
-    else if (dx > 1 || dy > 1) return null;
+    if (dx <= 1 && dy <= 1) {
+      if (i === points.length - 1 && result.length >= 2) {
+        result[result.length - 1] =
+          dx <= dy ? { x: prev.x, y: curr.y } : { x: curr.x, y: prev.y };
+        if (dx <= dy) curr.x = prev.x;
+        else curr.y = prev.y;
+        if (distance(result.at(-1)!, curr) > 0.25) result.push(curr);
+      }
+      continue;
+    }
+    if (dx <= 1) curr.x = prev.x;
+    else if (dy <= 1) curr.y = prev.y;
+    else return null;
+    result.push(curr);
   }
-  return snapped;
+  const collapsed: Point[] = [result[0]];
+  for (let i = 1; i < result.length; i++) {
+    const curr = result[i];
+    const prev = collapsed.at(-1)!;
+    if (distance(prev, curr) <= 0.25) continue;
+    if (
+      collapsed.length >= 2 &&
+      ((collapsed.at(-2)!.x === prev.x && prev.x === curr.x) ||
+        (collapsed.at(-2)!.y === prev.y && prev.y === curr.y))
+    ) {
+      collapsed[collapsed.length - 1] = curr;
+      continue;
+    }
+    collapsed.push(curr);
+  }
+  for (let i = 1; i < collapsed.length; i++) {
+    if (
+      collapsed[i].x !== collapsed[i - 1].x &&
+      collapsed[i].y !== collapsed[i - 1].y
+    )
+      return null;
+  }
+  return collapsed;
 }
 
 function distanceToBounds(point: Point, bounds: Bounds): number {
@@ -122,32 +168,55 @@ function shapeBounds(shape: Shape): Bounds {
   };
 }
 
+function shapeArea(shape: Shape): number {
+  return shape.width * shape.height;
+}
+
 function titleBand(
   entry: TextEntry,
-  containerFill: string | undefined,
-  paper: string,
+  clusterStyle: { fill?: string; opacity?: number } | undefined,
+  preset: RenderConfig,
 ): Record<string, unknown> | null {
   const { element } = entry;
-  const x = element.x as number;
-  const y = element.y as number;
-  const fontSize = (element.fontSize as number) || 20;
   const text = (element.text as string) || "";
   if (!text.trim()) return null;
-  const width = Math.max(24, text.length * fontSize * 0.62) + 12;
-  const height = fontSize * 1.25 + 6;
-  const background =
-    containerFill && containerFill !== "transparent" ? containerFill : paper;
+  const hasClusterFill =
+    clusterStyle?.fill &&
+    clusterStyle.fill !== "transparent" &&
+    (preset.export.background !== false ||
+      clusterStyle.fill !== preset.appearance.paper);
+  const fill = hasClusterFill
+    ? clusterStyle.fill
+    : preset.export.background !== false
+      ? preset.appearance.paper
+      : undefined;
+  if (!fill) return null;
+  const x = element.x as number;
+  const y = element.y as number;
+  const padX = 6;
+  const padY = 3;
+  const opacity =
+    clusterStyle?.opacity !== undefined
+      ? clusterStyle.opacity
+      : preset.style?.opacity;
+  const lines = text.split("\n");
+  const height =
+    lines.length > 1
+      ? Math.max(12, entry.height * lines.length)
+      : Math.max(12, entry.height);
   return {
     type: "rectangle",
-    x: x - 6,
-    y: y - 3,
-    width,
-    height,
+    x: x - padX,
+    y: y - padY,
+    width: Math.max(12, entry.width) + padX * 2,
+    height: height + padY * 2,
+    angle: (element.angle as number) || 0,
     strokeColor: "transparent",
-    backgroundColor: background,
+    backgroundColor: fill,
     fillStyle: "solid",
     roughness: 0,
     strokeWidth: 0,
+    ...(opacity !== undefined ? { opacity } : {}),
   };
 }
 
@@ -160,15 +229,28 @@ function dedupePoints(points: Point[]): Point[] {
   return result.length >= 2 ? result : points.slice(0, 2);
 }
 
+function shouldReplacePrimary(
+  existing: Shape | undefined,
+  next: Shape,
+): boolean {
+  if (!existing) return true;
+  if (next.type === "rectangle" && existing.type !== "rectangle") return true;
+  if (next.type !== "rectangle" && existing.type === "rectangle") return false;
+  return shapeArea(next) > shapeArea(existing);
+}
+
 export function toEditableElements(
   ordered: OrderedEntry[],
   textEntries: TextEntry[],
   preset: RenderConfig,
 ): Record<string, unknown>[] {
-  const bindableIds = new Map<string, { id: string; bounds: Bounds }>();
+  const bindableIds = new Map<
+    string,
+    { id: string; shape: Shape; bounds: Bounds }
+  >();
   const ownerGroups = new Map<string, string>();
-  const clusterFills = new Map<Element, string>();
-  const groupPrefix = globalThis.crypto.randomUUID().slice(0, 8);
+  const clusterStyles = new Map<Element, { fill?: string; opacity?: number }>();
+  const groupPrefix = createGroupPrefix();
 
   const registerGroup = (owner: Element): string | undefined => {
     const key = ownerKey(owner);
@@ -184,20 +266,25 @@ export function toEditableElements(
   for (const entry of ordered) {
     const owner = ownerGroup(entry.node);
     const cluster = !owner ? entry.node.closest(".cluster") : null;
-    if (cluster && !clusterFills.has(cluster)) {
+    if (cluster) {
+      const current = clusterStyles.get(cluster) ?? {};
       const bg = entry.element.backgroundColor;
-      if (typeof bg === "string" && bg !== "transparent")
-        clusterFills.set(cluster, bg);
+      const op = entry.element.opacity;
+      if (!current.fill && typeof bg === "string" && bg !== "transparent")
+        current.fill = bg;
+      if (current.opacity === undefined && typeof op === "number")
+        current.opacity = op;
+      clusterStyles.set(cluster, current);
     }
     if (!owner) continue;
     const key = ownerKey(owner);
     if (!key) continue;
     if (entry.shape && owner.matches(".entity") && !isActorEntity(owner)) {
       const existing = bindableIds.get(key);
-      const isPreferred = entry.shape.type === "rectangle";
-      if (!existing || isPreferred) {
+      if (shouldReplacePrimary(existing?.shape, entry.shape)) {
         bindableIds.set(key, {
           id: key,
+          shape: entry.shape,
           bounds: shapeBounds(entry.shape),
         });
       }
@@ -257,10 +344,22 @@ export function toEditableElements(
         const head = toArrowhead(meta);
         const startDist = distance(points[0], meta.tip);
         const endDist = distance(points.at(-1)!, meta.tip);
-        const slot = startDist < endDist ? "start" : "end";
-        const signature = `${slot}:${Math.round(meta.tip.x)}:${Math.round(meta.tip.y)}:${head}`;
+        const signature = `${Math.round(meta.tip.x)}:${Math.round(meta.tip.y)}:${head}`;
         if (usedMarkers.has(signature)) continue;
         usedMarkers.add(signature);
+        let slot: "start" | "end" = startDist < endDist ? "start" : "end";
+        if (
+          slot === "start" &&
+          startArrowhead !== null &&
+          endArrowhead === null
+        )
+          slot = "end";
+        else if (
+          slot === "end" &&
+          endArrowhead !== null &&
+          startArrowhead === null
+        )
+          slot = "start";
         if (slot === "start") {
           startArrowhead = head;
           points[0] = { ...meta.tip };
@@ -288,7 +387,10 @@ export function toEditableElements(
         const e2 = edge.getAttribute("data-entity-2");
         const first = e1 ? bindableIds.get(e1) : undefined;
         const second = e2 ? bindableIds.get(e2) : undefined;
-        if (first && second && first.id !== second.id) {
+        if (first && second && first.id === second.id) {
+          startBinding = { id: first.id };
+          endBinding = { id: first.id };
+        } else if (first && second) {
           const normalScore =
             distanceToBounds(points[0], first.bounds) +
             distanceToBounds(points.at(-1)!, second.bounds);
@@ -338,7 +440,7 @@ export function toEditableElements(
         strokeWidth: base.strokeWidth,
         strokeStyle: base.strokeStyle,
         roughness: base.roughness,
-        opacity: base.opacity,
+        ...(base.opacity !== undefined ? { opacity: base.opacity } : {}),
         startArrowhead,
         endArrowhead,
         roundness: isElbowed ? null : base.roundness,
@@ -367,21 +469,17 @@ export function toEditableElements(
     if (owner && owner.matches(".entity") && entry.shape) {
       const key = ownerKey(owner);
       const candidate = key ? bindableIds.get(key) : undefined;
-      const bounds = shapeBounds(entry.shape);
       if (
         candidate &&
         !assignedShapeIds.has(candidate.id) &&
-        candidate.bounds.left === bounds.left &&
-        candidate.bounds.top === bounds.top &&
-        candidate.bounds.right === bounds.right &&
-        candidate.bounds.bottom === bounds.bottom
+        candidate.shape === entry.shape
       ) {
         element.id = candidate.id;
         assignedShapeIds.add(candidate.id);
       }
     }
 
-    if (entry.node.closest(".cluster")) containers.push(element);
+    if (!owner && entry.node.closest(".cluster")) containers.push(element);
     else if (entry.node.closest(".participant-lifeline"))
       lifelines.push(element);
     else nodes.push(element);
@@ -404,11 +502,7 @@ export function toEditableElements(
     if (groupId) element.groupIds = [groupId];
     const cluster = !owner ? entry.node.closest(".cluster") : null;
     if (cluster) {
-      const band = titleBand(
-        entry,
-        clusterFills.get(cluster),
-        preset.appearance.paper,
-      );
+      const band = titleBand(entry, clusterStyles.get(cluster), preset);
       if (band) titleBands.push(band);
     }
     texts.push(element);

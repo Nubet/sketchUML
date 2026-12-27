@@ -10,9 +10,9 @@ self.onmessage = async ({ data: { id, source, style } }) => {
   } catch (error) {
     self.postMessage({
       id,
-      error: error.message,
-      code: error.code,
-      line: error.line,
+      error: error instanceof Error ? error.message : String(error),
+      code: error?.code,
+      line: error?.line,
     });
   }
 };

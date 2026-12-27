@@ -54,7 +54,7 @@ export function parseCommand(args) {
       values["print-config"])
   )
     throw Error(
-      "--check cannot be combined with output, format, save-config, list-elements or force.",
+      "--check cannot be combined with output, format, max-width, max-height, save-config, list-elements or force.",
     );
   for (const option of ["config", "overrides", "save-config"])
     if (values[option] === "")
@@ -85,22 +85,18 @@ export function parseCommand(args) {
   const toStdout = values.output === "-";
   if (toStdout && values.json)
     throw Error("--output - cannot be combined with --json.");
-  const maxWidth =
-    values["max-width"] !== undefined ? Number(values["max-width"]) : undefined;
-  const maxHeight =
-    values["max-height"] !== undefined
-      ? Number(values["max-height"])
-      : undefined;
-  if (
-    maxWidth !== undefined &&
-    (!Number.isInteger(maxWidth) || maxWidth < 1 || maxWidth > 12000)
-  )
-    throw Error("Expected --max-width integer from 1 to 12000.");
-  if (
-    maxHeight !== undefined &&
-    (!Number.isInteger(maxHeight) || maxHeight < 1 || maxHeight > 12000)
-  )
-    throw Error("Expected --max-height integer from 1 to 12000.");
+  const parseDimension = (value, flag) => {
+    if (value === undefined) return undefined;
+    const trimmed = value.trim();
+    if (!/^\d+$/.test(trimmed))
+      throw Error(`Expected --${flag} integer from 1 to 12000.`);
+    const n = Number(trimmed);
+    if (!Number.isInteger(n) || n < 1 || n > 12000)
+      throw Error(`Expected --${flag} integer from 1 to 12000.`);
+    return n;
+  };
+  const maxWidth = parseDimension(values["max-width"], "max-width");
+  const maxHeight = parseDimension(values["max-height"], "max-height");
   const explicitFormat =
     values.format !== undefined
       ? `.${values.format.toLowerCase().replace(/^\./, "")}`
@@ -110,9 +106,20 @@ export function parseCommand(args) {
     ![".png", ".svg", ".excalidraw"].includes(explicitFormat)
   )
     throw Error("Expected --format png, svg or excalidraw.");
+  const outputExt =
+    toStdout || !values.output ? "" : extname(values.output).toLowerCase();
+  if (
+    !toStdout &&
+    explicitFormat !== undefined &&
+    outputExt &&
+    outputExt !== explicitFormat
+  )
+    throw Error(
+      `--format ${values.format} does not match output extension ${outputExt}.`,
+    );
   const format = toStdout
     ? (explicitFormat ?? "")
-    : explicitFormat || extname(values.output ?? "").toLowerCase();
+    : explicitFormat || outputExt;
   if (
     !values.check &&
     !values["list-elements"] &&

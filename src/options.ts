@@ -170,7 +170,7 @@ function assertKnownKeys(
 export function resolveStyle(
   options: SketchUMLStyleOptions = {},
 ): ResolvedStyle {
-  const config = options.config ?? {};
+  const config = options.config === undefined ? {} : options.config;
   assertKnownKeys(
     config,
     ["preset", "style", "scale", "transparent"],
@@ -196,7 +196,10 @@ export function resolveStyle(
     const visual = config.style.visual;
     if (typeof visual === "string" && Object.hasOwn(looks, visual))
       Object.assign(style, visualStyle(visual as Look));
-    Object.assign(style, config.style);
+    const stylePatch = Object.fromEntries(
+      Object.entries(config.style).filter(([, value]) => value !== undefined),
+    );
+    Object.assign(style, stylePatch);
     if (!isStyle(style))
       throw new SketchUMLError(
         "INVALID_ARGUMENTS",
@@ -253,19 +256,42 @@ export function resolveStyle(
     style[key] = { ...style[key], ...options.palette };
   }
 
-  if (options.roleFills !== undefined)
+  if (options.roleFills !== undefined) {
+    if (!isRecord(options.roleFills))
+      throw new SketchUMLError(
+        "INVALID_ARGUMENTS",
+        "roleFills must be a plain object.",
+      );
     style.roleFills = { ...style.roleFills, ...options.roleFills };
-  if (options.roleEdges !== undefined)
+  }
+  if (options.roleEdges !== undefined) {
+    if (!isRecord(options.roleEdges))
+      throw new SketchUMLError(
+        "INVALID_ARGUMENTS",
+        "roleEdges must be a plain object.",
+      );
     style.roleEdges = { ...style.roleEdges, ...options.roleEdges };
+  }
 
-  const scale = (options.scale ?? config.scale ?? 2) as number;
+  const scale = (
+    options.scale !== undefined
+      ? options.scale
+      : config.scale !== undefined
+        ? config.scale
+        : 2
+  ) as number;
   if (![1, 2, 3].includes(scale))
     throw new SketchUMLError(
       "INVALID_ARGUMENTS",
       "Expected --scale 1, 2 or 3.",
     );
 
-  const transparent = options.transparent ?? config.transparent ?? false;
+  const transparent =
+    options.transparent !== undefined
+      ? options.transparent
+      : config.transparent !== undefined
+        ? config.transparent
+        : false;
   if (typeof transparent !== "boolean")
     throw new SketchUMLError(
       "INVALID_ARGUMENTS",

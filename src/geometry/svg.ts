@@ -109,6 +109,7 @@ export function adapt(
     elements,
     occupied,
     nodes: textNodes,
+    metrics: textMetrics,
   } = labels(doc, strokes, shapes, preset, environment.measure);
   if (preset.style?.routing === "auto")
     simplifyRoutes(strokes, shapes, occupied, preset.layout.clearance);
@@ -161,6 +162,8 @@ export function adapt(
           elements.map((element, index) => ({
             node: textNodes[index],
             element,
+            width: textMetrics[index].width,
+            height: textMetrics[index].height,
           })),
           preset,
         )

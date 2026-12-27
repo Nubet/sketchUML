@@ -59,6 +59,11 @@ test("resolveStyle throws SketchUMLError with INVALID_ARGUMENTS for invalid inpu
     { scheme: "ocean", semantic: false },
     { palette: { client: ["red", "#000000"] } },
     { scale: 4 },
+    { scale: null },
+    { transparent: null },
+    { config: null },
+    { roleFills: null },
+    { roleEdges: 123 },
     { paperInk: true, transparent: false },
     { padding: 200 },
   ]) {
@@ -68,6 +73,11 @@ test("resolveStyle throws SketchUMLError with INVALID_ARGUMENTS for invalid inpu
         error instanceof SketchUMLError && error.code === "INVALID_ARGUMENTS",
     );
   }
+  const preserved = resolveStyle({
+    config: { style: { semantic: undefined, hierarchy: undefined } },
+  });
+  assert.equal(preserved.style.semantic, true);
+  assert.equal(preserved.style.hierarchy, true);
 });
 
 test("parseRoleEntries parses valid entries and rejects malformed input", () => {

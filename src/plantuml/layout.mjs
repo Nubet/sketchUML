@@ -49,10 +49,12 @@ export function createLayoutEngine(engine) {
     const settings = Object.entries(options)
       .map(([name, value]) => `skinparam ${name} ${value}`)
       .join("\n");
+    const injected = settings ? `${settings}\n` : "\n";
     const input = source.replace(
       /(@startuml[^\r\n]*)(\r?\n)/i,
-      `$1$2${settings}\n`,
+      `$1$2${injected}`,
     );
+    const offset = input === source ? 0 : injected.split("\n").length - 1;
     const task = tail.then(
       () =>
         new Promise((resolve, reject) => {
@@ -60,10 +62,11 @@ export function createLayoutEngine(engine) {
             try {
               const result = JSON.parse(json);
               if (!result.valid) {
-                const offset = settings ? settings.split("\n").length : 1;
-                const line = result.errorLineNumber
-                  ? Math.max(1, result.errorLineNumber - offset)
-                  : undefined;
+                const line =
+                  typeof result.errorLineNumber === "number" &&
+                  result.errorLineNumber > 0
+                    ? Math.max(1, result.errorLineNumber - offset)
+                    : undefined;
                 throw new SketchUMLError(
                   "PLANTUML_SYNTAX_ERROR",
                   `PlantUML syntax error. Check line ${Math.max(1, (result.errorLineNumber ?? 1) - offset)}. ${result.errorMessage ?? "Invalid PlantUML source"}`,
@@ -74,7 +77,7 @@ export function createLayoutEngine(engine) {
                 .replace(
                   /data-source-line="(\d+)"/g,
                   (_, line) =>
-                    `data-source-line="${Math.max(0, Number(line) - (settings ? settings.split("\n").length : 1))}"`,
+                    `data-source-line="${Math.max(0, Number(line) - offset)}"`,
                 )
                 .replace(
                   "<svg ",

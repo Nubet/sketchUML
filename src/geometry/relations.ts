@@ -51,14 +51,17 @@ function resizeMarker(
     x: center.x + (sign * (tip.y - base.y) * width) / (2 * size),
     y: center.y - (sign * (tip.x - base.x) * width) / (2 * size),
   });
+  const rawFill = (
+    marker.node.getAttribute("fill") ||
+    marker.node.style.fill ||
+    ""
+  ).trim();
+  const sourceHollow = rawFill === "none" || /^#(?:fff|ffffff)$/i.test(rawFill);
   marker.marker = true;
   marker.markerMeta = {
     kind,
     tip,
-    hollow:
-      kind === "open" ||
-      triangle ||
-      (diamond && marker.node.getAttribute("fill") === "none"),
+    hollow: kind === "open" || (kind !== "message" && sourceHollow),
   };
   marker.dashed = false;
   marker.points = diamond

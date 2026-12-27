@@ -22,6 +22,18 @@ test("CLI validates stdout streaming and PNG dimension cap arguments", () => {
     () => parseCommand(["-", "-o", "out.png", "--max-height", "13000"]),
     /--max-height/,
   );
+  assert.throws(
+    () => parseCommand(["-", "-o", "out.png", "--max-width", "0x10"]),
+    /--max-width/,
+  );
+  assert.throws(
+    () => parseCommand(["-", "-o", "out.png", "--max-height", "1e2"]),
+    /--max-height/,
+  );
+  assert.throws(
+    () => parseCommand(["-", "-o", "out.png", "--format", "svg"]),
+    /does not match output extension/,
+  );
   assert.equal(
     parseCommand(["-", "-o", "-", "--format", "svg"]).format,
     ".svg",
@@ -57,4 +69,19 @@ test("CLI streams raw SVG, Excalidraw and capped PNG to stdout", () => {
   assert.equal(png.status, 0, png.stderr.toString());
   assert.equal(png.stdout.toString("ascii", 1, 4), "PNG");
   assert.ok(png.stdout.readUInt32BE(16) <= 240);
+});
+
+test("CLI handles early stdout close without uncaught error event", async () => {
+  const { spawn } = await import("node:child_process");
+  const child = spawn(
+    process.execPath,
+    ["scripts/render-diagram.mjs", "-", "-o", "-", "--format", "svg"],
+    { stdio: ["pipe", "pipe", "pipe"] },
+  );
+  let stderr = "";
+  child.stderr.on("data", (chunk) => (stderr += chunk));
+  child.stdout.destroy();
+  child.stdin.end(source);
+  await new Promise((resolve) => child.once("close", resolve));
+  assert.doesNotMatch(stderr, /Unhandled 'error' event/);
 });

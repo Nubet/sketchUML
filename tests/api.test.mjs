@@ -176,3 +176,66 @@ test("createParser applies overrides and reports unmatched warnings", async () =
   assert.equal(updated.warnings.length, 1);
   assert.equal(updated.warnings[0].code, "UNMATCHED_OVERRIDE");
 });
+
+test("createParser preserves AbortError and rejects darkRolePalette in light colorSpace", async () => {
+  const abortingParser = createParser({
+    layout: async () => {
+      throw new DOMException("aborted", "AbortError");
+    },
+    parseSvg: (svg) => new DOMParser().parseFromString(svg, "image/svg+xml"),
+    measure: createCanvas(1, 1).getContext("2d"),
+  });
+  await assert.rejects(
+    () => abortingParser(sample),
+    (error) => error?.name === "AbortError",
+  );
+  await assert.rejects(
+    () =>
+      parse(sample, {
+        config: {
+          preset: "artist-dark",
+          style: { darkRolePalette: { storage: ["#112233", "#445566"] } },
+        },
+        colorSpace: "light",
+      }),
+    (error) =>
+      error instanceof SketchUMLError && error.code === "INVALID_ARGUMENTS",
+  );
+});
+
+test("layout engine skips offset on single-line startuml and handles errorLineNumber 0", async () => {
+  const singleLineEngine = {
+    renderSvg(_input, cb) {
+      cb(
+        JSON.stringify({
+          valid: true,
+          diagramType: "SequenceDiagram",
+          svg: '<svg xmlns="http://www.w3.org/2000/svg"><text data-source-line="2">Hi</text></svg>',
+        }),
+      );
+    },
+  };
+  const svg = await createLayoutEngine(singleLineEngine)(
+    "@startuml A -> B @enduml",
+  );
+  assert.match(svg, /data-source-line="2"/);
+
+  const zeroLineEngine = {
+    renderSvg(_input, cb) {
+      cb(
+        JSON.stringify({
+          valid: false,
+          errorLineNumber: 0,
+          errorMessage: "boom",
+        }),
+      );
+    },
+  };
+  await assert.rejects(
+    () => createLayoutEngine(zeroLineEngine)("@startuml\nA -> B\n@enduml"),
+    (error) =>
+      error instanceof SketchUMLError &&
+      error.code === "PLANTUML_SYNTAX_ERROR" &&
+      error.line === undefined,
+  );
+});

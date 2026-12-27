@@ -31,7 +31,13 @@ async function initParser() {
     import("@viz-js/viz"),
   ]);
   let graphviz;
-  globalThis.Viz ??= { instance: () => (graphviz ??= viz.instance()) };
+  globalThis.Viz ??= {
+    instance: () =>
+      (graphviz ??= viz.instance().catch((error) => {
+        graphviz = undefined;
+        throw error;
+      })),
+  };
   const domParser = new DOMParser();
   const measure = getMeasureContext();
   return createParser({
@@ -42,7 +48,10 @@ async function initParser() {
 }
 
 export async function parsePlantUMLToExcalidraw(source, options) {
-  const parse = await (initialized ??= initParser());
+  const parse = await (initialized ??= initParser().catch((error) => {
+    initialized = undefined;
+    throw error;
+  }));
   return parse(source, options);
 }
 

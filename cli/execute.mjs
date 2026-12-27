@@ -31,9 +31,22 @@ async function render(
 
 function writeStdout(data) {
   return new Promise((resolve, reject) => {
+    let settled = false;
+    const fail = (error) => {
+      if (settled) return;
+      settled = true;
+      reject(error);
+    };
+    process.stdout.on("error", fail);
     process.stdout.write(data, (error) => {
-      if (error) reject(error);
-      else resolve();
+      if (error) {
+        fail(error);
+        return;
+      }
+      if (settled) return;
+      settled = true;
+      process.stdout.off("error", fail);
+      resolve();
     });
   });
 }
@@ -137,6 +150,7 @@ export async function execute(
 
     code = "OUTPUT_ERROR";
     if (toStdout) {
+      await writeStdout(data);
       if (command["save-config"]) {
         const configPlan = { output: outputs.output };
         const validate = guardOutputs(
@@ -157,7 +171,6 @@ export async function execute(
         if (saved.replaced) warn(`replacing ${saved.path}`);
         for (const warning of saved.warnings ?? []) warn(warning.message);
       }
-      await writeStdout(data);
       return;
     }
     const output = outputs.output;
@@ -204,8 +217,10 @@ export async function execute(
   } catch (error) {
     if (
       [
+        "INVALID_ARGUMENTS",
         "INVALID_SOURCE",
         "PLANTUML_SYNTAX_ERROR",
+        "RENDER_ERROR",
         "OUTPUT_EXISTS",
         "OUTPUT_CONFLICT",
         "WARNINGS_AS_ERRORS",

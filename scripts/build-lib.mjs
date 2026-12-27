@@ -61,7 +61,13 @@ for (const relative of globSync("**/*.d.ts", {
   const content = readFileSync(file, "utf8");
   const rewritten = content
     .replace(/(\bfrom\s+["']\.[^"']+)\.ts(["'])/g, "$1.js$2")
-    .replace(/(\bimport\s*\(\s*["']\.[^"']+)\.ts(["']\s*\))/g, "$1.js$2");
+    .replace(
+      /(\bimport\s*\(\s*["']\.[^"']+?)(?:\.ts)?(["']\s*\))/g,
+      (_, prefix, suffix) =>
+        /\.(?:js|mjs|cjs)$/.test(prefix)
+          ? `${prefix}${suffix}`
+          : `${prefix}.js${suffix}`,
+    );
   if (rewritten !== content) writeFileSync(file, rewritten);
 }
 

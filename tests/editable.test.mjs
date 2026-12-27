@@ -182,3 +182,133 @@ test("editable output converts cleanly via convertToExcalidrawElements and primi
   assert.ok(ids.has(arrow.startBinding.elementId));
   assert.ok(ids.has(arrow.endBinding.elementId));
 });
+
+test("component diagrams bind arrows to main box instead of decorative icon prongs", async () => {
+  const result = await parse(
+    '@startuml\ncomponent "API" as api\ncomponent "DB" as db\napi --> db\n@enduml',
+  );
+  const byId = new Map(
+    result.elements.filter((e) => e.id).map((e) => [e.id, e]),
+  );
+  const arrow = result.elements.find((e) => e.type === "arrow");
+  assert.ok(arrow?.start?.id && arrow?.end?.id);
+  const startShape = byId.get(arrow.start.id);
+  const endShape = byId.get(arrow.end.id);
+  assert.ok(startShape.width > 20 && startShape.height > 20);
+  assert.ok(endShape.width > 20 && endShape.height > 20);
+});
+
+test("editable arrows preserve style opacity and snap sub-pixel diagonals cleanly", async () => {
+  const faded = await parse("@startuml\nclass A\nclass B\nA --> B\n@enduml", {
+    opacity: 40,
+  });
+  const arrows = faded.elements.filter((e) => e.type === "arrow");
+  assert.ok(arrows.length > 0);
+  for (const arrow of arrows) assert.equal(arrow.opacity, 40);
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" data-diagram-type="CLASS">
+    <g class="entity" id="a"><rect x="10" y="10" width="60" height="30" fill="#F1F1F1" stroke="#181818"/></g>
+    <g class="entity" id="b"><rect x="150" y="110" width="60" height="30" fill="#F1F1F1" stroke="#181818"/></g>
+    <g class="link" data-entity-1="a" data-entity-2="b">
+      <path d="M40 40 L40 80 L40.5 80.5 L180 80.5 L180 110" fill="none" stroke="#181818"/>
+    </g>
+  </svg>`;
+  const preset = structuredClone(excalidrawPreset);
+  preset.mode = "editable";
+  preset.elbow = true;
+  const elements = adapt(svg, preset, geometry);
+  const arrow = elements.find((e) => e.type === "arrow");
+  assert.equal(arrow.elbowed, true);
+  for (let i = 1; i < arrow.points.length; i++) {
+    assert.ok(
+      arrow.points[i][0] === arrow.points[i - 1][0] ||
+        arrow.points[i][1] === arrow.points[i - 1][1],
+    );
+  }
+  for (const segment of arrow.fixedSegments) {
+    assert.ok(
+      segment.start[0] === segment.end[0] ||
+        segment.start[1] === segment.end[1],
+    );
+  }
+});
+
+test("self-loop links bind both ends and dual loop markers retain both arrowheads", async () => {
+  const selfResult = await parse("@startuml\nclass A\nA --> A : self\n@enduml");
+  const selfArrow = selfResult.elements.find((e) => e.type === "arrow");
+  assert.ok(selfArrow?.start?.id);
+  assert.equal(selfArrow.start.id, selfArrow.end?.id);
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" data-diagram-type="CLASS">
+    <g class="link" data-link-type="aggregation">
+      <path d="M50 50 L100 50 L100 80 L50 50" fill="none" stroke="#181818"/>
+      <polygon points="50,50 56,46 62,50 56,54" fill="none" stroke="#181818"/>
+      <polygon points="50,50 44,44 44,56" fill="none" stroke="#181818"/>
+    </g>
+  </svg>`;
+  const preset = structuredClone(excalidrawPreset);
+  preset.mode = "editable";
+  const arrow = adapt(svg, preset, geometry).find((e) => e.type === "arrow");
+  const heads = [arrow.startArrowhead, arrow.endArrowhead].sort();
+  assert.deepEqual(heads, ["diamond_outline", "triangle_outline"]);
+});
+
+test("title bands use measured widths, match cluster opacity, respect transparency and head/tail disambiguate", () => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" data-diagram-type="CLASS">
+    <g class="cluster" data-qualified-name="Pkg" id="c1">
+      <rect x="10" y="10" width="260" height="120" fill="#F1F1F1" stroke="#181818"/>
+      <text x="20" y="30" font-size="14">WWWWWWWWWW</text>
+    </g>
+    <g class="participant-head" data-entity-uid="p1">
+      <rect x="20" y="160" width="60" height="30" fill="#E2E2F0" stroke="#181818"/>
+      <text x="30" y="180" font-size="14">Svc</text>
+    </g>
+    <g class="participant-tail" data-entity-uid="p1">
+      <rect x="20" y="260" width="60" height="30" fill="#E2E2F0" stroke="#181818"/>
+      <text x="30" y="280" font-size="14">Svc</text>
+    </g>
+  </svg>`;
+  const semanticPreset = renderConfig(
+    { ...defaultPreset.style, semantic: true, opacity: 40 },
+    1,
+    false,
+  );
+  semanticPreset.mode = "editable";
+  const semanticElements = adapt(svg, semanticPreset, geometry);
+  const clusterOutline = semanticElements.find(
+    (e) =>
+      e.type === "rectangle" && e.strokeColor !== "transparent" && e.y < 30,
+  );
+  const titleText = semanticElements.find((e) => e.text === "WWWWWWWWWW");
+  const band = semanticElements.find(
+    (e) =>
+      e.type === "rectangle" &&
+      e.strokeColor === "transparent" &&
+      e.roughness === 0,
+  );
+  assert.ok(band);
+  assert.equal(band.opacity, clusterOutline.opacity);
+  assert.ok(band.width > titleText.x - band.x + 150);
+
+  const headBox = semanticElements.find(
+    (e) => e.type === "rectangle" && e.y > 200 && e.y < 350,
+  );
+  const tailBox = semanticElements.find(
+    (e) => e.type === "rectangle" && e.y > 400,
+  );
+  assert.notDeepEqual(headBox.groupIds, tailBox.groupIds);
+
+  const transparentPreset = renderConfig(
+    { ...defaultPreset.style, semantic: false },
+    1,
+    true,
+  );
+  transparentPreset.mode = "editable";
+  const transparentElements = adapt(svg, transparentPreset, geometry);
+  assert.equal(
+    transparentElements.filter(
+      (e) => e.type === "rectangle" && e.strokeColor === "transparent",
+    ).length,
+    0,
+  );
+});

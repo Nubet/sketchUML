@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { build } from "esbuild";
 
@@ -35,6 +35,14 @@ test("built browser library excludes Node runtime dependencies and emits types",
   assert.doesNotMatch(browserSource, /["'](?:@napi-rs\/canvas|linkedom|node:)/);
   assert.ok(existsSync("dist/lib/index.d.ts"));
   assert.ok(existsSync("dist/lib/types/lib/index.d.ts"));
+  for (const relative of globSync("**/*.d.ts", { cwd: "dist/lib/types" })) {
+    const content = readFileSync("dist/lib/types/" + relative, "utf8");
+    assert.doesNotMatch(content, /from\s+["']\.[^"']*\.ts["']/);
+    assert.doesNotMatch(
+      content,
+      /import\(\s*["']\.[^"']*(?<!\.js|\.mjs|\.cjs)["']\s*\)/,
+    );
+  }
 
   const bundled = await build({
     entryPoints: ["dist/lib/browser.mjs"],

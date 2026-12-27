@@ -57,8 +57,10 @@ const passthroughCodes = new Set<SketchUMLErrorCode>([
   "INVALID_ARGUMENTS",
 ]);
 
-function normalizeError(error: unknown): SketchUMLError {
+function normalizeError(error: unknown, signal?: AbortSignal): unknown {
+  if (signal?.aborted) return signal.reason ?? error;
   if (error instanceof SketchUMLError) return error;
+  if ((error as { name?: unknown })?.name === "AbortError") return error;
   const candidate = error as {
     code?: unknown;
     line?: unknown;
@@ -101,6 +103,16 @@ function resolveRenderStyle(options: ParseOptions) {
     throw new SketchUMLError(
       "INVALID_ARGUMENTS",
       'colorSpace "light" cannot be combined with paperInk.',
+    );
+  if (
+    colorSpace === "light" &&
+    resolved.style.theme === "dark" &&
+    resolved.style.semantic &&
+    styleOptions.config?.style?.darkRolePalette !== undefined
+  )
+    throw new SketchUMLError(
+      "INVALID_ARGUMENTS",
+      'colorSpace "light" cannot be combined with config.style.darkRolePalette.',
     );
 
   const appTheme = resolved.style.theme;
@@ -153,7 +165,7 @@ export function createParser(environment: ParserEnvironment) {
     try {
       svg = await environment.layout(source, preset.style);
     } catch (error) {
-      throw normalizeError(error);
+      throw normalizeError(error, options.signal);
     }
 
     options.signal?.throwIfAborted();
@@ -165,7 +177,7 @@ export function createParser(environment: ParserEnvironment) {
         measure: environment.measure,
       }) as Record<string, unknown>[];
     } catch (error) {
-      throw normalizeError(error);
+      throw normalizeError(error, options.signal);
     }
 
     const elements = rawElements.map((element, index) => ({

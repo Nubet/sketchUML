@@ -50,6 +50,7 @@ export function labels(
   const segments = strokes.flatMap((s) =>
     s.points.slice(1).map((b, i) => ({ a: s.points[i], b, node: s.node })),
   );
+  const measuredBoxes: { width: number; height: number }[] = [];
   const textNodes = Array.from(doc.querySelectorAll("text")).filter(
     (node) => !node.closest('defs,[display="none"],[visibility="hidden"]'),
   );
@@ -101,6 +102,7 @@ export function labels(
       top: y + baseline - metrics.actualBoundingBoxAscent - gap,
       bottom: y + baseline + metrics.actualBoundingBoxDescent + gap,
     };
+    measuredBoxes.push({ width, height });
     // A created participant is painted over its own lifeline.
     const owner = node
       .closest(".participant-head")
@@ -160,7 +162,7 @@ export function labels(
           : appearance.ink),
     };
   });
-  return { elements, occupied, nodes: textNodes };
+  return { elements, occupied, nodes: textNodes, metrics: measuredBoxes };
 }
 
 // A long message may span several participants. Break only dashed vertical

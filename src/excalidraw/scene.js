@@ -60,14 +60,22 @@ export async function exportDiagramScene(scene, input, type, environment) {
   const unscaledWidth = right - left + 2 * padding;
   const unscaledHeight = bottom - top + 2 * padding;
   let scale = type === "png" ? input.scale : 1;
+  let width = unscaledWidth * scale;
+  let height = unscaledHeight * scale;
   if (type === "png" && unscaledWidth > 0 && unscaledHeight > 0) {
-    if (input.maxWidth !== undefined)
-      scale = Math.min(scale, input.maxWidth / unscaledWidth);
-    if (input.maxHeight !== undefined)
-      scale = Math.min(scale, input.maxHeight / unscaledHeight);
+    if (input.maxWidth !== undefined && width > input.maxWidth) {
+      scale = input.maxWidth / unscaledWidth;
+      width = input.maxWidth;
+      height = unscaledHeight * scale;
+    }
+    if (input.maxHeight !== undefined && height > input.maxHeight) {
+      scale = input.maxHeight / unscaledHeight;
+      height = input.maxHeight;
+      width = unscaledWidth * scale;
+    }
+    if (input.maxWidth !== undefined && width > input.maxWidth)
+      width = input.maxWidth;
   }
-  const width = unscaledWidth * scale,
-    height = unscaledHeight * scale;
   if (!(
     width > 0 &&
     height > 0 &&

@@ -104,7 +104,7 @@ export function resolveOptions(values) {
     roleEdges: values["role-edges"]
       ? parseRoleEntries(values["role-edges"], "role-edges")
       : undefined,
-    scale: values.scale !== undefined ? Number(values.scale) : undefined,
+    scale: toNumber(values.scale),
     transparent,
     paperInk: values["paper-ink"],
   });
