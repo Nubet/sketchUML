@@ -1,3 +1,4 @@
+import { SketchUMLError } from "../options.ts";
 import { sourceError } from "./source.ts";
 
 export function layoutOptions(style = {}) {
@@ -42,7 +43,7 @@ export function createLayoutEngine(engine) {
     const issue = sourceError(source);
     if (issue)
       return Promise.reject(
-        Object.assign(Error(issue.message), { code: "INVALID_SOURCE" }),
+        new SketchUMLError("INVALID_SOURCE", issue.message),
       );
     const options = layoutOptions(style);
     const settings = Object.entries(options)
@@ -58,22 +59,17 @@ export function createLayoutEngine(engine) {
           engine.renderSvg(input, (json) => {
             try {
               const result = JSON.parse(json);
-              if (!result.valid)
-                throw Object.assign(
-                  Error(
-                    `PlantUML syntax error. Check line ${Math.max(1, (result.errorLineNumber ?? 1) - (settings ? settings.split("\n").length : 1))}. ${result.errorMessage ?? "Invalid PlantUML source"}`,
-                  ),
-                  {
-                    code: "PLANTUML_SYNTAX_ERROR",
-                    line: result.errorLineNumber
-                      ? Math.max(
-                          1,
-                          result.errorLineNumber -
-                            (settings ? settings.split("\n").length : 1),
-                        )
-                      : undefined,
-                  },
+              if (!result.valid) {
+                const offset = settings ? settings.split("\n").length : 1;
+                const line = result.errorLineNumber
+                  ? Math.max(1, result.errorLineNumber - offset)
+                  : undefined;
+                throw new SketchUMLError(
+                  "PLANTUML_SYNTAX_ERROR",
+                  `PlantUML syntax error. Check line ${Math.max(1, (result.errorLineNumber ?? 1) - offset)}. ${result.errorMessage ?? "Invalid PlantUML source"}`,
+                  { line },
                 );
+              }
               const svg = result.svg
                 .replace(
                   /data-source-line="(\d+)"/g,
