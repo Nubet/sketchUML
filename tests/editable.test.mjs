@@ -14,6 +14,12 @@ import { materializeElements } from "../src/elements/excalidraw.ts";
 import { createLayoutEngine } from "../src/plantuml/layout.mjs";
 import { adapt } from "../src/geometry/svg.ts";
 import { excalidrawPreset } from "../src/config.ts";
+import {
+  evenOutRoute,
+  lengthenRouteEnds,
+} from "../src/geometry/editable/route.ts";
+import { TITLE_BAND_STROKE_CLEARANCE } from "../src/geometry/editable/title-band.ts";
+import { resolveFamily } from "../src/geometry/editable/families/index.ts";
 import { defaultPreset, renderConfig } from "../src/styles.ts";
 
 let graphviz;
@@ -422,4 +428,161 @@ test("SVG text with tabs and newlines is normalized before measuring width and h
   assert.ok(tabbed.width > spaced.width);
   assert.equal(multiline.text, "Top\nBottom");
   assert.equal(multiline.height, multiline.lineHeight * multiline.fontSize * 2);
+});
+
+test("state family groups end pseudo-states and binds transitions to start and end", async () => {
+  const source = readFileSync("tests/corpus/state/order.puml", "utf8");
+  const result = await parse(source);
+  const arrows = result.elements.filter((e) => e.type === "arrow");
+  assert.equal(arrows.length, 3);
+  for (const arrow of arrows) {
+    assert.ok(arrow.startBinding?.elementId);
+    assert.ok(arrow.endBinding?.elementId);
+  }
+  const ellipses = result.elements.filter((e) => e.type === "ellipse");
+  assert.ok(ellipses.length >= 3);
+  const endGroupCounts = new Map();
+  for (const ellipse of ellipses) {
+    for (const groupId of ellipse.groupIds)
+      endGroupCounts.set(groupId, (endGroupCounts.get(groupId) ?? 0) + 1);
+  }
+  assert.ok([...endGroupCounts.values()].some((count) => count === 2));
+});
+
+test("sequence fragments and activity partitions layer behind arrows and actions", async () => {
+  const seq = await parse(
+    readFileSync("tests/corpus/sequence/retry.puml", "utf8"),
+  );
+  const firstArrowIndex = seq.elements.findIndex((e) => e.type === "arrow");
+  const firstLifelineIndex = seq.elements.findIndex(
+    (e) => e.type === "line" && e.strokeStyle === "dashed",
+  );
+  const fragmentIndex = seq.elements.findIndex(
+    (e) => e.type === "rectangle" && e.opacity < 100 && e.height > 200,
+  );
+  assert.ok(fragmentIndex >= 0);
+  assert.ok(fragmentIndex < firstLifelineIndex);
+  assert.ok(fragmentIndex < firstArrowIndex);
+
+  const act = await parse(
+    readFileSync("tests/corpus/activity/shipping.puml", "utf8"),
+  );
+  const partitionIndex = act.elements.findIndex(
+    (e) =>
+      e.type === "rectangle" &&
+      e.backgroundColor === "transparent" &&
+      e.strokeColor !== "transparent",
+  );
+  const firstFilledNodeIndex = act.elements.findIndex(
+    (e) => e.type === "rectangle" && e.backgroundColor !== "transparent",
+  );
+  assert.ok(partitionIndex >= 0);
+  assert.ok(firstFilledNodeIndex > partitionIndex);
+});
+
+test("family registry isolates rules and falls back cleanly for unknown diagram types", () => {
+  assert.equal(resolveFamily("CLASS").id, "CLASS");
+  assert.equal(resolveFamily("SEQUENCE").id, "SEQUENCE");
+  assert.equal(resolveFamily("STATE").id, "STATE");
+  assert.equal(resolveFamily("ACTIVITY").id, "ACTIVITY");
+  assert.equal(resolveFamily("DESCRIPTION").id, "DESCRIPTION");
+  assert.equal(resolveFamily("UNKNOWN").id, "UNKNOWN");
+  assert.equal(resolveFamily(undefined).id, "UNKNOWN");
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" data-diagram-type="CLASS">
+    <g class="participant-head" data-entity-uid="p1">
+      <rect x="20" y="20" width="60" height="30" fill="#E2E2F0" stroke="#181818"/>
+    </g>
+  </svg>`;
+  const preset = structuredClone(excalidrawPreset);
+  preset.mode = "editable";
+  const [rect] = adapt(svg, preset, geometry);
+  assert.equal(rect.groupIds, undefined);
+});
+
+test("multiline cluster title band clears top stroke without squaring height", () => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" data-diagram-type="CLASS">
+    <g class="cluster" id="c1">
+      <rect x="10" y="10" width="200" height="140" fill="#F1F1F1" stroke="#181818"/>
+      <text x="20" y="18" font-size="14">Line1&#10;Line2&#10;Line3</text>
+      <g class="entity" id="e1">
+        <rect x="30" y="90" width="60" height="30" fill="#FFFFFF" stroke="#181818"/>
+        <text x="40" y="110" font-size="14">Inner</text>
+      </g>
+    </g>
+  </svg>`;
+  const preset = structuredClone(excalidrawPreset);
+  preset.mode = "editable";
+  const elements = adapt(svg, preset, geometry);
+  const cluster = elements.find(
+    (e) =>
+      e.type === "rectangle" && e.strokeColor !== "transparent" && e.y < 30,
+  );
+  const bands = elements.filter(
+    (e) =>
+      e.type === "rectangle" &&
+      e.strokeColor === "transparent" &&
+      e.roughness === 0,
+  );
+  const multilineText = elements.find((e) => e.text === "Line1\nLine2\nLine3");
+  assert.equal(bands.length, 1);
+  assert.ok(
+    bands[0].y >=
+      cluster.y + cluster.strokeWidth + TITLE_BAND_STROKE_CLEARANCE - 1e-6,
+  );
+  assert.ok(bands[0].height < multilineText.height * 2);
+  assert.ok(bands[0].x >= cluster.x + cluster.strokeWidth - 1e-6);
+  assert.ok(
+    bands[0].x + bands[0].width <=
+      cluster.x + cluster.width - cluster.strokeWidth + 1e-6,
+  );
+});
+
+test("route helpers lengthen short axis stubs and even out curved segment ratios", () => {
+  const shortStub = [
+    { x: 0, y: 0 },
+    { x: 0, y: 10 },
+    { x: 50, y: 60 },
+    { x: 50, y: 160 },
+  ];
+  const lengthened = lengthenRouteEnds(shortStub, 30);
+  assert.deepEqual(lengthened[0], shortStub[0]);
+  assert.deepEqual(lengthened.at(-1), shortStub.at(-1));
+  assert.ok(lengthened[1].y >= 30);
+
+  const perpendicularBar = [
+    { x: 0, y: 0 },
+    { x: 0, y: 10 },
+    { x: 100, y: 10 },
+    { x: 100, y: 100 },
+  ];
+  assert.deepEqual(lengthenRouteEnds(perpendicularBar, 30), perpendicularBar);
+
+  const uneven = [
+    { x: 0, y: 0 },
+    { x: 10, y: 0 },
+    { x: 10, y: 100 },
+  ];
+  const evened = evenOutRoute(uneven, 3);
+  assert.ok(evened.length > uneven.length);
+  assert.deepEqual(evened[0], uneven[0]);
+  assert.deepEqual(evened.at(-1), uneven.at(-1));
+  for (let i = 1; i < evened.length - 1; i++) {
+    const prev = Math.hypot(
+      evened[i].x - evened[i - 1].x,
+      evened[i].y - evened[i - 1].y,
+    );
+    const next = Math.hypot(
+      evened[i + 1].x - evened[i].x,
+      evened[i + 1].y - evened[i].y,
+    );
+    assert.ok(Math.max(prev, next) <= 3 * Math.min(prev, next) + 1e-6);
+  }
+
+  const unchanged = [
+    { x: 0, y: 0 },
+    { x: 50, y: 0 },
+  ];
+  assert.deepEqual(lengthenRouteEnds(unchanged), unchanged);
+  assert.deepEqual(evenOutRoute(unchanged), unchanged);
 });
