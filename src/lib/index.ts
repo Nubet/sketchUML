@@ -20,9 +20,11 @@ export type {
   ExcalidrawLineElement,
   ExcalidrawShapeElement,
   ExcalidrawTextElement,
+  FillStyle,
   FixedSegment,
   FontFamilyValue,
   Roundness,
+  StrokeStyle,
 } from "../elements/excalidraw.ts";
 export type { TextLabelMetadata } from "../elements/metadata.ts";
 export type { ElementOverrides, TextOverride } from "../elements/overrides.ts";

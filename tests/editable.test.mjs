@@ -401,3 +401,20 @@ test("materializeElements preserves zero props, normalizes text, drops dangling 
 
   assert.throws(() => materializeElements([{ type: "unknown", x: 0, y: 0 }]));
 });
+
+test("SVG text with tabs and newlines is normalized before measuring width and height", () => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg">
+    <text x="10" y="20" font-size="14">A&#9;B</text>
+    <text x="10" y="60" font-size="14">A B</text>
+    <text x="10" y="100" font-size="14">Top&#10;Bottom</text>
+  </svg>`;
+  const preset = structuredClone(excalidrawPreset);
+  preset.mode = "editable";
+  const [tabbed, spaced, multiline] = materializeElements(
+    adapt(svg, preset, geometry),
+  );
+  assert.equal(tabbed.text, "A        B");
+  assert.ok(tabbed.width > spaced.width);
+  assert.equal(multiline.text, "Top\nBottom");
+  assert.equal(multiline.height, multiline.lineHeight * multiline.fontSize * 2);
+});

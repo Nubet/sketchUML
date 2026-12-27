@@ -8,6 +8,7 @@ import type { RenderConfig } from "../config.ts";
 import { transform } from "./points.ts";
 import type { Stroke, Shape } from "./shapes.ts";
 
+import { normalizeText } from "../elements/excalidraw.ts";
 import { labelIdentity } from "../elements/overrides.ts";
 import { crosses, type Box } from "./routing.ts";
 
@@ -58,7 +59,9 @@ export function labels(
     const elementKey = labelIdentity(node, occurrences);
     const patch = elementOverrides?.elements[elementKey];
     const matrix = transform(node, layout.scale);
-    const text = (node.textContent ?? "").replaceAll("\u00a0", " ");
+    const text = normalizeText(
+      (node.textContent ?? "").replaceAll("\u00a0", " "),
+    );
     const sourceSize = Number(node.getAttribute("font-size")) || 14;
     const baseFontSize = style?.hierarchy
       ? textScale(node, appearance.fontSize)
@@ -68,8 +71,9 @@ export function labels(
     const fontSize = patch?.fontSize ?? baseFontSize;
     const fontFamily = style?.fontFamily ?? FONT_FAMILY.Excalifont;
     measure.font = fontSize + "px " + getFontFamilyString({ fontFamily });
-    const metrics = measure.measureText(text);
-    const width = metrics.width;
+    const lines = text.split("\n");
+    const lineMetrics = lines.map((line) => measure.measureText(line));
+    const width = Math.max(...lineMetrics.map((m) => m.width));
     const anchor = node.getAttribute("text-anchor");
     const span =
       Number(node.getAttribute("textLength")) *
@@ -81,8 +85,9 @@ export function labels(
       x: Number(node.getAttribute("x")),
       y: Number(node.getAttribute("y")),
     });
-    const height = getLineHeight(fontFamily) * fontSize;
-    const baseline = getVerticalOffset(fontFamily, fontSize, height);
+    const lineHeightPx = getLineHeight(fontFamily) * fontSize;
+    const height = lineHeightPx * lines.length;
+    const baseline = getVerticalOffset(fontFamily, fontSize, lineHeightPx);
     const cx =
       base.x +
       offset * Math.cos(angle) -
@@ -99,8 +104,13 @@ export function labels(
     const box = {
       left: x - gap,
       right: x + width + gap,
-      top: y + baseline - metrics.actualBoundingBoxAscent - gap,
-      bottom: y + baseline + metrics.actualBoundingBoxDescent + gap,
+      top: y + baseline - lineMetrics[0].actualBoundingBoxAscent - gap,
+      bottom:
+        y +
+        baseline +
+        (lines.length - 1) * lineHeightPx +
+        lineMetrics.at(-1)!.actualBoundingBoxDescent +
+        gap,
     };
     measuredBoxes.push({ width, height });
     // A created participant is painted over its own lifeline.

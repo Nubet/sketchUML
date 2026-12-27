@@ -12,7 +12,9 @@ import { seedSequence } from "../config.ts";
 export type FontFamilyValue = (typeof FONT_FAMILY)[keyof typeof FONT_FAMILY];
 
 export type ElementPoint = [number, number];
-export type Roundness = { type: number; value?: number } | null;
+export type FillStyle = "hachure" | "cross-hatch" | "solid" | "zigzag";
+export type StrokeStyle = "solid" | "dashed" | "dotted";
+export type Roundness = { type: 1 | 2 | 3; value?: number } | null;
 export type Arrowhead =
   | "arrow"
   | "triangle"
@@ -50,9 +52,9 @@ export interface ExcalidrawElementBase {
   angle: number;
   strokeColor: string;
   backgroundColor: string;
-  fillStyle: string;
+  fillStyle: FillStyle;
   strokeWidth: number;
-  strokeStyle: string;
+  strokeStyle: StrokeStyle;
   roughness: number;
   opacity: number;
   groupIds: string[];
@@ -223,7 +225,7 @@ function computeBinding(
   };
 }
 
-function normalizeText(value: string): string {
+export function normalizeText(value: string): string {
   return value.replace(/\r\n|\r/g, "\n").replace(/\t/g, "        ");
 }
 
@@ -267,16 +269,16 @@ function buildBase(
         : DEFAULT_ELEMENT_PROPS.backgroundColor,
     fillStyle:
       typeof raw.fillStyle === "string"
-        ? raw.fillStyle
-        : DEFAULT_ELEMENT_PROPS.fillStyle,
+        ? (raw.fillStyle as FillStyle)
+        : (DEFAULT_ELEMENT_PROPS.fillStyle as FillStyle),
     strokeWidth:
       typeof raw.strokeWidth === "number"
         ? raw.strokeWidth
         : DEFAULT_ELEMENT_PROPS.strokeWidth,
     strokeStyle:
       typeof raw.strokeStyle === "string"
-        ? raw.strokeStyle
-        : DEFAULT_ELEMENT_PROPS.strokeStyle,
+        ? (raw.strokeStyle as StrokeStyle)
+        : (DEFAULT_ELEMENT_PROPS.strokeStyle as StrokeStyle),
     roughness:
       typeof raw.roughness === "number"
         ? raw.roughness
