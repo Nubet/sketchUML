@@ -13,6 +13,7 @@ import { simplifyRoutes } from "./routing.ts";
 import { labels, clearLifelines } from "./text.ts";
 import { curveKnots } from "./curve.ts";
 import { transform } from "./points.ts";
+import { toEditableElements, type OrderedEntry } from "./editable.ts";
 
 function line(
   { node, points, fill, dashed, marker }: Stroke,
@@ -104,46 +105,46 @@ export function adapt(
     };
   }
   const paint = semanticPaint(doc, preset);
-  const { elements, occupied } = labels(
-    doc,
-    strokes,
-    shapes,
-    preset,
-    environment.measure,
-  );
+  const {
+    elements,
+    occupied,
+    nodes: textNodes,
+  } = labels(doc, strokes, shapes, preset, environment.measure);
   if (preset.style?.routing === "auto")
     simplifyRoutes(strokes, shapes, occupied, preset.layout.clearance);
   const visibleStrokes = preset.style?.hierarchy
     ? clearLifelines(strokes, occupied)
     : strokes;
-  const ordered = [
-    ...shapes.map(({ node, activation, ...shape }) => ({
-      node,
-      element: {
-        ...shape,
-        // Preserve pronounced corners on actions and states. Small decorative
-        // radii on compartment boxes remain square in the default style.
-        roundness:
-          shape.type === "rectangle" && Number(node.getAttribute("rx")) >= 10
-            ? {
-                type: 3,
-                value: Number(node.getAttribute("rx")) * preset.layout.scale,
-              }
-            : null,
-        strokeWidth: appearance.stroke,
-        // Reduce the separation of Excalidraw's two passes on elongated ovals.
-        roughness:
-          appearance.roughness *
-          (shape.type === "ellipse" && shape.width > shape.height * 1.5
-            ? 0.52
-            : 1),
-        strokeColor: appearance.ink,
-        ...surface({ node, activation, ...shape }),
-        ...paint(node, shape.backgroundColor),
-      },
-    })),
+  const ordered: OrderedEntry[] = [
+    ...shapes.map((shape) => {
+      const { node, activation, ...rest } = shape;
+      return {
+        node,
+        shape,
+        element: {
+          ...rest,
+          roundness:
+            shape.type === "rectangle" && Number(node.getAttribute("rx")) >= 10
+              ? {
+                  type: 3,
+                  value: Number(node.getAttribute("rx")) * preset.layout.scale,
+                }
+              : null,
+          strokeWidth: appearance.stroke,
+          roughness:
+            appearance.roughness *
+            (shape.type === "ellipse" && shape.width > shape.height * 1.5
+              ? 0.52
+              : 1),
+          strokeColor: appearance.ink,
+          ...surface({ node, activation, ...rest }),
+          ...paint(node, shape.backgroundColor),
+        },
+      };
+    }),
     ...visibleStrokes.map((stroke) => ({
       node: stroke.node,
+      stroke,
       element: {
         ...line(stroke, preset),
         ...paint(stroke.node, stroke.fill, stroke.marker),
@@ -153,8 +154,18 @@ export function adapt(
   ordered.sort((a, b) =>
     a.node === b.node ? 0 : a.node.compareDocumentPosition(b.node) & 4 ? -1 : 1,
   );
-  return [...ordered.map((entry) => entry.element), ...elements].map(
-    (element) =>
-      preset.style ? { opacity: preset.style.opacity, ...element } : element,
+  const result =
+    preset.mode === "editable"
+      ? toEditableElements(
+          ordered,
+          elements.map((element, index) => ({
+            node: textNodes[index],
+            element,
+          })),
+          preset,
+        )
+      : [...ordered.map((entry) => entry.element), ...elements];
+  return result.map((element) =>
+    preset.style ? { opacity: preset.style.opacity, ...element } : element,
   );
 }

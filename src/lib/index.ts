@@ -3,6 +3,7 @@ import type { ParseOptions, ParseResult } from "../api.ts";
 export {
   createParser,
   type ColorSpace,
+  type ElementMode,
   type ExcalidrawSkeleton,
   type ParseOptions,
   type ParserEnvironment,

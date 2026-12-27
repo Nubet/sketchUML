@@ -52,6 +52,14 @@ function resizeMarker(
     y: center.y - (sign * (tip.x - base.x) * width) / (2 * size),
   });
   marker.marker = true;
+  marker.markerMeta = {
+    kind,
+    tip,
+    hollow:
+      kind === "open" ||
+      triangle ||
+      (diamond && marker.node.getAttribute("fill") === "none"),
+  };
   marker.dashed = false;
   marker.points = diamond
     ? [tip, wing(1), end, wing(-1), tip]
@@ -130,6 +138,7 @@ export function connect(
           { x: tip.x + direction * length, y: tip.y + (side * width) / 2 },
         ];
         wing.marker = true;
+        wing.markerMeta = { kind: "open", tip, hollow: true };
       }
       continue;
     }

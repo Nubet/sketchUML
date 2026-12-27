@@ -18,11 +18,14 @@ import {
 import { renderConfig, type DiagramStyle } from "./styles.ts";
 
 export type ColorSpace = "resolved" | "light";
+export type ElementMode = "editable" | "primitives";
 
 export interface ParseOptions extends Omit<SketchUMLStyleOptions, "scale"> {
   overrides?: ElementOverrides;
   signal?: AbortSignal;
   colorSpace?: ColorSpace;
+  mode?: ElementMode;
+  elbow?: boolean;
 }
 
 export interface ExcalidrawSkeleton {
@@ -77,6 +80,8 @@ function resolveRenderStyle(options: ParseOptions) {
     overrides: _overrides,
     signal: _signal,
     colorSpace = "resolved",
+    mode = "editable",
+    elbow = false,
     ...styleOptions
   } = options;
 
@@ -84,6 +89,11 @@ function resolveRenderStyle(options: ParseOptions) {
     throw new SketchUMLError(
       "INVALID_ARGUMENTS",
       'Expected colorSpace "resolved" or "light".',
+    );
+  if (mode !== "editable" && mode !== "primitives")
+    throw new SketchUMLError(
+      "INVALID_ARGUMENTS",
+      'Expected mode "editable" or "primitives".',
     );
 
   const resolved = resolveStyle({ ...styleOptions, scale: 1 });
@@ -104,6 +114,8 @@ function resolveRenderStyle(options: ParseOptions) {
     1,
     renderResolved.transparent,
   );
+  preset.mode = mode;
+  preset.elbow = elbow;
   const appStateTheme: DiagramStyle["theme"] =
     colorSpace === "light"
       ? appTheme
