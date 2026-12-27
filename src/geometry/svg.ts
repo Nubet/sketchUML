@@ -13,7 +13,7 @@ import { simplifyRoutes } from "./routing.ts";
 import { labels, clearLifelines } from "./text.ts";
 import { curveKnots } from "./curve.ts";
 import { transform } from "./points.ts";
-import { toEditableElements, type OrderedEntry } from "./editable.ts";
+import { toEditableElements, type OrderedEntry } from "./editable/index.ts";
 
 function line(
   { node, points, fill, dashed, marker }: Stroke,

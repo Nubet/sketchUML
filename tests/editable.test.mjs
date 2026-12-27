@@ -287,6 +287,8 @@ test("title bands use measured widths, match cluster opacity, respect transparen
       <rect x="10" y="10" width="260" height="120" fill="#F1F1F1" stroke="#181818"/>
       <text x="20" y="30" font-size="14">WWWWWWWWWW</text>
     </g>
+  </svg>`;
+  const sequenceSvg = `<svg xmlns="http://www.w3.org/2000/svg" data-diagram-type="SEQUENCE">
     <g class="participant-head" data-entity-uid="p1">
       <rect x="20" y="160" width="60" height="30" fill="#E2E2F0" stroke="#181818"/>
       <text x="30" y="180" font-size="14">Svc</text>
@@ -318,12 +320,15 @@ test("title bands use measured widths, match cluster opacity, respect transparen
   assert.equal(band.opacity, clusterOutline.opacity);
   assert.ok(band.width > titleText.x - band.x + 150);
 
-  const headBox = semanticElements.find(
+  const sequenceElements = adapt(sequenceSvg, semanticPreset, geometry);
+  const headBox = sequenceElements.find(
     (e) => e.type === "rectangle" && e.y > 200 && e.y < 350,
   );
-  const tailBox = semanticElements.find(
+  const tailBox = sequenceElements.find(
     (e) => e.type === "rectangle" && e.y > 400,
   );
+  assert.ok(headBox?.groupIds?.length === 1);
+  assert.ok(tailBox?.groupIds?.length === 1);
   assert.notDeepEqual(headBox.groupIds, tailBox.groupIds);
 
   const transparentPreset = renderConfig(
