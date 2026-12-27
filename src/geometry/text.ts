@@ -4,12 +4,12 @@ import {
   getLineHeight,
   getVerticalOffset,
 } from "@excalidraw/common";
-import type { RenderConfig } from "../config";
-import { transform } from "./points";
-import type { Stroke, Shape } from "./shapes";
+import type { RenderConfig } from "../config.ts";
+import { transform } from "./points.ts";
+import type { Stroke, Shape } from "./shapes.ts";
 
-import { labelIdentity } from "../elements/overrides";
-import { crosses, type Box } from "./routing";
+import { labelIdentity } from "../elements/overrides.ts";
+import { crosses, type Box } from "./routing.ts";
 
 function overlaps(a: Box, b: Box) {
   return (

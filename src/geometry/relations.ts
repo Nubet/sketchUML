@@ -1,6 +1,6 @@
-import type { RenderConfig } from "../config";
-import { distance, midpoint, projection, along, type Point } from "./points";
-import type { Stroke, Shape } from "./shapes";
+import type { RenderConfig } from "../config.ts";
+import { distance, midpoint, projection, along, type Point } from "./points.ts";
+import type { Stroke, Shape } from "./shapes.ts";
 
 function nearest(p: Point, outline: Point[]) {
   return outline

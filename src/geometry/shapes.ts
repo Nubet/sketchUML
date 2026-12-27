@@ -1,6 +1,6 @@
-import type { RenderConfig } from "../config";
-import { transform, distance, type Point } from "./points";
-import { subpaths } from "./paths";
+import type { RenderConfig } from "../config.ts";
+import { transform, distance, type Point } from "./points.ts";
+import { subpaths } from "./paths.ts";
 
 export interface Stroke {
   node: SVGElement;

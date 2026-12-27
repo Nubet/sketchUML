@@ -1,5 +1,5 @@
 import { distance, projection, type Point } from "./points.ts";
-import type { Shape, Stroke } from "./shapes";
+import type { Shape, Stroke } from "./shapes.ts";
 export interface Box {
   left: number;
   right: number;

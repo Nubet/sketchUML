@@ -1,0 +1,177 @@
+import { seedSequence } from "./config.ts";
+import type { Diagnostic } from "./diagnostics.ts";
+import {
+  collectMetadata,
+  type TextLabelMetadata,
+} from "./elements/metadata.ts";
+import {
+  validateOverrides,
+  type ElementOverrides,
+} from "./elements/overrides.ts";
+import { adapt, type GeometryEnvironment } from "./geometry/svg.ts";
+import {
+  resolveStyle,
+  SketchUMLError,
+  type SketchUMLErrorCode,
+  type SketchUMLStyleOptions,
+} from "./options.ts";
+import { renderConfig, type DiagramStyle } from "./styles.ts";
+
+export type ColorSpace = "resolved" | "light";
+
+export interface ParseOptions extends Omit<SketchUMLStyleOptions, "scale"> {
+  overrides?: ElementOverrides;
+  signal?: AbortSignal;
+  colorSpace?: ColorSpace;
+}
+
+export interface ExcalidrawSkeleton {
+  type: string;
+  x: number;
+  y: number;
+  seed: number;
+  [key: string]: unknown;
+}
+
+export interface ParseResult {
+  elements: ExcalidrawSkeleton[];
+  files: Record<string, never>;
+  warnings: Diagnostic[];
+  labels: TextLabelMetadata[];
+  appState: {
+    theme: DiagramStyle["theme"];
+    viewBackgroundColor: string;
+  };
+}
+
+export interface ParserEnvironment extends GeometryEnvironment {
+  layout: (source: string, style?: DiagramStyle) => Promise<string>;
+}
+
+const passthroughCodes = new Set<SketchUMLErrorCode>([
+  "INVALID_SOURCE",
+  "PLANTUML_SYNTAX_ERROR",
+  "INVALID_ARGUMENTS",
+]);
+
+function normalizeError(error: unknown): SketchUMLError {
+  if (error instanceof SketchUMLError) return error;
+  const candidate = error as {
+    code?: unknown;
+    line?: unknown;
+    message?: unknown;
+  };
+  const code =
+    typeof candidate?.code === "string" &&
+    passthroughCodes.has(candidate.code as SketchUMLErrorCode)
+      ? (candidate.code as SketchUMLErrorCode)
+      : "RENDER_ERROR";
+  const message =
+    error instanceof Error ? error.message : String(error ?? "Render failed");
+  const line = typeof candidate?.line === "number" ? candidate.line : undefined;
+  return new SketchUMLError(code, message, { line, cause: error });
+}
+
+function resolveRenderStyle(options: ParseOptions) {
+  const {
+    overrides: _overrides,
+    signal: _signal,
+    colorSpace = "resolved",
+    ...styleOptions
+  } = options;
+
+  if (colorSpace !== "resolved" && colorSpace !== "light")
+    throw new SketchUMLError(
+      "INVALID_ARGUMENTS",
+      'Expected colorSpace "resolved" or "light".',
+    );
+
+  const resolved = resolveStyle({ ...styleOptions, scale: 1 });
+  if (colorSpace === "light" && resolved.style.paperInk)
+    throw new SketchUMLError(
+      "INVALID_ARGUMENTS",
+      'colorSpace "light" cannot be combined with paperInk.',
+    );
+
+  const appTheme = resolved.style.theme;
+  const renderResolved =
+    colorSpace === "light" && appTheme === "dark" && resolved.style.semantic
+      ? resolveStyle({ ...styleOptions, theme: "light", scale: 1 })
+      : resolved;
+
+  const preset = renderConfig(
+    renderResolved.style,
+    1,
+    renderResolved.transparent,
+  );
+  const appStateTheme: DiagramStyle["theme"] =
+    colorSpace === "light"
+      ? appTheme
+      : resolved.style.semantic
+        ? "light"
+        : appTheme;
+
+  return { preset, appStateTheme };
+}
+
+export function createParser(environment: ParserEnvironment) {
+  return async function parsePlantUMLToExcalidraw(
+    source: string,
+    options: ParseOptions = {},
+  ): Promise<ParseResult> {
+    options.signal?.throwIfAborted();
+
+    const { preset, appStateTheme } = resolveRenderStyle(options);
+    if (options.overrides !== undefined) {
+      try {
+        validateOverrides(options.overrides);
+      } catch (error) {
+        throw new SketchUMLError(
+          "INVALID_ARGUMENTS",
+          error instanceof Error ? error.message : "Invalid element overrides",
+          { cause: error },
+        );
+      }
+      preset.elementOverrides = options.overrides;
+    }
+
+    if (preset.style?.semantic) preset.sourceLines = source.split(/\r?\n/);
+
+    let svg: string;
+    try {
+      svg = await environment.layout(source, preset.style);
+    } catch (error) {
+      throw normalizeError(error);
+    }
+
+    options.signal?.throwIfAborted();
+
+    let rawElements: Record<string, unknown>[];
+    try {
+      rawElements = adapt(svg, preset, {
+        parseSvg: environment.parseSvg,
+        measure: environment.measure,
+      }) as Record<string, unknown>[];
+    } catch (error) {
+      throw normalizeError(error);
+    }
+
+    const elements = rawElements.map((element, index) => ({
+      ...element,
+      seed: seedSequence.start + index * seedSequence.step,
+    })) as ExcalidrawSkeleton[];
+
+    const { labels, warnings } = collectMetadata(elements, options.overrides);
+
+    return {
+      elements,
+      files: {},
+      warnings,
+      labels,
+      appState: {
+        theme: appStateTheme,
+        viewBackgroundColor: preset.export.background || "#ffffff",
+      },
+    };
+  };
+}

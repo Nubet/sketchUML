@@ -1,7 +1,7 @@
-import { texture, pigment } from "../visual";
-import type { RenderConfig } from "../config";
-import { classify, roleDefaults, paletteKey, type Role } from "../semantic";
-import { isControlFill } from "./shapes";
+import { texture, pigment } from "../visual.ts";
+import type { RenderConfig } from "../config.ts";
+import { classify, roleDefaults, paletteKey, type Role } from "../semantic.ts";
+import { isControlFill } from "./shapes.ts";
 
 export function semanticPaint(doc: Document, config: RenderConfig) {
   const { style, appearance, sourceLines } = config;

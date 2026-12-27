@@ -1,0 +1,168 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createCanvas } from "@napi-rs/canvas";
+import { DOMParser, parseHTML } from "linkedom";
+import * as engine from "@plantuml/mcp-js/engine.js";
+import * as viz from "@viz-js/viz";
+import { createParser } from "../src/api.ts";
+import { seedSequence } from "../src/config.ts";
+import { SketchUMLError } from "../src/options.ts";
+import { createLayoutEngine } from "../src/plantuml/layout.mjs";
+import { roleColors } from "../src/semantic.ts";
+
+let graphviz;
+globalThis.Viz ??= { instance: () => (graphviz ??= viz.instance()) };
+
+const parse = createParser({
+  layout: createLayoutEngine(engine),
+  parseSvg: (svg) => new DOMParser().parseFromString(svg, "image/svg+xml"),
+  measure: createCanvas(1, 1).getContext("2d"),
+});
+
+const sample = `@startuml
+actor User
+participant "Auth API" as API
+database DB
+User -> API : Sign in
+API -> DB : Lookup
+@enduml`;
+
+test("createParser returns deterministic skeletons, metadata and empty files", async () => {
+  const first = await parse(sample, {
+    preset: "artist-light",
+    visual: "mixed",
+    scheme: "ocean",
+  });
+  const second = await parse(sample, {
+    preset: "artist-light",
+    visual: "mixed",
+    scheme: "ocean",
+  });
+
+  assert.deepEqual(first.files, {});
+  assert.deepEqual(first.warnings, []);
+  assert.ok(first.elements.length > 0);
+  assert.equal(first.elements[0].seed, seedSequence.start);
+  assert.equal(first.elements[1].seed, seedSequence.start + seedSequence.step);
+  assert.deepEqual(first.elements, second.elements);
+  assert.ok(first.labels.some((label) => label.text === "Sign in"));
+  assert.equal(first.appState.theme, "light");
+});
+
+test("createParser preserves seed through convertToExcalidrawElements", async (t) => {
+  const { build } = await import("esbuild");
+  const { mkdtempSync, writeFileSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { pathToFileURL } = await import("node:url");
+  const dir = mkdtempSync(join(tmpdir(), "sketchuml-excalidraw-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const { outputFiles } = await build({
+    stdin: {
+      contents:
+        'export { convertToExcalidrawElements, setCustomTextMetricsProvider } from "@excalidraw/excalidraw";',
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    write: false,
+    format: "esm",
+    platform: "node",
+    loader: { ".css": "empty" },
+    define: { "process.env.NODE_ENV": '"production"' },
+  });
+  const file = join(dir, "excalidraw.mjs");
+  writeFileSync(file, outputFiles[0].text);
+  const { Element, HTMLElement } = parseHTML(
+    "<!doctype html><html><body></body></html>",
+  );
+  globalThis.Element ??= Element;
+  globalThis.HTMLElement ??= HTMLElement;
+  globalThis.window ??= { devicePixelRatio: 1 };
+  const { convertToExcalidrawElements, setCustomTextMetricsProvider } =
+    await import(pathToFileURL(file).href);
+  const measure = createCanvas(1, 1).getContext("2d");
+  setCustomTextMetricsProvider({
+    getLineWidth(text, font) {
+      measure.font = font;
+      return measure.measureText(text).width;
+    },
+  });
+  const result = await parse(sample);
+  const converted = convertToExcalidrawElements(result.elements);
+  assert.equal(converted.length, result.elements.length);
+  for (let i = 0; i < result.elements.length; i++)
+    assert.equal(converted[i].seed, result.elements[i].seed);
+});
+
+test("createParser supports light colorSpace for dark presets without double inversion", async () => {
+  const resolved = await parse(sample, { preset: "artist-dark" });
+  const lightSpace = await parse(sample, {
+    preset: "artist-dark",
+    colorSpace: "light",
+  });
+
+  assert.equal(resolved.appState.theme, "light");
+  assert.equal(lightSpace.appState.theme, "dark");
+  assert.ok(
+    lightSpace.elements.some(
+      (element) => element.backgroundColor === roleColors.storage[0],
+    ),
+  );
+  await assert.rejects(
+    () =>
+      parse(sample, {
+        preset: "artist-dark",
+        transparent: true,
+        paperInk: true,
+        colorSpace: "light",
+      }),
+    (error) =>
+      error instanceof SketchUMLError && error.code === "INVALID_ARGUMENTS",
+  );
+});
+
+test("createParser reports typed validation, syntax, override and abort errors", async () => {
+  await assert.rejects(
+    () => parse("Alice -> Bob"),
+    (error) =>
+      error instanceof SketchUMLError && error.code === "INVALID_SOURCE",
+  );
+  await assert.rejects(
+    () => parse("@startuml\nA -> B\nbad syntax here\n@enduml"),
+    (error) =>
+      error instanceof SketchUMLError &&
+      error.code === "PLANTUML_SYNTAX_ERROR" &&
+      error.line === 3,
+  );
+  await assert.rejects(
+    () =>
+      parse(sample, {
+        overrides: { version: 1, elements: { x: { color: "red" } } },
+      }),
+    (error) =>
+      error instanceof SketchUMLError && error.code === "INVALID_ARGUMENTS",
+  );
+  const controller = new AbortController();
+  controller.abort(new Error("cancelled"));
+  await assert.rejects(() => parse(sample, { signal: controller.signal }));
+});
+
+test("createParser applies overrides and reports unmatched warnings", async () => {
+  const initial = await parse(sample);
+  const target = initial.labels.find((label) => label.text === "Sign in");
+  assert.ok(target);
+  const updated = await parse(sample, {
+    overrides: {
+      version: 1,
+      elements: {
+        [target.id]: { color: "#e03131", fontSize: 28 },
+        missing: { color: "#000000" },
+      },
+    },
+  });
+  const edited = updated.labels.find((label) => label.id === target.id);
+  assert.equal(edited?.color, "#e03131");
+  assert.equal(edited?.fontSize, 28);
+  assert.equal(updated.warnings.length, 1);
+  assert.equal(updated.warnings[0].code, "UNMATCHED_OVERRIDE");
+});

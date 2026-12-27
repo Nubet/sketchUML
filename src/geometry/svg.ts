@@ -1,13 +1,18 @@
-import { pigment } from "../visual";
-import { semanticPaint } from "./paint";
+import { pigment } from "../visual.ts";
+import { semanticPaint } from "./paint.ts";
 import { ROUNDNESS, ROUGHNESS } from "@excalidraw/common";
-import type { RenderConfig } from "../config";
-import { readGeometry, isControlFill, type Shape, type Stroke } from "./shapes";
-import { connect } from "./relations";
-import { simplifyRoutes } from "./routing";
-import { labels, clearLifelines } from "./text";
-import { curveKnots } from "./curve";
-import { transform } from "./points";
+import type { RenderConfig } from "../config.ts";
+import {
+  readGeometry,
+  isControlFill,
+  type Shape,
+  type Stroke,
+} from "./shapes.ts";
+import { connect } from "./relations.ts";
+import { simplifyRoutes } from "./routing.ts";
+import { labels, clearLifelines } from "./text.ts";
+import { curveKnots } from "./curve.ts";
+import { transform } from "./points.ts";
 
 function line(
   { node, points, fill, dashed, marker }: Stroke,
