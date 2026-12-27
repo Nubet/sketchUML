@@ -57,9 +57,17 @@ export async function exportDiagramScene(scene, input, type, environment) {
     });
   const { padding } = preset.export;
   const [left, top, right, bottom] = getCommonBounds(data.elements);
-  const scale = type === "png" ? input.scale : 1;
-  const width = (right - left + 2 * padding) * scale,
-    height = (bottom - top + 2 * padding) * scale;
+  const unscaledWidth = right - left + 2 * padding;
+  const unscaledHeight = bottom - top + 2 * padding;
+  let scale = type === "png" ? input.scale : 1;
+  if (type === "png" && unscaledWidth > 0 && unscaledHeight > 0) {
+    if (input.maxWidth !== undefined)
+      scale = Math.min(scale, input.maxWidth / unscaledWidth);
+    if (input.maxHeight !== undefined)
+      scale = Math.min(scale, input.maxHeight / unscaledHeight);
+  }
+  const width = unscaledWidth * scale,
+    height = unscaledHeight * scale;
   if (!(
     width > 0 &&
     height > 0 &&

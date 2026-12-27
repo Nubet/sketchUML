@@ -6,7 +6,10 @@ export const help = `Usage: sketchuml input.puml --output file.png [options]
   --check          Validate source, layout and scene without exporting
   --strict         Fail on diagram warnings before exporting
   --force, -f      Replace existing output and config files
-  --output, -o PATH    Write a .png, .svg or .excalidraw file
+  --output, -o PATH    Write a .png, .svg or .excalidraw file (or - for stdout)
+  --format NAME    png, svg or excalidraw (required with --output -)
+  --max-width PX   Cap exported PNG width (1 to 12000)
+  --max-height PX  Cap exported PNG height (1 to 12000)
   --source TEXT    Render inline PlantUML instead of a file
                    Read stdin using positional - (sketchuml - -o diagram.svg)
   --preset ID      Drawing style (default: ${defaultPreset.id})
