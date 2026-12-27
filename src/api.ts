@@ -1,5 +1,8 @@
-import { seedSequence } from "./config.ts";
 import type { Diagnostic } from "./diagnostics.ts";
+import {
+  materializeElements,
+  type ExcalidrawElement,
+} from "./elements/excalidraw.ts";
 import {
   collectMetadata,
   type TextLabelMetadata,
@@ -28,16 +31,8 @@ export interface ParseOptions extends Omit<SketchUMLStyleOptions, "scale"> {
   elbow?: boolean;
 }
 
-export interface ExcalidrawSkeleton {
-  type: string;
-  x: number;
-  y: number;
-  seed: number;
-  [key: string]: unknown;
-}
-
 export interface ParseResult {
-  elements: ExcalidrawSkeleton[];
+  elements: ExcalidrawElement[];
   files: Record<string, never>;
   warnings: Diagnostic[];
   labels: TextLabelMetadata[];
@@ -180,10 +175,7 @@ export function createParser(environment: ParserEnvironment) {
       throw normalizeError(error, options.signal);
     }
 
-    const elements = rawElements.map((element, index) => ({
-      ...element,
-      seed: seedSequence.start + index * seedSequence.step,
-    })) as ExcalidrawSkeleton[];
+    const elements = materializeElements(rawElements);
 
     const { labels, warnings } = collectMetadata(elements, options.overrides);
 

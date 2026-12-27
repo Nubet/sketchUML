@@ -4,12 +4,26 @@ export {
   createParser,
   type ColorSpace,
   type ElementMode,
-  type ExcalidrawSkeleton,
   type ParseOptions,
   type ParserEnvironment,
   type ParseResult,
 } from "../api.ts";
 export type { Diagnostic } from "../diagnostics.ts";
+export type {
+  ArrowBinding,
+  Arrowhead,
+  BoundElement,
+  ElementPoint,
+  ExcalidrawArrowElement,
+  ExcalidrawElement,
+  ExcalidrawElementBase,
+  ExcalidrawLineElement,
+  ExcalidrawShapeElement,
+  ExcalidrawTextElement,
+  FixedSegment,
+  FontFamilyValue,
+  Roundness,
+} from "../elements/excalidraw.ts";
 export type { TextLabelMetadata } from "../elements/metadata.ts";
 export type { ElementOverrides, TextOverride } from "../elements/overrides.ts";
 export {

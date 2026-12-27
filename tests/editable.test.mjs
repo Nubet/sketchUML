@@ -10,6 +10,7 @@ import { build } from "esbuild";
 import * as engine from "@plantuml/mcp-js/engine.js";
 import * as viz from "@viz-js/viz";
 import { createParser } from "../src/api.ts";
+import { materializeElements } from "../src/elements/excalidraw.ts";
 import { createLayoutEngine } from "../src/plantuml/layout.mjs";
 import { adapt } from "../src/geometry/svg.ts";
 import { excalidrawPreset } from "../src/config.ts";
@@ -130,23 +131,44 @@ test("elbow option marks orthogonal multi-segment routes with valid fixedSegment
   assert.equal(arrow.endArrowhead, null);
 });
 
-test("editable output converts cleanly via convertToExcalidrawElements and primitives mode stays raw", async (t) => {
+test("editable output yields bound Excalidraw v2 elements directly and primitives mode stays raw", async (t) => {
   const primitives = await parse(
     "@startuml\nclass A\nclass B\nA --> B\n@enduml",
     { mode: "primitives" },
   );
   assert.equal(primitives.elements.filter((e) => e.type === "arrow").length, 0);
+  const line = primitives.elements.find((e) => e.type === "line");
+  assert.equal(line?.polygon, false);
+  assert.ok(line.width >= 0 && line.height >= 0);
 
   const editable = await parse(
     "@startuml\nclass A\nclass B\nA <|-- B\n@enduml",
     { mode: "editable" },
   );
+  const arrow = editable.elements.find((e) => e.type === "arrow");
+  assert.ok(arrow?.startBinding?.elementId);
+  assert.ok(arrow?.endBinding?.elementId);
+  assert.equal(arrow.startBinding.mode, "orbit");
+  assert.equal(arrow.endBinding.mode, "orbit");
+  assert.equal("start" in arrow, false);
+  assert.equal("end" in arrow, false);
+  const byId = new Map(editable.elements.map((e) => [e.id, e]));
+  assert.ok(
+    byId
+      .get(arrow.startBinding.elementId)
+      ?.boundElements?.some((b) => b.id === arrow.id && b.type === "arrow"),
+  );
+  assert.ok(
+    byId
+      .get(arrow.endBinding.elementId)
+      ?.boundElements?.some((b) => b.id === arrow.id && b.type === "arrow"),
+  );
+
   const dir = mkdtempSync(join(tmpdir(), "sketchuml-editable-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const { outputFiles } = await build({
     stdin: {
-      contents:
-        'export { convertToExcalidrawElements, setCustomTextMetricsProvider } from "@excalidraw/excalidraw";',
+      contents: 'export { restoreElements } from "@excalidraw/excalidraw";',
       resolveDir: process.cwd(),
     },
     bundle: true,
@@ -164,23 +186,20 @@ test("editable output converts cleanly via convertToExcalidrawElements and primi
   globalThis.Element ??= Element;
   globalThis.HTMLElement ??= HTMLElement;
   globalThis.window ??= { devicePixelRatio: 1 };
-  const { convertToExcalidrawElements, setCustomTextMetricsProvider } =
-    await import(pathToFileURL(file).href);
-  const measure = createCanvas(1, 1).getContext("2d");
-  setCustomTextMetricsProvider({
-    getLineWidth(text, font) {
-      measure.font = font;
-      return measure.measureText(text).width;
-    },
+  const { restoreElements } = await import(pathToFileURL(file).href);
+  const restored = restoreElements(editable.elements, null, {
+    repairBindings: true,
   });
-  const converted = convertToExcalidrawElements(editable.elements);
-  const arrow = converted.find((e) => e.type === "arrow");
-  assert.ok(arrow);
-  assert.ok(arrow.startBinding?.elementId);
-  assert.ok(arrow.endBinding?.elementId);
-  const ids = new Set(converted.map((e) => e.id));
-  assert.ok(ids.has(arrow.startBinding.elementId));
-  assert.ok(ids.has(arrow.endBinding.elementId));
+  const restoredArrow = restored.find((e) => e.type === "arrow");
+  const ids = new Set(restored.map((e) => e.id));
+  assert.equal(
+    restoredArrow.startBinding.elementId,
+    arrow.startBinding.elementId,
+  );
+  assert.equal(restoredArrow.endBinding.elementId, arrow.endBinding.elementId);
+  assert.equal(restoredArrow.index, arrow.index);
+  assert.ok(ids.has(restoredArrow.startBinding.elementId));
+  assert.ok(ids.has(restoredArrow.endBinding.elementId));
 });
 
 test("component diagrams bind arrows to main box instead of decorative icon prongs", async () => {
@@ -191,9 +210,9 @@ test("component diagrams bind arrows to main box instead of decorative icon pron
     result.elements.filter((e) => e.id).map((e) => [e.id, e]),
   );
   const arrow = result.elements.find((e) => e.type === "arrow");
-  assert.ok(arrow?.start?.id && arrow?.end?.id);
-  const startShape = byId.get(arrow.start.id);
-  const endShape = byId.get(arrow.end.id);
+  assert.ok(arrow?.startBinding?.elementId && arrow?.endBinding?.elementId);
+  const startShape = byId.get(arrow.startBinding.elementId);
+  const endShape = byId.get(arrow.endBinding.elementId);
   assert.ok(startShape.width > 20 && startShape.height > 20);
   assert.ok(endShape.width > 20 && endShape.height > 20);
 });
@@ -233,11 +252,20 @@ test("editable arrows preserve style opacity and snap sub-pixel diagonals cleanl
   }
 });
 
-test("self-loop links bind both ends and dual loop markers retain both arrowheads", async () => {
+test("self-loop links bind both ends once and dual loop markers retain both arrowheads", async () => {
   const selfResult = await parse("@startuml\nclass A\nA --> A : self\n@enduml");
   const selfArrow = selfResult.elements.find((e) => e.type === "arrow");
-  assert.ok(selfArrow?.start?.id);
-  assert.equal(selfArrow.start.id, selfArrow.end?.id);
+  assert.ok(selfArrow?.startBinding?.elementId);
+  assert.equal(
+    selfArrow.startBinding.elementId,
+    selfArrow.endBinding?.elementId,
+  );
+  const target = selfResult.elements.find(
+    (e) => e.id === selfArrow.startBinding.elementId,
+  );
+  assert.deepEqual(target?.boundElements, [
+    { id: selfArrow.id, type: "arrow" },
+  ]);
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" data-diagram-type="CLASS">
     <g class="link" data-link-type="aggregation">
@@ -311,4 +339,65 @@ test("title bands use measured widths, match cluster opacity, respect transparen
     ).length,
     0,
   );
+});
+
+test("materializeElements preserves zero props, normalizes text, drops dangling refs and orders indices", () => {
+  const elements = materializeElements([
+    {
+      type: "rectangle",
+      id: "r1",
+      x: 10,
+      y: 20,
+      width: 100,
+      height: 50,
+      angle: Math.PI / 2,
+      opacity: 0,
+      roughness: 0,
+      strokeWidth: 0,
+    },
+    {
+      type: "arrow",
+      x: 60,
+      y: 45,
+      points: [
+        [0, 0],
+        [-20, 30],
+      ],
+      start: { id: "r1" },
+      end: { id: "missing" },
+      startArrowhead: null,
+      endArrowhead: null,
+    },
+    {
+      type: "text",
+      x: 0,
+      y: 0,
+      text: "line1\r\n\tline2",
+      fontSize: 20,
+    },
+  ]);
+
+  const [rect, arrow, text] = elements;
+  assert.equal(rect.opacity, 0);
+  assert.equal(rect.roughness, 0);
+  assert.equal(rect.strokeWidth, 0);
+  assert.equal(arrow.width, 20);
+  assert.equal(arrow.height, 30);
+  assert.equal(arrow.startBinding?.elementId, rect.id);
+  assert.equal(arrow.endBinding, null);
+  assert.equal(arrow.endArrowhead, null);
+  assert.deepEqual(rect.boundElements, [{ id: arrow.id, type: "arrow" }]);
+  assert.equal(text.text, "line1\n        line2");
+  assert.equal(text.originalText, text.text);
+  assert.equal(text.height, text.lineHeight * 20 * 2);
+
+  const many = materializeElements(
+    Array.from({ length: 65 }, () => ({ type: "rectangle", x: 0, y: 0 })),
+  );
+  assert.equal(many[61].index, "az");
+  assert.equal(many[62].index, "b00");
+  for (let i = 1; i < many.length; i++)
+    assert.ok(many[i - 1].index < many[i].index);
+
+  assert.throws(() => materializeElements([{ type: "unknown", x: 0, y: 0 }]));
 });

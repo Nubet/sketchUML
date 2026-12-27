@@ -1,4 +1,5 @@
 import type { RenderConfig } from "../config.ts";
+import { createUniquePrefix } from "../elements/excalidraw.ts";
 import { distance, type Point } from "./points.ts";
 import type { MarkerMeta, Shape, Stroke } from "./shapes.ts";
 
@@ -24,14 +25,6 @@ interface Bounds {
   right: number;
   top: number;
   bottom: number;
-}
-
-let fallbackGroupCounter = 0;
-
-function createGroupPrefix(): string {
-  if (typeof globalThis.crypto?.randomUUID === "function")
-    return globalThis.crypto.randomUUID().slice(0, 8);
-  return `${++fallbackGroupCounter}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 function ownerGroup(node: Element): Element | null {
@@ -250,7 +243,7 @@ export function toEditableElements(
   >();
   const ownerGroups = new Map<string, string>();
   const clusterStyles = new Map<Element, { fill?: string; opacity?: number }>();
-  const groupPrefix = createGroupPrefix();
+  const groupPrefix = createUniquePrefix();
 
   const registerGroup = (owner: Element): string | undefined => {
     const key = ownerKey(owner);

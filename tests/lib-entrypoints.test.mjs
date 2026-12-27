@@ -18,6 +18,14 @@ test("built Node library parses PlantUML offline without network access", async 
     assert.ok(result.elements.length > 0);
     assert.deepEqual(result.files, {});
     assert.equal(result.appState.theme, "light");
+    const arrow = result.elements.find((element) => element.type === "arrow");
+    assert.ok(arrow?.startBinding?.elementId);
+    assert.ok(arrow?.endBinding?.elementId);
+    assert.equal(arrow.index.startsWith("a"), true);
+    assert.doesNotMatch(
+      readFileSync("dist/lib/node.mjs", "utf8"),
+      /["']@excalidraw\/excalidraw["']/,
+    );
     await assert.rejects(
       () => parsePlantUMLToExcalidraw("@startuml\nA -> B\nbad syntax\n@enduml"),
       (error) =>
@@ -32,7 +40,10 @@ test("built Node library parses PlantUML offline without network access", async 
 
 test("built browser library excludes Node runtime dependencies and emits types", async () => {
   const browserSource = readFileSync("dist/lib/browser.mjs", "utf8");
-  assert.doesNotMatch(browserSource, /["'](?:@napi-rs\/canvas|linkedom|node:)/);
+  assert.doesNotMatch(
+    browserSource,
+    /["'](?:@napi-rs\/canvas|linkedom|node:|@excalidraw\/excalidraw)/,
+  );
   assert.ok(existsSync("dist/lib/index.d.ts"));
   assert.ok(existsSync("dist/lib/types/lib/index.d.ts"));
   for (const relative of globSync("**/*.d.ts", { cwd: "dist/lib/types" })) {

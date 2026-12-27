@@ -151,6 +151,8 @@ export function labels(
       fontFamily,
       x: x + position.left - box.left,
       y: y + position.top - box.top,
+      width,
+      height,
       text,
       fontSize,
       angle,

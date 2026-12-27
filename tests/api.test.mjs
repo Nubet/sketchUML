@@ -27,7 +27,7 @@ User -> API : Sign in
 API -> DB : Lookup
 @enduml`;
 
-test("createParser returns deterministic skeletons, metadata and empty files", async () => {
+test("createParser returns deterministic Excalidraw v2 elements with unique ids and groups", async () => {
   const first = await parse(sample, {
     preset: "artist-light",
     visual: "mixed",
@@ -44,9 +44,36 @@ test("createParser returns deterministic skeletons, metadata and empty files", a
   assert.ok(first.elements.length > 0);
   assert.equal(first.elements[0].seed, seedSequence.start);
   assert.equal(first.elements[1].seed, seedSequence.start + seedSequence.step);
-  const stripGroups = (elements) =>
-    elements.map(({ groupIds: _groupIds, ...rest }) => rest);
-  assert.deepEqual(stripGroups(first.elements), stripGroups(second.elements));
+  assert.equal(first.elements[0].index, "a0");
+  assert.equal(first.elements[0].version, 1);
+  assert.equal(first.elements[0].versionNonce, 0);
+  assert.equal(first.elements[0].isDeleted, false);
+  assert.equal(first.elements[0].frameId, null);
+  assert.equal(first.elements[0].link, null);
+  assert.equal(first.elements[0].locked, false);
+  assert.equal(typeof first.elements[0].updated, "number");
+  assert.equal(first.elements[0].created, first.elements[0].updated);
+
+  const normalize = (elements) =>
+    elements.map(
+      ({
+        id: _id,
+        groupIds: _groupIds,
+        boundElements: _boundElements,
+        startBinding: _startBinding,
+        endBinding: _endBinding,
+        updated: _updated,
+        created: _created,
+        ...rest
+      }) => rest,
+    );
+  assert.deepEqual(normalize(first.elements), normalize(second.elements));
+
+  const firstIds = new Set(first.elements.map((element) => element.id));
+  const secondIds = new Set(second.elements.map((element) => element.id));
+  assert.equal(firstIds.size, first.elements.length);
+  for (const id of firstIds) assert.ok(!secondIds.has(id));
+
   const firstGroups = new Set(
     first.elements.flatMap((element) => element.groupIds ?? []),
   );
@@ -59,7 +86,7 @@ test("createParser returns deterministic skeletons, metadata and empty files", a
   assert.equal(first.appState.theme, "light");
 });
 
-test("createParser preserves seed through convertToExcalidrawElements", async (t) => {
+test("createParser elements load directly via Excalidraw restoreElements without conversion", async (t) => {
   const { build } = await import("esbuild");
   const { mkdtempSync, writeFileSync, rmSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
@@ -69,8 +96,7 @@ test("createParser preserves seed through convertToExcalidrawElements", async (t
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const { outputFiles } = await build({
     stdin: {
-      contents:
-        'export { convertToExcalidrawElements, setCustomTextMetricsProvider } from "@excalidraw/excalidraw";',
+      contents: 'export { restoreElements } from "@excalidraw/excalidraw";',
       resolveDir: process.cwd(),
     },
     bundle: true,
@@ -88,20 +114,18 @@ test("createParser preserves seed through convertToExcalidrawElements", async (t
   globalThis.Element ??= Element;
   globalThis.HTMLElement ??= HTMLElement;
   globalThis.window ??= { devicePixelRatio: 1 };
-  const { convertToExcalidrawElements, setCustomTextMetricsProvider } =
-    await import(pathToFileURL(file).href);
-  const measure = createCanvas(1, 1).getContext("2d");
-  setCustomTextMetricsProvider({
-    getLineWidth(text, font) {
-      measure.font = font;
-      return measure.measureText(text).width;
-    },
-  });
+  const { restoreElements } = await import(pathToFileURL(file).href);
   const result = await parse(sample);
-  const converted = convertToExcalidrawElements(result.elements);
-  assert.equal(converted.length, result.elements.length);
-  for (let i = 0; i < result.elements.length; i++)
-    assert.equal(converted[i].seed, result.elements[i].seed);
+  const restored = restoreElements(result.elements, null, {
+    repairBindings: true,
+  });
+  assert.equal(restored.length, result.elements.length);
+  for (let i = 0; i < result.elements.length; i++) {
+    assert.equal(restored[i].id, result.elements[i].id);
+    assert.equal(restored[i].index, result.elements[i].index);
+    assert.equal(restored[i].seed, result.elements[i].seed);
+    assert.equal(restored[i].version, result.elements[i].version);
+  }
 });
 
 test("createParser supports light colorSpace for dark presets without double inversion", async () => {
