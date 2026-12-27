@@ -168,13 +168,14 @@ export function toEditableElements(
   const bindableIds = new Map<string, { id: string; bounds: Bounds }>();
   const ownerGroups = new Map<string, string>();
   const clusterFills = new Map<Element, string>();
+  const groupPrefix = globalThis.crypto.randomUUID().slice(0, 8);
 
   const registerGroup = (owner: Element): string | undefined => {
     const key = ownerKey(owner);
     if (!key) return undefined;
     let groupId = ownerGroups.get(key);
     if (!groupId) {
-      groupId = `group-${key}`;
+      groupId = `group-${groupPrefix}-${key}`;
       ownerGroups.set(key, groupId);
     }
     return groupId;

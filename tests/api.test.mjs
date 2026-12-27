@@ -44,7 +44,17 @@ test("createParser returns deterministic skeletons, metadata and empty files", a
   assert.ok(first.elements.length > 0);
   assert.equal(first.elements[0].seed, seedSequence.start);
   assert.equal(first.elements[1].seed, seedSequence.start + seedSequence.step);
-  assert.deepEqual(first.elements, second.elements);
+  const stripGroups = (elements) =>
+    elements.map(({ groupIds: _groupIds, ...rest }) => rest);
+  assert.deepEqual(stripGroups(first.elements), stripGroups(second.elements));
+  const firstGroups = new Set(
+    first.elements.flatMap((element) => element.groupIds ?? []),
+  );
+  const secondGroups = new Set(
+    second.elements.flatMap((element) => element.groupIds ?? []),
+  );
+  assert.ok(firstGroups.size > 0);
+  for (const groupId of firstGroups) assert.ok(!secondGroups.has(groupId));
   assert.ok(first.labels.some((label) => label.text === "Sign in"));
   assert.equal(first.appState.theme, "light");
 });

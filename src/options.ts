@@ -272,7 +272,7 @@ export function resolveStyle(
       "Config transparent must be boolean",
     );
 
-  if (options.paperInk) style.paperInk = true;
+  if (options.paperInk !== undefined) style.paperInk = options.paperInk;
   if (
     style.paperInk &&
     (!transparent || style.theme !== "dark" || !style.semantic)

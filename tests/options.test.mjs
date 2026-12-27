@@ -38,6 +38,16 @@ test("resolveStyle applies precedence and validates options without filesystem I
     "#dbeafe",
     "#1d4ed8",
   ]);
+  const disabled = resolveStyle({
+    config: {
+      preset: "artist-dark",
+      transparent: true,
+      style: { paperInk: true },
+    },
+    paperInk: false,
+    transparent: false,
+  });
+  assert.equal(disabled.style.paperInk, false);
 });
 
 test("resolveStyle throws SketchUMLError with INVALID_ARGUMENTS for invalid input", () => {
