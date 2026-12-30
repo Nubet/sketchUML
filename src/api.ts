@@ -1,3 +1,4 @@
+import type { GeometryElement } from "./elements/geometry.ts";
 import type { Diagnostic } from "./diagnostics.ts";
 import {
   materializeElements,
@@ -176,12 +177,12 @@ export function createParser(environment: ParserEnvironment) {
 
     options.signal?.throwIfAborted();
 
-    let rawElements: Record<string, unknown>[];
+    let rawElements: GeometryElement[];
     try {
       rawElements = adapt(svg, preset, {
         parseSvg: environment.parseSvg,
         measure: environment.measure,
-      }) as Record<string, unknown>[];
+      });
     } catch (error) {
       throw normalizeError(error, options.signal);
     }

@@ -1,3 +1,4 @@
+import type { GeometryText } from "../elements/geometry.ts";
 import {
   FONT_FAMILY,
   getFontFamilyString,
@@ -55,7 +56,7 @@ export function labels(
   const textNodes = Array.from(doc.querySelectorAll("text")).filter(
     (node) => !node.closest('defs,[display="none"],[visibility="hidden"]'),
   );
-  const elements = textNodes.map((node) => {
+  const elements = textNodes.map((node): GeometryText => {
     const elementKey = labelIdentity(node, occurrences);
     const patch = elementOverrides?.elements[elementKey];
     const matrix = transform(node, layout.scale);

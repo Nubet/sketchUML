@@ -1,3 +1,4 @@
+import type { GeometryElement } from "./geometry.ts";
 import {
   DEFAULT_ELEMENT_PROPS,
   DEFAULT_FONT_FAMILY,
@@ -246,14 +247,14 @@ function attachBoundArrow(target: ExcalidrawShapeElement, arrowId: string) {
 }
 
 function buildBase(
-  raw: Record<string, unknown>,
+  raw: GeometryElement,
   id: string,
   index: number,
   timestamp: number,
 ): ExcalidrawElementBase {
   const base: ExcalidrawElementBase = {
     id,
-    type: String(raw.type),
+    type: raw.type,
     x: Number(raw.x ?? 0),
     y: Number(raw.y ?? 0),
     width: Number(raw.width ?? 0),
@@ -269,7 +270,7 @@ function buildBase(
         : DEFAULT_ELEMENT_PROPS.backgroundColor,
     fillStyle:
       typeof raw.fillStyle === "string"
-        ? (raw.fillStyle as FillStyle)
+        ? raw.fillStyle
         : (DEFAULT_ELEMENT_PROPS.fillStyle as FillStyle),
     strokeWidth:
       typeof raw.strokeWidth === "number"
@@ -277,7 +278,7 @@ function buildBase(
         : DEFAULT_ELEMENT_PROPS.strokeWidth,
     strokeStyle:
       typeof raw.strokeStyle === "string"
-        ? (raw.strokeStyle as StrokeStyle)
+        ? raw.strokeStyle
         : (DEFAULT_ELEMENT_PROPS.strokeStyle as StrokeStyle),
     roughness:
       typeof raw.roughness === "number"
@@ -290,7 +291,7 @@ function buildBase(
     groupIds: Array.isArray(raw.groupIds) ? [...raw.groupIds] : [],
     frameId: null,
     index: fractionalIndex(index),
-    roundness: (raw.roundness as Roundness | undefined) ?? null,
+    roundness: raw.roundness ?? null,
     seed: seedSequence.start + index * seedSequence.step,
     version: 1,
     versionNonce: 0,
@@ -305,12 +306,12 @@ function buildBase(
         : DEFAULT_ELEMENT_PROPS.locked,
   };
   if (raw.customData && typeof raw.customData === "object")
-    base.customData = { ...(raw.customData as Record<string, unknown>) };
+    base.customData = { ...raw.customData };
   return base;
 }
 
 export function materializeElements(
-  rawElements: readonly Record<string, unknown>[],
+  rawElements: readonly GeometryElement[],
 ): ExcalidrawElement[] {
   const prefix = createUniquePrefix();
   const timestamp = Date.now();
@@ -342,10 +343,7 @@ export function materializeElements(
         element = { ...base, type: "ellipse", arc: null };
         break;
       case "line": {
-        const points = (raw.points as ElementPoint[]).map(([px, py]) => [
-          px,
-          py,
-        ]) as ElementPoint[];
+        const points = raw.points.map(([px, py]) => [px, py]) as ElementPoint[];
         element = {
           ...base,
           ...sizeFromPoints(points),
@@ -360,12 +358,9 @@ export function materializeElements(
         break;
       }
       case "arrow": {
-        const points = (raw.points as ElementPoint[]).map(([px, py]) => [
-          px,
-          py,
-        ]) as ElementPoint[];
+        const points = raw.points.map(([px, py]) => [px, py]) as ElementPoint[];
         const rawSegments = Array.isArray(raw.fixedSegments)
-          ? (raw.fixedSegments as FixedSegment[])
+          ? raw.fixedSegments
           : [];
         const elbowed =
           raw.elbowed === true && rawSegments.length > 0 && points.length >= 4;
@@ -377,8 +372,8 @@ export function materializeElements(
           points,
           startBinding: null,
           endBinding: null,
-          startArrowhead: (raw.startArrowhead as Arrowhead | null) ?? null,
-          endArrowhead: (raw.endArrowhead as Arrowhead | null) ?? null,
+          startArrowhead: raw.startArrowhead ?? null,
+          endArrowhead: raw.endArrowhead ?? null,
           elbowed,
           ...(elbowed
             ? {
@@ -392,8 +387,8 @@ export function materializeElements(
               }
             : {}),
         };
-        const startId = (raw.start as { id?: string } | undefined)?.id;
-        const endId = (raw.end as { id?: string } | undefined)?.id;
+        const startId = raw.start?.id;
+        const endId = raw.end?.id;
         if (startId || endId) pendingBindings.push({ arrow, startId, endId });
         element = arrow;
         break;
@@ -434,7 +429,9 @@ export function materializeElements(
         break;
       }
       default:
-        throw new Error(`Unsupported element type "${String(raw.type)}"`);
+        throw new Error(
+          `Unsupported element type "${String((raw as { type: unknown }).type)}"`,
+        );
     }
 
     elementsById.set(id, element);

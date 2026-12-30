@@ -1,3 +1,4 @@
+import type { GeometryElement } from "../../elements/geometry.ts";
 import type { EditableLayer, LayerBuckets } from "./types.ts";
 
 export const LAYER_ORDER: readonly EditableLayer[] = [
@@ -20,8 +21,6 @@ export function createLayerBuckets(): LayerBuckets {
   };
 }
 
-export function assembleLayers(
-  buckets: LayerBuckets,
-): Record<string, unknown>[] {
+export function assembleLayers(buckets: LayerBuckets): GeometryElement[] {
   return LAYER_ORDER.flatMap((layer) => buckets[layer]);
 }

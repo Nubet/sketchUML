@@ -1,3 +1,4 @@
+import type { GeometryElement } from "../../elements/geometry.ts";
 import type { RenderConfig } from "../../config.ts";
 import type { Point } from "../points.ts";
 import type { MarkerMeta, Stroke } from "../shapes.ts";
@@ -84,7 +85,7 @@ export function buildEdgeElements(
   bindable: boolean,
   targets: Map<string, BindableTarget>,
   emittedIds: Set<string>,
-): Record<string, unknown>[] {
+): GeometryElement[] {
   const joined =
     group.shafts.length > 0
       ? joinSegments(group.shafts.map((stroke) => stroke.points))
@@ -116,7 +117,7 @@ export function buildEdgeElements(
       ],
   );
 
-  const arrow: Record<string, unknown> = {
+  const arrow: GeometryElement = {
     type: "arrow",
     x: routedPoints[0].x,
     y: routedPoints[0].y,

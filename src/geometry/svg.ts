@@ -1,3 +1,8 @@
+import type {
+  GeometryLine,
+  GeometryElement,
+  GeometryShape,
+} from "../elements/geometry.ts";
 import { pigment } from "../visual.ts";
 import { semanticPaint } from "./paint.ts";
 import { ROUNDNESS, ROUGHNESS } from "@excalidraw/common";
@@ -18,7 +23,7 @@ import { toEditableElements, type OrderedEntry } from "./editable/index.ts";
 function line(
   { node, points, fill, dashed, marker }: Stroke,
   { appearance: style, layout }: RenderConfig,
-) {
+): GeometryLine {
   const knots =
     style.roughness === ROUGHNESS.cartoonist &&
     !marker &&
@@ -64,7 +69,7 @@ export function adapt(
   svg: string,
   preset: RenderConfig,
   environment: GeometryEnvironment,
-) {
+): GeometryElement[] {
   const doc = environment.parseSvg(svg);
   if (
     doc.querySelector(
@@ -77,7 +82,7 @@ export function adapt(
   connect(strokes, boundaries, shapes, appearance);
   // Style only node surfaces. Relationship paths, badges, activations,
   // control nodes, dividers and fragment outlines carry UML notation.
-  function surface(shape: Shape) {
+  function surface(shape: Shape): Partial<Omit<GeometryShape, "type">> {
     const { style } = preset;
     const { node, activation, type, backgroundColor } = shape;
     if (
@@ -117,7 +122,7 @@ export function adapt(
     ? clearLifelines(strokes, occupied)
     : strokes;
   const ordered: OrderedEntry[] = [
-    ...shapes.map((shape) => {
+    ...shapes.map((shape): OrderedEntry => {
       const { node, activation, ...rest } = shape;
       return {
         node,

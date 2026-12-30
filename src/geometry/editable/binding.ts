@@ -1,3 +1,4 @@
+import type { GeometryElement } from "../../elements/geometry.ts";
 import type { Point } from "../points.ts";
 import type { Shape } from "../shapes.ts";
 import type {
@@ -114,7 +115,7 @@ export function resolveEdgeBindings(
 }
 
 export function stripDanglingBindings(
-  arrows: Record<string, unknown>[],
+  arrows: GeometryElement[],
   assignedShapeIds: Set<string>,
 ): void {
   for (const arrow of arrows) {

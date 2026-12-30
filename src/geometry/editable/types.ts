@@ -1,15 +1,16 @@
+import type { GeometryElement, GeometryText } from "../../elements/geometry.ts";
 import type { Shape, Stroke } from "../shapes.ts";
 
 export interface OrderedEntry {
   node: SVGElement;
   stroke?: Stroke;
   shape?: Shape;
-  element: Record<string, unknown>;
+  element: GeometryElement;
 }
 
 export interface TextEntry {
   node: SVGTextElement;
-  element: Record<string, unknown>;
+  element: GeometryText;
   width: number;
   height: number;
 }
@@ -21,12 +22,12 @@ export type EditableLayer =
   "containers" | "lifelines" | "arrows" | "titleBands" | "nodes" | "texts";
 
 export interface LayerBuckets {
-  containers: Record<string, unknown>[];
-  lifelines: Record<string, unknown>[];
-  arrows: Record<string, unknown>[];
-  titleBands: Record<string, unknown>[];
-  nodes: Record<string, unknown>[];
-  texts: Record<string, unknown>[];
+  containers: GeometryElement[];
+  lifelines: GeometryElement[];
+  arrows: GeometryElement[];
+  titleBands: GeometryElement[];
+  nodes: GeometryElement[];
+  texts: GeometryElement[];
 }
 
 export interface Bounds {

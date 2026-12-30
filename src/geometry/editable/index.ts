@@ -1,3 +1,4 @@
+import type { GeometryElement } from "../../elements/geometry.ts";
 import type { RenderConfig } from "../../config.ts";
 import { createUniquePrefix } from "../../elements/excalidraw.ts";
 import { buildEdgeElements, groupEdges } from "./arrows.ts";
@@ -23,7 +24,7 @@ export function toEditableElements(
   ordered: OrderedEntry[],
   textEntries: TextEntry[],
   preset: RenderConfig,
-): Record<string, unknown>[] {
+): GeometryElement[] {
   const family = resolveFamily(detectDiagramType(ordered, textEntries));
   const groupPrefix = createUniquePrefix();
   const ownerGroups = new Map<string, string>();

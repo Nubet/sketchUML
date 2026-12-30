@@ -1,3 +1,4 @@
+import type { GeometryElement } from "../../elements/geometry.ts";
 import type { RenderConfig } from "../../config.ts";
 import { shapeBounds } from "./binding.ts";
 import type { Bounds, ClusterMeta, OrderedEntry, TextEntry } from "./types.ts";
@@ -55,9 +56,9 @@ export function buildTitleBand(
   entry: TextEntry,
   meta: ClusterMeta | undefined,
   preset: RenderConfig,
-): Record<string, unknown> | null {
+): GeometryElement | null {
   const { element } = entry;
-  const text = (element.text as string) || "";
+  const text = element.text || "";
   if (!text.trim()) return null;
   const hasClusterFill =
     meta?.fill &&
@@ -74,8 +75,8 @@ export function buildTitleBand(
   const opacity =
     meta?.opacity !== undefined ? meta.opacity : preset.style?.opacity;
   const strokeWidth = meta?.strokeWidth ?? preset.appearance.stroke;
-  let x = (element.x as number) - TITLE_BAND_PAD_X;
-  let y = (element.y as number) - TITLE_BAND_PAD_Y;
+  let x = element.x - TITLE_BAND_PAD_X;
+  let y = element.y - TITLE_BAND_PAD_Y;
   let width = Math.max(MIN_BAND_SIZE, entry.width) + TITLE_BAND_PAD_X * 2;
   let height = Math.max(MIN_BAND_SIZE, entry.height) + TITLE_BAND_PAD_Y * 2;
 
@@ -102,7 +103,7 @@ export function buildTitleBand(
     y,
     width,
     height,
-    angle: (element.angle as number) || 0,
+    angle: element.angle || 0,
     strokeColor: "transparent",
     backgroundColor: fill,
     fillStyle: "solid",
