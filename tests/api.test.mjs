@@ -263,3 +263,13 @@ test("layout engine skips offset on single-line startuml and handles errorLineNu
       error.line === undefined,
   );
 });
+
+test("API rejects non-string sources before style and layout processing", async () => {
+  for (const source of [null, undefined, 123, {}, [], ""]) {
+    await assert.rejects(
+      () => parse(source),
+      (error) =>
+        error instanceof SketchUMLError && error.code === "INVALID_SOURCE",
+    );
+  }
+});

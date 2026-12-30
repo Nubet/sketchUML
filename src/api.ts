@@ -19,6 +19,7 @@ import {
   type SketchUMLStyleOptions,
 } from "./options.ts";
 import { renderConfig, type DiagramStyle } from "./styles.ts";
+import { sourceError } from "./plantuml/source.ts";
 
 export type ColorSpace = "resolved" | "light";
 export type ElementMode = "editable" | "primitives";
@@ -139,6 +140,8 @@ export function createParser(environment: ParserEnvironment) {
     options: ParseOptions = {},
   ): Promise<ParseResult> {
     options.signal?.throwIfAborted();
+    const issue = sourceError(source);
+    if (issue) throw new SketchUMLError("INVALID_SOURCE", issue.message);
 
     const { preset, appStateTheme } = resolveRenderStyle(options);
     if (options.overrides !== undefined) {
