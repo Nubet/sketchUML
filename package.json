@@ -36,10 +36,11 @@
     "dev:web": "npm run dev --prefix web",
     "benchmark": "node scripts/benchmark-report.mjs",
     "build:scene": "node scripts/build-scene.mjs",
-    "prepare": "npm run build:cli",
-    "pretest": "npm run build:scene",
+    "prepare": "npm run build:cli && npm run build:lib",
+    "pretest": "npm run build:scene && npm run build:lib",
     "prerender:diagram": "npm run build:scene",
     "build:cli": "node scripts/build-cli.mjs",
+    "build:lib": "node scripts/build-lib.mjs",
     "test:package": "node scripts/test-package.mjs"
   },
   "overrides": {
@@ -55,6 +56,24 @@
     "esbuild": "0.28.2",
     "path-data-parser": "0.1.0"
   },
+  "main": "dist/lib/node.mjs",
+  "types": "dist/lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/lib/index.d.ts",
+      "browser": "./dist/lib/browser.mjs",
+      "node": "./dist/lib/node.mjs",
+      "default": "./dist/lib/node.mjs"
+    },
+    "./browser": {
+      "types": "./dist/lib/index.d.ts",
+      "default": "./dist/lib/browser.mjs"
+    },
+    "./node": {
+      "types": "./dist/lib/index.d.ts",
+      "default": "./dist/lib/node.mjs"
+    }
+  },
   "bin": {
     "sketchuml": "dist/cli.mjs"
   },
@@ -68,6 +87,7 @@
   "description": "Render PlantUML locally as hand-drawn PNG, SVG or editable Excalidraw diagrams.",
   "files": [
     "dist/cli.mjs",
-    "dist/scene.mjs"
+    "dist/scene.mjs",
+    "dist/lib"
   ]
 }

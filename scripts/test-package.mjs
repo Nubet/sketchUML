@@ -143,7 +143,27 @@ try {
     ),
   );
   assert.equal(local.mode, "check");
-  console.log("Local and global CLI passed");
+  const apiCheck = execFileSync(
+    process.execPath,
+    [
+      "--require=./offline.cjs",
+      "--input-type=module",
+      "-e",
+      `import assert from "node:assert/strict";
+       import { parsePlantUMLToExcalidraw, SketchUMLError } from "sketchuml";
+       const res = await parsePlantUMLToExcalidraw(${JSON.stringify(source)}, { visual: "mixed" });
+       assert.ok(res.elements.length > 0);
+       assert.deepEqual(res.files, {});
+       await assert.rejects(
+         () => parsePlantUMLToExcalidraw("invalid"),
+         (e) => e instanceof SketchUMLError && e.code === "INVALID_SOURCE"
+       );
+       console.log("OK");`,
+    ],
+    { cwd, encoding: "utf8" },
+  );
+  assert.equal(apiCheck.trim(), "OK");
+  console.log("Local and global CLI and programmatic API passed");
 } finally {
   rmSync(root, { recursive: true, force: true, maxRetries: 3 });
 }

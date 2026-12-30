@@ -1,6 +1,6 @@
-import type { RenderConfig } from "../config";
-import { distance, midpoint, projection, along, type Point } from "./points";
-import type { Stroke, Shape } from "./shapes";
+import type { RenderConfig } from "../config.ts";
+import { distance, midpoint, projection, along, type Point } from "./points.ts";
+import type { Stroke, Shape } from "./shapes.ts";
 
 function nearest(p: Point, outline: Point[]) {
   return outline
@@ -51,7 +51,18 @@ function resizeMarker(
     x: center.x + (sign * (tip.y - base.y) * width) / (2 * size),
     y: center.y - (sign * (tip.x - base.x) * width) / (2 * size),
   });
+  const rawFill = (
+    marker.node.getAttribute("fill") ||
+    marker.node.style.fill ||
+    ""
+  ).trim();
+  const sourceHollow = rawFill === "none" || /^#(?:fff|ffffff)$/i.test(rawFill);
   marker.marker = true;
+  marker.markerMeta = {
+    kind,
+    tip,
+    hollow: kind === "open" || (kind !== "message" && sourceHollow),
+  };
   marker.dashed = false;
   marker.points = diamond
     ? [tip, wing(1), end, wing(-1), tip]
@@ -130,6 +141,7 @@ export function connect(
           { x: tip.x + direction * length, y: tip.y + (side * width) / 2 },
         ];
         wing.marker = true;
+        wing.markerMeta = { kind: "open", tip, hollow: true };
       }
       continue;
     }

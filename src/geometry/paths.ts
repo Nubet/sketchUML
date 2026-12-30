@@ -1,5 +1,5 @@
 import { absolutize, normalize, parsePath } from "path-data-parser";
-import { distance, midpoint, projection, type Point } from "./points";
+import { distance, midpoint, projection, type Point } from "./points.ts";
 
 // Subdivide in output coordinates so tight bends retain more points than straight runs.
 export function cubic(

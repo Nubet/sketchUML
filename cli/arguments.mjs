@@ -10,6 +10,9 @@ export function parseCommand(args) {
     options: {
       ...styleOptions,
       "list-elements": { type: "boolean" },
+      format: { type: "string" },
+      "max-width": { type: "string" },
+      "max-height": { type: "string" },
       check: { type: "boolean" },
       strict: { type: "boolean" },
       overrides: { type: "string" },
@@ -38,6 +41,9 @@ export function parseCommand(args) {
   if (
     values.check &&
     (values.output !== undefined ||
+      values.format !== undefined ||
+      values["max-width"] !== undefined ||
+      values["max-height"] !== undefined ||
       values["save-config"] !== undefined ||
       values["list-elements"] ||
       values.force ||
@@ -48,7 +54,7 @@ export function parseCommand(args) {
       values["print-config"])
   )
     throw Error(
-      "--check cannot be combined with output, save-config, list-elements or force.",
+      "--check cannot be combined with output, format, max-width, max-height, save-config, list-elements or force.",
     );
   for (const option of ["config", "overrides", "save-config"])
     if (values[option] === "")
@@ -76,12 +82,60 @@ export function parseCommand(args) {
     validateOverrides(overrides);
     values.overrides = overrides;
   }
-  const format = extname(values.output ?? "").toLowerCase();
+  const toStdout = values.output === "-";
+  if (toStdout && values.json)
+    throw Error("--output - cannot be combined with --json.");
+  const parseDimension = (value, flag) => {
+    if (value === undefined) return undefined;
+    const trimmed = value.trim();
+    if (!/^\d+$/.test(trimmed))
+      throw Error(`Expected --${flag} integer from 1 to 12000.`);
+    const n = Number(trimmed);
+    if (!Number.isInteger(n) || n < 1 || n > 12000)
+      throw Error(`Expected --${flag} integer from 1 to 12000.`);
+    return n;
+  };
+  const maxWidth = parseDimension(values["max-width"], "max-width");
+  const maxHeight = parseDimension(values["max-height"], "max-height");
+  const explicitFormat =
+    values.format !== undefined
+      ? `.${values.format.toLowerCase().replace(/^\./, "")}`
+      : undefined;
+  if (
+    explicitFormat !== undefined &&
+    ![".png", ".svg", ".excalidraw"].includes(explicitFormat)
+  )
+    throw Error("Expected --format png, svg or excalidraw.");
+  const outputExt =
+    toStdout || !values.output ? "" : extname(values.output).toLowerCase();
+  if (
+    !toStdout &&
+    explicitFormat !== undefined &&
+    outputExt &&
+    outputExt !== explicitFormat
+  )
+    throw Error(
+      `--format ${values.format} does not match output extension ${outputExt}.`,
+    );
+  const format = toStdout
+    ? (explicitFormat ?? "")
+    : explicitFormat || outputExt;
   if (
     !values.check &&
     !values["list-elements"] &&
     ![".png", ".svg", ".excalidraw"].includes(format)
   )
-    throw Error("Specify --output with a .png, .svg or .excalidraw extension.");
-  return { ...values, ...settings, input: input ?? "<inline>", format };
+    throw Error(
+      toStdout
+        ? "Specify --format png, svg or excalidraw when using --output -."
+        : "Specify --output with a .png, .svg or .excalidraw extension.",
+    );
+  return {
+    ...values,
+    ...settings,
+    maxWidth,
+    maxHeight,
+    input: input ?? "<inline>",
+    format,
+  };
 }

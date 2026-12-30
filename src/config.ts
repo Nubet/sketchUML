@@ -1,9 +1,11 @@
 export const seedSequence = { start: 12345, step: 7919 } as const;
 
 export interface RenderConfig {
-  elementOverrides?: import("./elements/overrides").ElementOverrides;
+  mode?: "editable" | "primitives";
+  elbow?: boolean;
+  elementOverrides?: import("./elements/overrides.ts").ElementOverrides;
   sourceLines?: string[];
-  style?: import("./styles").DiagramStyle;
+  style?: import("./styles.ts").DiagramStyle;
   layout: { scale: number; curveTolerance: number; clearance: number };
   appearance: {
     surfaceInk?: string;

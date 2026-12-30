@@ -1,5 +1,5 @@
-import { along, distance, projection, type Point } from "./points";
-import { subpaths, smoothRoute, cubic } from "./paths";
+import { along, distance, projection, type Point } from "./points.ts";
+import { subpaths, smoothRoute, cubic } from "./paths.ts";
 
 function within(points: Point[], path: Point[], limit: number) {
   return points.every((p) =>

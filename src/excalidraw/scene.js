@@ -4,6 +4,7 @@ import {
   getCommonBounds,
 } from "@excalidraw/excalidraw";
 import { adapt } from "../geometry/svg.ts";
+import { collectMetadata } from "../elements/metadata.ts";
 import { validateOverrides } from "../elements/overrides.ts";
 import { seedSequence } from "../config.ts";
 import { renderConfig } from "../styles.ts";
@@ -37,30 +38,7 @@ export function createScene(svg, input, environment) {
     ...element,
     seed: seedSequence.start + i * seedSequence.step,
   }));
-  const labels = elements
-    .filter((e) => e.type === "text")
-    .map((e) => ({
-      id: e.customData.elementKey,
-      text: e.text,
-      color: e.strokeColor,
-      fontSize: e.fontSize,
-      baseFontSize: e.customData.baseFontSize,
-      baseColor: e.customData.baseColor,
-    }));
-  const warnings = Object.keys(input.overrides?.elements ?? {})
-    .filter((id) => !labels.some((e) => e.id === id))
-    .map((id) => ({
-      code: "UNMATCHED_OVERRIDE",
-      severity: "warning",
-      message: "Unmatched text override: " + id,
-      elementId: id,
-    }));
-  if (elements.length === 0)
-    warnings.push({
-      code: "EMPTY_DIAGRAM",
-      severity: "warning",
-      message: "Diagram has no visible elements.",
-    });
+  const { labels, warnings } = collectMetadata(elements, input.overrides);
   return { labels, warnings, data: { elements, files: {} }, preset };
 }
 export async function exportDiagramScene(scene, input, type, environment) {
@@ -79,9 +57,25 @@ export async function exportDiagramScene(scene, input, type, environment) {
     });
   const { padding } = preset.export;
   const [left, top, right, bottom] = getCommonBounds(data.elements);
-  const scale = type === "png" ? input.scale : 1;
-  const width = (right - left + 2 * padding) * scale,
-    height = (bottom - top + 2 * padding) * scale;
+  const unscaledWidth = right - left + 2 * padding;
+  const unscaledHeight = bottom - top + 2 * padding;
+  let scale = type === "png" ? input.scale : 1;
+  let width = unscaledWidth * scale;
+  let height = unscaledHeight * scale;
+  if (type === "png" && unscaledWidth > 0 && unscaledHeight > 0) {
+    if (input.maxWidth !== undefined && width > input.maxWidth) {
+      scale = input.maxWidth / unscaledWidth;
+      width = input.maxWidth;
+      height = unscaledHeight * scale;
+    }
+    if (input.maxHeight !== undefined && height > input.maxHeight) {
+      scale = input.maxHeight / unscaledHeight;
+      height = input.maxHeight;
+      width = unscaledWidth * scale;
+    }
+    if (input.maxWidth !== undefined && width > input.maxWidth)
+      width = input.maxWidth;
+  }
   if (!(
     width > 0 &&
     height > 0 &&

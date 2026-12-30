@@ -1,13 +1,19 @@
-import type { RenderConfig } from "../config";
-import { transform, distance, type Point } from "./points";
-import { subpaths } from "./paths";
+import type { RenderConfig } from "../config.ts";
+import { transform, distance, type Point } from "./points.ts";
+import { subpaths } from "./paths.ts";
 
+export interface MarkerMeta {
+  kind: "triangle" | "diamond" | "open" | "message";
+  tip: Point;
+  hollow: boolean;
+}
 export interface Stroke {
   node: SVGElement;
   points: Point[];
   fill: string;
   dashed: boolean;
   marker?: boolean;
+  markerMeta?: MarkerMeta;
 }
 export interface Shape {
   node: SVGElement;

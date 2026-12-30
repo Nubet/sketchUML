@@ -8,6 +8,11 @@ self.onmessage = async ({ data: { id, source, style } }) => {
   try {
     self.postMessage({ id, svg: await layout(source, style) });
   } catch (error) {
-    self.postMessage({ id, error: error.message, line: error.line });
+    self.postMessage({
+      id,
+      error: error instanceof Error ? error.message : String(error),
+      code: error?.code,
+      line: error?.line,
+    });
   }
 };

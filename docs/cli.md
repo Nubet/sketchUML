@@ -341,3 +341,15 @@ Allow replacement of existing output and saved configuration files. Short form i
 ### --version
 
 Print the installed version. Short form is `-v`. Use `--json` for structured output.
+
+### --format
+
+Output format: `png`, `svg` or `excalidraw`. Overrides the extension and is required when using `--output -`.
+
+### --max-width
+
+Cap exported PNG width in pixels (integer from 1 to 12000). Preserves aspect ratio by reducing scale when needed.
+
+### --max-height
+
+Cap exported PNG height in pixels (integer from 1 to 12000). Preserves aspect ratio by reducing scale when needed.

@@ -12,13 +12,43 @@ import { parseCommand } from "./arguments.mjs";
 import { readSource } from "./input.mjs";
 async function render(
   source,
-  { style, scale, transparent, overrides },
+  { style, scale, transparent, overrides, maxWidth, maxHeight },
   createRenderer,
 ) {
   const renderer = await createRenderer();
-  const input = { source, style, scale: Number(scale), transparent, overrides };
+  const input = {
+    source,
+    style,
+    scale: Number(scale),
+    transparent,
+    overrides,
+    maxWidth,
+    maxHeight,
+  };
   const { scene } = await renderer.prepare(input);
   return { renderer, input, scene };
+}
+
+function writeStdout(data) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const fail = (error) => {
+      if (settled) return;
+      settled = true;
+      reject(error);
+    };
+    process.stdout.on("error", fail);
+    process.stdout.write(data, (error) => {
+      if (error) {
+        fail(error);
+        return;
+      }
+      if (settled) return;
+      settled = true;
+      process.stdout.off("error", fail);
+      resolve();
+    });
+  });
 }
 
 export async function execute(
@@ -60,10 +90,22 @@ export async function execute(
       command.source ??
       readSource(command.input, (identity) => (sourceIdentity = identity));
     code = "OUTPUT_ERROR";
+    const toStdout = command.output === "-";
     const outputs =
       command.check || command["list-elements"]
         ? {}
-        : planOutputs(command, sourceIdentity);
+        : toStdout
+          ? command["save-config"]
+            ? planOutputs(
+                {
+                  ...command,
+                  output: command["save-config"],
+                  "save-config": undefined,
+                },
+                sourceIdentity,
+              )
+            : {}
+          : planOutputs(command, sourceIdentity);
     code = "RENDER_ERROR";
     const { renderer, input, scene } = await render(
       source,
@@ -107,6 +149,30 @@ export async function execute(
             };
 
     code = "OUTPUT_ERROR";
+    if (toStdout) {
+      await writeStdout(data);
+      if (command["save-config"]) {
+        const configPlan = { output: outputs.output };
+        const validate = guardOutputs(
+          {
+            ...command,
+            output: command["save-config"],
+            "save-config": undefined,
+          },
+          configPlan,
+          sourceIdentity,
+        );
+        const saved = writeOutput(
+          configPlan.output,
+          JSON.stringify(config, null, 2) + "\n",
+          command.force,
+          validate,
+        );
+        if (saved.replaced) warn(`replacing ${saved.path}`);
+        for (const warning of saved.warnings ?? []) warn(warning.message);
+      }
+      return;
+    }
     const output = outputs.output;
     const validate = guardOutputs(command, outputs, sourceIdentity);
     const writes = [writeOutput(output, data, command.force, validate)];
@@ -151,8 +217,10 @@ export async function execute(
   } catch (error) {
     if (
       [
+        "INVALID_ARGUMENTS",
         "INVALID_SOURCE",
         "PLANTUML_SYNTAX_ERROR",
+        "RENDER_ERROR",
         "OUTPUT_EXISTS",
         "OUTPUT_CONFLICT",
         "WARNINGS_AS_ERRORS",

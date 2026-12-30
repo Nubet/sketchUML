@@ -1,15 +1,17 @@
+import type { GeometryText } from "../elements/geometry.ts";
 import {
   FONT_FAMILY,
   getFontFamilyString,
   getLineHeight,
   getVerticalOffset,
 } from "@excalidraw/common";
-import type { RenderConfig } from "../config";
-import { transform } from "./points";
-import type { Stroke, Shape } from "./shapes";
+import type { RenderConfig } from "../config.ts";
+import { transform } from "./points.ts";
+import type { Stroke, Shape } from "./shapes.ts";
 
-import { labelIdentity } from "../elements/overrides";
-import { crosses, type Box } from "./routing";
+import { normalizeText } from "../elements/excalidraw.ts";
+import { labelIdentity } from "../elements/overrides.ts";
+import { crosses, type Box } from "./routing.ts";
 
 function overlaps(a: Box, b: Box) {
   return (
@@ -50,118 +52,130 @@ export function labels(
   const segments = strokes.flatMap((s) =>
     s.points.slice(1).map((b, i) => ({ a: s.points[i], b, node: s.node })),
   );
-  const elements = Array.from(doc.querySelectorAll("text"))
-    .filter(
-      (node) => !node.closest('defs,[display="none"],[visibility="hidden"]'),
-    )
-    .map((node) => {
-      const elementKey = labelIdentity(node, occurrences);
-      const patch = elementOverrides?.elements[elementKey];
-      const matrix = transform(node, layout.scale);
-      const text = (node.textContent ?? "").replaceAll("\u00a0", " ");
-      const sourceSize = Number(node.getAttribute("font-size")) || 14;
-      const baseFontSize = style?.hierarchy
-        ? textScale(node, appearance.fontSize)
-        : sourceSize >= 14
-          ? appearance.fontSize
-          : appearance.captionSize;
-      const fontSize = patch?.fontSize ?? baseFontSize;
-      const fontFamily = style?.fontFamily ?? FONT_FAMILY.Excalifont;
-      measure.font = fontSize + "px " + getFontFamilyString({ fontFamily });
-      const metrics = measure.measureText(text);
-      const width = metrics.width;
-      const anchor = node.getAttribute("text-anchor");
-      const span =
-        Number(node.getAttribute("textLength")) *
-          Math.hypot(matrix.a, matrix.b) || width;
-      const offset =
-        anchor === "middle" ? 0 : anchor === "end" ? -span / 2 : span / 2;
-      const angle = Math.atan2(matrix.b, matrix.a);
-      const base = matrix.transformPoint({
-        x: Number(node.getAttribute("x")),
-        y: Number(node.getAttribute("y")),
-      });
-      const height = getLineHeight(fontFamily) * fontSize;
-      const baseline = getVerticalOffset(fontFamily, fontSize, height);
-      const cx =
-        base.x +
-        offset * Math.cos(angle) -
-        (height / 2 - baseline) * Math.sin(angle);
-      const cy =
-        base.y +
-        offset * Math.sin(angle) +
-        (height / 2 - baseline) * Math.cos(angle);
-      const x = cx - width / 2,
-        y = cy - height / 2;
-      const gap =
-        layout.clearance +
-        (style?.hierarchy && node.closest(".link,.message") ? 2 : 0);
-      const box = {
-        left: x - gap,
-        right: x + width + gap,
-        top: y + baseline - metrics.actualBoundingBoxAscent - gap,
-        bottom: y + baseline + metrics.actualBoundingBoxDescent + gap,
-      };
-      // A created participant is painted over its own lifeline.
-      const owner = node
-        .closest(".participant-head")
-        ?.getAttribute("data-entity-uid");
-      const collides = (candidate: Box) =>
-        occupied.some((b) => overlaps(b, candidate)) ||
-        segments.some(
-          ({ a, b, node }) =>
-            crosses(candidate, a, b) &&
-            !(
-              owner &&
-              node
-                .closest(".participant-lifeline")
-                ?.getAttribute("data-entity-uid") === owner
-            ),
-        ) ||
-        shapes.some((s) => {
-          const bounds = {
-            left: s.x,
-            right: s.x + s.width,
-            top: s.y,
-            bottom: s.y + s.height,
-          };
-          return (
-            overlaps(candidate, bounds) &&
-            !(
-              candidate.left >= bounds.left &&
-              candidate.right <= bounds.right &&
-              candidate.top >= bounds.top &&
-              candidate.bottom <= bounds.bottom
-            )
-          );
-        });
-      const position = angle ? box : place(box, collides, fontSize);
-      occupied.push(position);
-      return {
-        type: "text",
-        customData: {
-          elementKey,
-          baseFontSize,
-          baseColor:
-            appearance.surfaceInk && onSurface(node)
-              ? appearance.surfaceInk
-              : appearance.ink,
-        },
-        fontFamily,
-        x: x + position.left - box.left,
-        y: y + position.top - box.top,
-        text,
-        fontSize,
-        angle,
-        // Actors and database participants have captions outside the symbol.
-        strokeColor:
-          patch?.color ??
-          (appearance.surfaceInk && onSurface(node)
-            ? appearance.surfaceInk
-            : appearance.ink),
-      };
+  const measuredBoxes: { width: number; height: number }[] = [];
+  const textNodes = Array.from(doc.querySelectorAll("text")).filter(
+    (node) => !node.closest('defs,[display="none"],[visibility="hidden"]'),
+  );
+  const elements = textNodes.map((node): GeometryText => {
+    const elementKey = labelIdentity(node, occurrences);
+    const patch = elementOverrides?.elements[elementKey];
+    const matrix = transform(node, layout.scale);
+    const text = normalizeText(
+      (node.textContent ?? "").replaceAll("\u00a0", " "),
+    );
+    const sourceSize = Number(node.getAttribute("font-size")) || 14;
+    const baseFontSize = style?.hierarchy
+      ? textScale(node, appearance.fontSize)
+      : sourceSize >= 14
+        ? appearance.fontSize
+        : appearance.captionSize;
+    const fontSize = patch?.fontSize ?? baseFontSize;
+    const fontFamily = style?.fontFamily ?? FONT_FAMILY.Excalifont;
+    measure.font = fontSize + "px " + getFontFamilyString({ fontFamily });
+    const lines = text.split("\n");
+    const lineMetrics = lines.map((line) => measure.measureText(line));
+    const width = Math.max(...lineMetrics.map((m) => m.width));
+    const anchor = node.getAttribute("text-anchor");
+    const span =
+      Number(node.getAttribute("textLength")) *
+        Math.hypot(matrix.a, matrix.b) || width;
+    const offset =
+      anchor === "middle" ? 0 : anchor === "end" ? -span / 2 : span / 2;
+    const angle = Math.atan2(matrix.b, matrix.a);
+    const base = matrix.transformPoint({
+      x: Number(node.getAttribute("x")),
+      y: Number(node.getAttribute("y")),
     });
-  return { elements, occupied };
+    const lineHeightPx = getLineHeight(fontFamily) * fontSize;
+    const height = lineHeightPx * lines.length;
+    const baseline = getVerticalOffset(fontFamily, fontSize, lineHeightPx);
+    const cx =
+      base.x +
+      offset * Math.cos(angle) -
+      (height / 2 - baseline) * Math.sin(angle);
+    const cy =
+      base.y +
+      offset * Math.sin(angle) +
+      (height / 2 - baseline) * Math.cos(angle);
+    const x = cx - width / 2,
+      y = cy - height / 2;
+    const gap =
+      layout.clearance +
+      (style?.hierarchy && node.closest(".link,.message") ? 2 : 0);
+    const box = {
+      left: x - gap,
+      right: x + width + gap,
+      top: y + baseline - lineMetrics[0].actualBoundingBoxAscent - gap,
+      bottom:
+        y +
+        baseline +
+        (lines.length - 1) * lineHeightPx +
+        lineMetrics.at(-1)!.actualBoundingBoxDescent +
+        gap,
+    };
+    measuredBoxes.push({ width, height });
+    // A created participant is painted over its own lifeline.
+    const owner = node
+      .closest(".participant-head")
+      ?.getAttribute("data-entity-uid");
+    const collides = (candidate: Box) =>
+      occupied.some((b) => overlaps(b, candidate)) ||
+      segments.some(
+        ({ a, b, node }) =>
+          crosses(candidate, a, b) &&
+          !(
+            owner &&
+            node
+              .closest(".participant-lifeline")
+              ?.getAttribute("data-entity-uid") === owner
+          ),
+      ) ||
+      shapes.some((s) => {
+        const bounds = {
+          left: s.x,
+          right: s.x + s.width,
+          top: s.y,
+          bottom: s.y + s.height,
+        };
+        return (
+          overlaps(candidate, bounds) &&
+          !(
+            candidate.left >= bounds.left &&
+            candidate.right <= bounds.right &&
+            candidate.top >= bounds.top &&
+            candidate.bottom <= bounds.bottom
+          )
+        );
+      });
+    const position = angle ? box : place(box, collides, fontSize);
+    occupied.push(position);
+    return {
+      type: "text",
+      customData: {
+        elementKey,
+        baseFontSize,
+        baseColor:
+          appearance.surfaceInk && onSurface(node)
+            ? appearance.surfaceInk
+            : appearance.ink,
+      },
+      fontFamily,
+      x: x + position.left - box.left,
+      y: y + position.top - box.top,
+      width,
+      height,
+      text,
+      fontSize,
+      angle,
+      // Actors and database participants have captions outside the symbol.
+      strokeColor:
+        patch?.color ??
+        (appearance.surfaceInk && onSurface(node)
+          ? appearance.surfaceInk
+          : appearance.ink),
+    };
+  });
+  return { elements, occupied, nodes: textNodes, metrics: measuredBoxes };
 }
 
 // A long message may span several participants. Break only dashed vertical

@@ -13,7 +13,9 @@ function layout(source, style) {
     if (!request) return;
     pending.delete(data.id);
     if (data.error)
-      request.reject(Object.assign(Error(data.error), { line: data.line }));
+      request.reject(
+        Object.assign(Error(data.error), { code: data.code, line: data.line }),
+      );
     else request.resolve(data.svg);
   };
   worker.onerror = () => {

@@ -1,3 +1,4 @@
+import { SketchUMLError } from "../options.ts";
 import { sourceError } from "./source.ts";
 
 export function layoutOptions(style = {}) {
@@ -38,47 +39,46 @@ const types = {
 
 export function createLayoutEngine(engine) {
   let tail = Promise.resolve();
-  return function layout(source, style = {}) {
+  return function layout(source, style = {}, signal) {
     const issue = sourceError(source);
     if (issue)
       return Promise.reject(
-        Object.assign(Error(issue.message), { code: "INVALID_SOURCE" }),
+        new SketchUMLError("INVALID_SOURCE", issue.message),
       );
     const options = layoutOptions(style);
     const settings = Object.entries(options)
       .map(([name, value]) => `skinparam ${name} ${value}`)
       .join("\n");
+    const injected = settings ? `${settings}\n` : "\n";
     const input = source.replace(
       /(@startuml[^\r\n]*)(\r?\n)/i,
-      `$1$2${settings}\n`,
+      `$1$2${injected}`,
     );
+    const offset = input === source ? 0 : injected.split("\n").length - 1;
     const task = tail.then(
       () =>
         new Promise((resolve, reject) => {
+          signal?.throwIfAborted();
           engine.renderSvg(input, (json) => {
             try {
               const result = JSON.parse(json);
-              if (!result.valid)
-                throw Object.assign(
-                  Error(
-                    `PlantUML syntax error. Check line ${Math.max(1, (result.errorLineNumber ?? 1) - (settings ? settings.split("\n").length : 1))}. ${result.errorMessage ?? "Invalid PlantUML source"}`,
-                  ),
-                  {
-                    code: "PLANTUML_SYNTAX_ERROR",
-                    line: result.errorLineNumber
-                      ? Math.max(
-                          1,
-                          result.errorLineNumber -
-                            (settings ? settings.split("\n").length : 1),
-                        )
-                      : undefined,
-                  },
+              if (!result.valid) {
+                const line =
+                  typeof result.errorLineNumber === "number" &&
+                  result.errorLineNumber > 0
+                    ? Math.max(1, result.errorLineNumber - offset)
+                    : undefined;
+                throw new SketchUMLError(
+                  "PLANTUML_SYNTAX_ERROR",
+                  `PlantUML syntax error. Check line ${Math.max(1, (result.errorLineNumber ?? 1) - offset)}. ${result.errorMessage ?? "Invalid PlantUML source"}`,
+                  { line },
                 );
+              }
               const svg = result.svg
                 .replace(
                   /data-source-line="(\d+)"/g,
                   (_, line) =>
-                    `data-source-line="${Math.max(0, Number(line) - (settings ? settings.split("\n").length : 1))}"`,
+                    `data-source-line="${Math.max(0, Number(line) - offset)}"`,
                 )
                 .replace(
                   "<svg ",
