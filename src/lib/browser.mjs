@@ -1,9 +1,5 @@
-import { withAbort } from "../runtime/abort.ts";
-import { createParser } from "../api.ts";
-import { resolveStyle, SketchUMLError, styleChoices } from "../options.ts";
-import { createLayoutEngine } from "../plantuml/layout.mjs";
-
-let initialized;
+import { SketchUMLError } from "../options.ts";
+import { createLibraryParser } from "./shared.mjs";
 
 function getMeasureContext() {
   if (typeof document !== "undefined") {
@@ -20,44 +16,18 @@ function getMeasureContext() {
   );
 }
 
-async function initParser() {
+export const parsePlantUMLToExcalidraw = createLibraryParser(() => {
   if (typeof DOMParser === "undefined") {
     throw new SketchUMLError(
       "RENDER_ERROR",
       "DOMParser is unavailable in this environment.",
     );
   }
-  const [engine, viz] = await Promise.all([
-    import("@plantuml/mcp-js/engine.js"),
-    import("@viz-js/viz"),
-  ]);
-  let graphviz;
-  globalThis.Viz ??= {
-    instance: () =>
-      (graphviz ??= viz.instance().catch((error) => {
-        graphviz = undefined;
-        throw error;
-      })),
+  const parser = new DOMParser();
+  return {
+    parseSvg: (svg) => parser.parseFromString(svg, "image/svg+xml"),
+    measure: getMeasureContext(),
   };
-  const domParser = new DOMParser();
-  const measure = getMeasureContext();
-  return createParser({
-    layout: createLayoutEngine(engine),
-    parseSvg: (svg) => domParser.parseFromString(svg, "image/svg+xml"),
-    measure,
-  });
-}
-
-export async function parsePlantUMLToExcalidraw(source, options) {
-  options?.signal?.throwIfAborted();
-  const parse = await withAbort(
-    (initialized ??= initParser().catch((error) => {
-      initialized = undefined;
-      throw error;
-    })),
-    options?.signal,
-  );
-  return parse(source, options);
-}
-
-export { createParser, resolveStyle, SketchUMLError, styleChoices };
+});
+export { createParser } from "../api.ts";
+export { resolveStyle, SketchUMLError, styleChoices } from "../options.ts";
