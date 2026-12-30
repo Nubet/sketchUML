@@ -1,3 +1,4 @@
+import { withAbort } from "../runtime/abort.ts";
 import { createParser } from "../api.ts";
 import { resolveStyle, SketchUMLError, styleChoices } from "../options.ts";
 import { createLayoutEngine } from "../plantuml/layout.mjs";
@@ -48,10 +49,14 @@ async function initParser() {
 }
 
 export async function parsePlantUMLToExcalidraw(source, options) {
-  const parse = await (initialized ??= initParser().catch((error) => {
-    initialized = undefined;
-    throw error;
-  }));
+  options?.signal?.throwIfAborted();
+  const parse = await withAbort(
+    (initialized ??= initParser().catch((error) => {
+      initialized = undefined;
+      throw error;
+    })),
+    options?.signal,
+  );
   return parse(source, options);
 }
 

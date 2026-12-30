@@ -273,3 +273,41 @@ test("API rejects non-string sources before style and layout processing", async 
     );
   }
 });
+
+test("API abort rejects before an in-flight layout finishes", async () => {
+  let finish;
+  const controller = new AbortController();
+  const pending = createParser({
+    layout: () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  })(sample, { signal: controller.signal });
+  controller.abort();
+  try {
+    await assert.rejects(pending, { name: "AbortError" });
+  } finally {
+    finish("<svg/>");
+  }
+});
+
+test("layout skips cancelled queued work and continues after it", async () => {
+  const callbacks = [];
+  const layout = createLayoutEngine({
+    renderSvg: (_input, cb) => callbacks.push(cb),
+  });
+  const controller = new AbortController();
+  const first = layout(sample);
+  const skipped = layout(sample, {}, controller.signal);
+  const last = layout(sample);
+  const rejected = assert.rejects(skipped, { name: "AbortError" });
+  await Promise.resolve();
+  controller.abort();
+  callbacks.shift()(JSON.stringify({ valid: true, svg: "<svg />" }));
+  await first;
+  await rejected;
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(callbacks.length, 1);
+  callbacks.shift()(JSON.stringify({ valid: true, svg: "<svg />" }));
+  await last;
+});

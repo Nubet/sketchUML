@@ -39,7 +39,7 @@ const types = {
 
 export function createLayoutEngine(engine) {
   let tail = Promise.resolve();
-  return function layout(source, style = {}) {
+  return function layout(source, style = {}, signal) {
     const issue = sourceError(source);
     if (issue)
       return Promise.reject(
@@ -58,6 +58,7 @@ export function createLayoutEngine(engine) {
     const task = tail.then(
       () =>
         new Promise((resolve, reject) => {
+          signal?.throwIfAborted();
           engine.renderSvg(input, (json) => {
             try {
               const result = JSON.parse(json);

@@ -1,3 +1,4 @@
+import { withAbort } from "../runtime/abort.ts";
 import { createCanvas } from "@napi-rs/canvas";
 import { DOMParser } from "linkedom";
 import { createParser } from "../api.ts";
@@ -30,12 +31,14 @@ async function initParser() {
 }
 
 export async function parsePlantUMLToExcalidraw(source, options) {
-  const parse = await (initialized ??= withPendingWork(initParser).catch(
-    (error) => {
+  options?.signal?.throwIfAborted();
+  const parse = await withAbort(
+    (initialized ??= withPendingWork(initParser).catch((error) => {
       initialized = undefined;
       throw error;
-    },
-  ));
+    })),
+    options?.signal,
+  );
   return withPendingWork(() => parse(source, options));
 }
 

@@ -20,6 +20,7 @@ import {
 } from "./options.ts";
 import { renderConfig, type DiagramStyle } from "./styles.ts";
 import { sourceError } from "./plantuml/source.ts";
+import { withAbort } from "./runtime/abort.ts";
 
 export type ColorSpace = "resolved" | "light";
 export type ElementMode = "editable" | "primitives";
@@ -44,7 +45,11 @@ export interface ParseResult {
 }
 
 export interface ParserEnvironment extends GeometryEnvironment {
-  layout: (source: string, style?: DiagramStyle) => Promise<string>;
+  layout: (
+    source: string,
+    style?: DiagramStyle,
+    signal?: AbortSignal,
+  ) => Promise<string>;
 }
 
 const passthroughCodes = new Set<SketchUMLErrorCode>([
@@ -161,7 +166,10 @@ export function createParser(environment: ParserEnvironment) {
 
     let svg: string;
     try {
-      svg = await environment.layout(source, preset.style);
+      svg = await withAbort(
+        environment.layout(source, preset.style, options.signal),
+        options.signal,
+      );
     } catch (error) {
       throw normalizeError(error, options.signal);
     }
