@@ -87,8 +87,8 @@ API -->> User : Token
   const arrows = result.elements.filter((e) => e.type === "arrow");
   assert.equal(arrows.length, 3);
   for (const arrow of arrows) {
-    assert.equal(arrow.start, undefined);
-    assert.equal(arrow.end, undefined);
+    assert.equal(arrow.startBinding, null);
+    assert.equal(arrow.endBinding, null);
   }
   const heads = arrows.map((a) => a.endArrowhead ?? a.startArrowhead);
   assert.ok(heads.includes("triangle"));
