@@ -11,6 +11,10 @@ await build({
   },
   outdir: output,
   bundle: true,
+  // Excalidraw derives the font worker URL from its own module. Keep that
+  // dynamic import separate so it points to a worker, not the main bundle.
+  splitting: true,
+  chunkNames: "chunks/[name]-[hash]",
   minify: true,
   format: "esm",
   platform: "browser",
