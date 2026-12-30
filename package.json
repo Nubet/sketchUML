@@ -83,7 +83,7 @@
   "imports": {
     "#scene": "./dist/scene.mjs"
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Render PlantUML locally as hand-drawn PNG, SVG or editable Excalidraw diagrams.",
   "files": [
     "dist/cli.mjs",
