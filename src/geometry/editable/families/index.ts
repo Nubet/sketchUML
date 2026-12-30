@@ -17,6 +17,7 @@ const FAMILIES: Partial<Record<DiagramFamily, FamilyRule>> = {
 export function resolveFamily(
   diagramType: string | null | undefined,
 ): FamilyRule {
-  if (!diagramType) return defaultFamily;
+  if (!diagramType || !Object.hasOwn(FAMILIES, diagramType))
+    return defaultFamily;
   return FAMILIES[diagramType as DiagramFamily] ?? defaultFamily;
 }
